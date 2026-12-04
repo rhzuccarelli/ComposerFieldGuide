@@ -1,0 +1,115 @@
+{
+  "number": 1,
+  "code": "CFG-01",
+  "rev": "A",
+  "slug": "01",
+  "title": "Dust & Groove",
+  "subtitle": "Three progressions for desert funk.",
+  "comment": "Bring your own drums.",
+  "mood": "Tommy Guerrero, Khruangbin, Hermanos Gutiérrez. Played over Tony Allen-style Afrobeat drums.",
+  "intro": [
+    "Three harmonic devices that sit under this music: a two-chord Dorian vamp, a Phrygian half step and the Andalusian cadence.",
+    "None of them asks for many chords. That is the point. The drums do the talking; the harmony keeps the room warm."
+  ],
+  "drums": "Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. Fela said that without him there would be no Afrobeat. His patterns are busy and loose at the same time, so the chords above them should be few and patient.",
+  "progressions": [
+    {
+      "id": "01",
+      "name": "The Dorian vamp",
+      "comment": "Two chords. Nobody leaves.",
+      "key": "A Dorian",
+      "chords": [
+        { "symbol": "Am7", "roman": "i7", "solfege": "La m7", "notes": ["e/4", "g/4", "a/4", "c/5"], "spelled": "La · Do · Mi · Sol" },
+        { "symbol": "D7", "roman": "IV7", "solfege": "Re 7", "notes": ["d/4", "f#/4", "a/4", "c/5"], "spelled": "Re · Fa♯ · La · Do" },
+        { "symbol": "Am7", "roman": "i7", "solfege": "La m7", "notes": ["e/4", "g/4", "a/4", "c/5"], "spelled": "La · Do · Mi · Sol" },
+        { "symbol": "D7", "roman": "IV7", "solfege": "Re 7", "notes": ["d/4", "f#/4", "a/4", "c/5"], "spelled": "Re · Fa♯ · La · Do" }
+      ],
+      "why": [
+        "In plain A minor the fourth chord is D minor. Dorian raises the sixth degree, F to F♯, and the IV turns major.",
+        "That one note is the whole colour: minor, but with the window open.",
+        "The voicing barely moves. A and C stay; E steps to D and G to F♯. Two fingers do all the work."
+      ],
+      "drums": "Let the vamp sit for eight or sixteen bars before you change anything. Put the chord change on beat one and leave the off-beats to the hi-hat.",
+      "try": [
+        "Swap D7 for D9 (add Mi on top).",
+        "Play only the two moving notes, G–F♯, as a guitar figure.",
+        "Same vamp in E: Em7 – A7."
+      ],
+      "heard": [
+        { "song": "Oye Como Va", "artist": "Tito Puente (1962); Santana, Abraxas (1970)", "note": "The Dorian textbook case. Block-chord ostinato." },
+        { "song": "Breathe", "artist": "Pink Floyd (1973)", "note": "E Dorian." },
+        { "song": "So What", "artist": "Miles Davis (1959)", "note": "D Dorian, then E♭ Dorian. One chord, a whole tune." },
+        { "song": "Billie Jean", "artist": "Michael Jackson (1982)", "note": "Verse in F♯ Dorian." }
+      ]
+    },
+    {
+      "id": "02",
+      "name": "The Phrygian half step",
+      "comment": "Surf guitar, desert heat.",
+      "key": "E Phrygian dominant",
+      "chords": [
+        { "symbol": "E", "roman": "I", "solfege": "Mi", "notes": ["e/4", "g#/4", "b/4"], "spelled": "Mi · Sol♯ · Si" },
+        { "symbol": "F", "roman": "♭II", "solfege": "Fa", "notes": ["f/4", "a/4", "c/5"], "spelled": "Fa · La · Do" },
+        { "symbol": "F", "roman": "♭II", "solfege": "Fa", "notes": ["f/4", "a/4", "c/5"], "spelled": "Fa · La · Do" },
+        { "symbol": "E", "roman": "I", "solfege": "Mi", "notes": ["e/4", "g#/4", "b/4"], "spelled": "Mi · Sol♯ · Si" }
+      ],
+      "why": [
+        "Every note of the triad moves by a half step or less: E–F, G♯–A, B–C. Maximum tension, minimum distance.",
+        "The scale underneath is E Phrygian dominant (Mi · Fa · Sol♯ · La · Si · Do · Re). Its main chords are I, ♭II, iv and vii.",
+        "The F never resolves anywhere else. It leans on E and falls back. That is the sound of surf rock and of most spaghetti westerns."
+      ],
+      "drums": "Hold the F for two bars, not one. Let the drums build the tension the harmony refuses to release.",
+      "try": [
+        "Add Am (iv) before returning to E: E – F – Am – E.",
+        "Play it all on one string: 0 – 1 – 0 on the low E.",
+        "Same move in A: A – B♭."
+      ],
+      "heard": [
+        { "song": "Misirlou", "artist": "Dick Dale & His Del-Tones (1962)", "note": "Melody on E double harmonic: E–F–G♯–A–B–C–D♯." },
+        { "song": "Nardis", "artist": "Miles Davis (1958)", "note": "Composed in Phrygian dominant." },
+        { "song": "Hava Nagila", "artist": "Traditional", "note": "Some versions. Others use the double harmonic scale." }
+      ]
+    },
+    {
+      "id": "03",
+      "name": "The Andalusian cadence",
+      "comment": "Four steps down. No elevator.",
+      "key": "A minor",
+      "chords": [
+        { "symbol": "Am", "roman": "i", "solfege": "La m", "notes": ["e/4", "a/4", "c/5"], "spelled": "La · Do · Mi" },
+        { "symbol": "G", "roman": "♭VII", "solfege": "Sol", "notes": ["d/4", "g/4", "b/4"], "spelled": "Sol · Si · Re" },
+        { "symbol": "F", "roman": "♭VI", "solfege": "Fa", "notes": ["c/4", "f/4", "a/4"], "spelled": "Fa · La · Do" },
+        { "symbol": "E", "roman": "V", "solfege": "Mi", "notes": ["b/3", "e/4", "g#/4"], "spelled": "Mi · Sol♯ · Si" }
+      ],
+      "why": [
+        "Four chords walking down by step: i – ♭VII – ♭VI – V. The bass says La · Sol · Fa · Mi.",
+        "The last chord is major. Its G♯ borrows from harmonic minor and pulls hard back to Am, so the loop never ends.",
+        "Seen from E, it is the same Phrygian half step as 02: F falling to E. Flamenco hears it that way."
+      ],
+      "drums": "One chord per bar, and let the E bar breathe. Try a half-time feel on the E, then back in on the Am.",
+      "try": [
+        "Stay on Am for two bars, then G – F – E. More desert, less pop.",
+        "Play the voicing above: it falls in parallel, one shape sliding down.",
+        "Same cadence in D minor: Dm – C – B♭ – A."
+      ],
+      "heard": [
+        { "song": "Hit the Road Jack", "artist": "Ray Charles (1961)", "note": "The whole song is the cadence." },
+        { "song": "Walk, Don't Run", "artist": "The Ventures (1960)", "note": "Surf version. First chord is A major, not minor." },
+        { "song": "Runaway", "artist": "Del Shannon (1961)", "note": "Verse." },
+        { "song": "Sultans of Swing", "artist": "Dire Straits (1978)", "note": "Dm – C – B♭ – A." },
+        { "song": "Entre dos aguas", "artist": "Paco de Lucía (1973)", "note": "Flamenco, in E minor." }
+      ]
+    }
+  ],
+  "listen": [
+    { "artist": "Khruangbin", "what": "\"White Gloves\" (2015), \"Maria También\" (2017), Con Todo el Mundo (2018)", "note": "Thai funk, surf and dub. Listen for the half step." },
+    { "artist": "Tommy Guerrero", "what": "Soul Food Taqueria (2003), Road to Knowhere (2018)", "note": "Loose grooves, few chords." },
+    { "artist": "Hermanos Gutiérrez", "what": "Hijos del Sol (2020), El Bueno y el Malo (2022)", "note": "Two guitars, a desert, a western." },
+    { "artist": "Tony Allen", "what": "With Fela Kuti & Africa '70 (1968–1979)", "note": "The drums for all of the above." }
+  ],
+  "legend": [
+    "Mood references are for listening, not chord claims. We do not publish transcriptions of these artists' songs.",
+    "Song examples: Wikipedia (Dorian mode, Phrygian dominant scale, Andalusian cadence, Misirlou), Guitar World, Hooktheory.",
+    "Chords written in letters, Roman numerals and solfège (Do Re Mi). Voicings are suggestions for piano or guitar."
+  ]
+}
