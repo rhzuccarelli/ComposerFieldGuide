@@ -10,7 +10,7 @@ A companion to the [Sound Field Guide](https://github.com/rhzuccarelli/SoundFiel
 
 | | Volume | File | Status |
 |---|---|---|---|
-| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. B |
+| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. C |
 | II | Radiohead mood | — | in preparation |
 | III | Parcels mood | — | in preparation |
 
@@ -36,7 +36,7 @@ Mood artists are listed for listening, not as chord claims. No transcriptions of
 
 ## The booklet
 
-Every volume prints as a booklet, in four PDFs in `pdf/`:
+Every volume prints as a booklet. The **Export** button next to the volume title asks for a size (passport or A6) and a layout (reader or A4 signatures), then downloads the PDF or opens it in the browser to print. `dust-and-groove.html#export` opens it directly. The four PDFs in `pdf/`:
 
 | File | What | Paper |
 |---|---|---|
@@ -52,7 +52,7 @@ Every volume prints as a booklet, in four PDFs in `pdf/`:
 3. Fold each leaf in half, page 1 outside. The label above each leaf gives its signature and pages.
 4. Stack the signatures in order, Sig. 01 on top, and staple, sew or glue along the folds.
 
-The same layouts open in the browser: `dust-and-groove.html?booklet=b7`, `?booklet=a6`, `?booklet=b7&impose=a4`, `?booklet=a6&impose=a4`, with a toolbar to switch and print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the PDFs:
+The same layouts open in the browser: `dust-and-groove.html?booklet=b7`, `?booklet=a6`, `?booklet=b7&impose=a4`, `?booklet=a6&impose=a4`, with a toolbar to switch and print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the PDFs (this also writes the page counts into the volume's `EXPORT` line):
 
 ```sh
 npm install
@@ -68,6 +68,6 @@ npm run booklet
 
 ## Design
 
-Set in the zuccarelli design system: Schibsted Grotesk for words, OCR-B for anything a machine would read, a √2 type scale on a 14 px base, ink on paper, no accent colour. The booklet uses a passport variant of the scale: 40, 20 and 10 px.
+Set in the zuccarelli design system: Schibsted Grotesk for words, OCR-B for anything a machine would read, a √2 type scale on a 14 px base, ink on paper, no accent colour. The booklet uses the design system's pocket scale, half steps of the same √2 scale: 28, 14, 8.5 and 7 px, never under 7 px on paper. The staff is drawn at 0.165 mm per unit, so it is 6.6 mm tall on every page size.
 
 Licences: OCR-B, MIT (`assets/fonts/OCR-B-LICENSE.txt`). Schibsted Grotesk, SIL Open Font License, from Google Fonts. Notation glyphs from Bravura (Steinberg), SIL Open Font License 1.1.

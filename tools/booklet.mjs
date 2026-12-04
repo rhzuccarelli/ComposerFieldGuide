@@ -6,6 +6,7 @@
 // The site needs no build step; this is only for the PDFs.  npm install && npm run booklet
 import { chromium } from 'playwright';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,6 +22,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on('pageerror', (e) => { console.error(e); process.exitCode = 1; });
 for (const v of VOLUMES) {
+  const counts = {};
   for (const o of OUTPUTS) {
     await page.goto(`file://${path.join(root, v + '.html')}?${o.q}`);
     await page.waitForFunction(() => document.body.dataset.pages);
@@ -28,6 +30,12 @@ for (const v of VOLUMES) {
     const file = `pdf/${v}-${o.suffix}.pdf`;
     await page.pdf({ path: path.join(root, file), ...o.size, printBackground: true, preferCSSPageSize: true });
     console.log(`${file}  ${pages} pages${+sheets ? `, ${sheets} A4 sheets double-sided` : ''}`);
+    if (+sheets) counts[o.q.match(/booklet=(\w+)/)[1]] = { pages: +pages, sheets: +sheets };
   }
+  // write the page counts into the volume, for its Export panel
+  const html = path.join(root, v + '.html');
+  const src = fs.readFileSync(html, 'utf8');
+  const line = `const EXPORT = { slug: '${v}', b7: { pages: ${counts.b7.pages}, sheets: ${counts.b7.sheets} }, a6: { pages: ${counts.a6.pages}, sheets: ${counts.a6.sheets} } };`;
+  fs.writeFileSync(html, src.replace(/^const EXPORT = .*$/m, line));
 }
 await browser.close();
