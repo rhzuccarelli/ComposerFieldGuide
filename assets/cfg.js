@@ -254,7 +254,7 @@ C.volume = function (D) {
  const all = D.CHAPTERS.flatMap((ch) => ch.species.map((s) => Object.assign(s, { chapter: ch })));
  const byId = Object.fromEntries(all.map((s) => [s.id, s]));
  const last = +D.CHAPTERS[D.CHAPTERS.length - 1].n;
- const tail = ['listen', 'landmarks', 'reference', 'sources'];
+ const tail = ['listen', 'landmarks', 'reference', 'print-it', 'sources'];
  tail.forEach((t, i) => { const el = document.getElementById(t + '-n'); if (el) el.textContent = String(last + 1 + i).padStart(2, '0'); });
  const asWritten = (s) => [...new Set(s.bars.map((b) => C.pretty(b.sym)))].join(' – ');
 
@@ -344,9 +344,20 @@ ${ch.species.map((s) => `
 };
 
 /* ---------- booklet ---------- */
+const SIZES = {
+ b7: { w: 88, h: 125, label: 'Passport', name: 'B7 passport, 88 × 125 mm' },
+ a6: { w: 105, h: 148, label: 'A6', name: 'A6, 105 × 148 mm' }
+};
 function booklet(D, all, byId, asWritten) {
  document.body.classList.add('booklet');
+ const q = new URLSearchParams(location.search);
+ const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
+ const SZ = SIZES[sizeKey], impose = q.get('impose') === 'a4';
+ document.body.style.setProperty('--pw', SZ.w + 'mm');
+ document.body.style.setProperty('--ph', SZ.h + 'mm');
+ document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${impose ? '210mm 297mm' : SZ.w + 'mm ' + SZ.h + 'mm'};margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
+ toolbar(D, sizeKey, impose);
  const blocks = []; // {html, brk (start new page), cls}
  const B = (html, brk = false, cls = '') => blocks.push({ html, brk, cls });
  const bh = (n, t, sub) => `<div class="bh"><span class="n">${n}</span><span>${esc(t)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></div>`;
@@ -378,7 +389,7 @@ function booklet(D, all, byId, asWritten) {
  all.forEach((s) => B(row(`<span class="m">${s.n}</span>`, `${esc(s.name)}<br><span class="m">${esc(s.formula)}</span>`)));
  B(bh(String(n0 + 4).padStart(2, '0'), 'Sources'), true);
  Object.values(D.SOURCES).forEach(([t, , p]) => B(`<p>${esc(t)}. ${esc(p)}.</p>`));
- B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format B7, 88 × 125 mm. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
+ B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format ${SZ.name}. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
 
  // paginate
  const pages = [];
@@ -400,10 +411,73 @@ function booklet(D, all, byId, asWritten) {
  const total = pages.length;
  pages.forEach((pg, i) => {
   if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
-  pg.querySelector('.ph').innerHTML = `<span>${V.code} · Rev. ${V.rev}</span><span>Sheet ${String(i + 1).padStart(2, '0')}/${total}</span>`;
+  pg.querySelector('.ph').innerHTML = `<span>${V.code} · Rev. ${V.rev}</span><span>Page ${String(i + 1).padStart(2, '0')}/${total}</span>`;
   pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)}</span><span>zuccarelli · barcelona</span>`;
  });
+ if (impose) imposeA4(root, pages, SZ);
  document.body.dataset.pages = total;
- document.title = `${V.title} · booklet`;
+ document.body.dataset.sheets = impose ? Math.ceil(total / 8) : 0;
+ document.title = `${V.title} · ${impose ? 'A4 signatures, ' + SZ.label : SZ.label}`;
+}
+
+/* A4 imposition in 4-page signatures.
+   Each signature is one leaf, two book pages wide, printed on both sides and folded once:
+   front [4 | 1], back [2 | 3]. Two leaves per A4 side, one above the other, so one A4 sheet makes
+   two signatures (8 pages). Print double-sided, flip on the long edge, at 100 %. */
+function imposeA4(root, pages, SZ) {
+ const A4W = 210, A4H = 297, cellH = A4H / 2;
+ const ox = (A4W - 2 * SZ.w) / 2, oy = (cellH - SZ.h) / 2;
+ const marks = ox >= 8 && oy >= 8;
+ const sigs = pages.length / 4, sheets = Math.ceil(sigs / 2);
+ const pad = (n) => String(n).padStart(2, '0');
+ const blank = () => { const b = document.createElement('div'); b.className = 'pg blank'; return b; };
+ const sides = [];
+ for (let s = 0; s < sheets; s++) {
+  for (const side of ['front', 'back']) {
+   const a4 = document.createElement('div'); a4.className = 'a4';
+   let svg = '';
+   for (let t = 0; t < 2; t++) {
+    const k = 2 * s + t; if (k >= sigs) continue;
+    const order = side === 'front' ? [4 * k + 3, 4 * k] : [4 * k + 1, 4 * k + 2];
+    const top = t * cellH + oy;
+    order.forEach((pi, j) => {
+     const pg = pages[pi] || blank();
+     pg.style.left = (ox + j * SZ.w) + 'mm'; pg.style.top = top + 'mm';
+     a4.appendChild(pg);
+    });
+    if (marks) {
+     const L = ox, R = ox + 2 * SZ.w, T = top, Bm = top + SZ.h, F = ox + SZ.w, g = 2, len = 5;
+     for (const x of [L, R]) for (const y of [T, Bm]) {
+      const dx = x === L ? -1 : 1, dy = y === T ? -1 : 1;
+      svg += `<path d="M${x + dx * g} ${y}h${dx * len}M${x} ${y + dy * g}v${dy * len}"/>`;
+     }
+     svg += `<path class="fold" d="M${F} ${T - g}v${-len}M${F} ${Bm + g}v${len}"/>`;
+     svg += `<text x="${L + 9}" y="${T - 3}">Sig. ${pad(k + 1)} of ${pad(sigs)} · pages ${4 * k + 1}–${4 * k + 4} · ${side}</text>`;
+     svg += `<text x="${R - 9}" y="${Bm + 5}" text-anchor="end">${side === 'front' ? 'Cut at the corners. Fold at the dashes.' : 'Duplex, flip on long edge, 100 %.'}</text>`;
+    }
+   }
+   a4.insertAdjacentHTML('beforeend', `<svg class="marks" viewBox="0 0 ${A4W} ${A4H}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="0.2">${svg}</g></svg>`);
+   sides.push(a4);
+  }
+ }
+ root.innerHTML = '';
+ root.classList.add('imposed');
+ sides.forEach((a4) => root.appendChild(a4));
+}
+
+function toolbar(D, sizeKey, impose) {
+ const bar = document.createElement('div'); bar.className = 'pbar';
+ const cur = (k, i) => k === sizeKey && i === impose ? ' aria-current="page"' : '';
+ const how = impose
+  ? (sizeKey === 'a6'
+    ? 'A4, double-sided, flip on the long edge, 100 % (actual size). Cut each sheet in half across. Fold each half in half: page 1 outside. Stack the folded signatures in order and staple or sew along the folds.'
+    : 'A4, double-sided, flip on the long edge, 100 % (actual size). Cut on the corner marks: two leaves per sheet. Fold each leaf on the dashed mark: page 1 outside. Stack the signatures in order, Sig. 01 first, and staple or sew along the folds.')
+  : 'One page per sheet. Print on ' + (sizeKey === 'a6' ? 'A6 paper' : 'paper cut to 88 × 125 mm') + ' at 100 %, or use the A4 signatures.';
+ bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
+  <span class="grp"><span class="meta">Reader</span><a href="?booklet=b7"${cur('b7', false)}>Passport</a><a href="?booklet=a6"${cur('a6', false)}>A6</a></span>
+  <span class="grp"><span class="meta">A4 signatures</span><a href="?booklet=b7&impose=a4"${cur('b7', true)}>Passport</a><a href="?booklet=a6&impose=a4"${cur('a6', true)}>A6</a></span>
+  <button class="btn" onclick="window.print()">Print</button>
+  <p class="meta how">${how}</p>`;
+ document.body.insertBefore(bar, document.body.firstChild);
 }
 })();

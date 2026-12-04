@@ -71,12 +71,11 @@ td.m{font-size:12px}
 
 /* ---------- booklet: B7 passport, 88 × 125 mm ----------
    Passport variant of the scale: 40 (cover), 20 (chapter), 10 (everything read). Nothing below 10 px. */
-@page{size:88mm 125mm;margin:0}
 body.booklet{background:#888}
 body.booklet .sheet{display:none}
 .print{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:16px}
 @media print{body.booklet{background:none}.print{display:block;padding:0}}
-.pg{width:88mm;height:125mm;background:var(--paper);position:relative;overflow:hidden;padding:6mm 6mm 5mm;display:flex;flex-direction:column;font-size:10px;line-height:14px;break-after:page}
+.pg{width:var(--pw,88mm);height:var(--ph,125mm);background:var(--paper);position:relative;overflow:hidden;padding:6mm 6mm 5mm;display:flex;flex-direction:column;font-size:10px;line-height:14px;break-after:page}
 .pg:last-child{break-after:auto}
 .pg .ph{font:10px/14px var(--mono);color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
 .pg .pb{flex:1;overflow:hidden;min-height:0}
@@ -109,3 +108,21 @@ body.booklet .sheet{display:none}
 .pg .bs i{display:block;border-top:1px solid var(--ink)}
 .pg .lmr{display:grid;grid-template-columns:48px 1fr;margin-bottom:6px}
 .pg .lmr .y{font-family:var(--mono)}
+
+/* print: the paper is the paper */
+@media print{.pg{background:#fff}.pbar{display:none !important}}
+.pbar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--ink);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font:14px/20px var(--sans)}
+.pbar .grp{display:flex;gap:12px;align-items:baseline}
+.pbar a[aria-current]{font-weight:700;text-decoration-thickness:2px}
+.pbar .how{flex-basis:100%;margin:0;max-width:760px}
+/* A4 imposition */
+.print.imposed{display:flex;flex-direction:column;align-items:center;gap:16px}
+.a4{width:210mm;height:296.8mm;background:#fff;position:relative;overflow:hidden;break-after:page}
+.a4:last-child{break-after:auto}
+.a4 .pg{position:absolute;background:#fff;break-after:auto}
+.a4 .pg.blank{background:#fff}
+.a4 svg.marks{position:absolute;inset:0;width:210mm;height:297mm;pointer-events:none}
+.a4 svg.marks .fold{stroke-dasharray:1 1}
+.a4 svg.marks text{fill:#111;stroke:none;font:2.6px "OCR B",monospace}
+@media print{.print.imposed{display:block}}
+.steps{margin:12px 0;padding-left:20px;max-width:620px}.steps li{margin-bottom:6px}

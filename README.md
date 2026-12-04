@@ -10,7 +10,7 @@ A companion to the [Sound Field Guide](https://github.com/rhzuccarelli/SoundFiel
 
 | | Volume | File | Status |
 |---|---|---|---|
-| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove.pdf` | Rev. B |
+| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. B |
 | II | Radiohead mood | — | in preparation |
 | III | Parcels mood | — | in preparation |
 
@@ -26,7 +26,7 @@ Tommy Guerrero, Khruangbin and Hermanos Gutiérrez, over Tony Allen-style Afrobe
 6. **Lines that move:** minor line cliché, major line cliché, Aeolian cadence.
 7. **Borrowed light:** western cadence (♭VII – V7 – I), double plagal, Lydian shuttle.
 8. **Minor soul:** minor blues, minor ii – V – i.
-9. **Same dust** (listening list), **Landmarks**, **Quick reference**, **Sources**.
+9. **Same dust** (listening list), **Landmarks**, **Quick reference**, **Print** (booklet PDFs and how to fold them), **Sources**.
 
 ## The species card
 
@@ -36,7 +36,23 @@ Mood artists are listed for listening, not as chord claims. No transcriptions of
 
 ## The booklet
 
-Every volume has a booklet view: `dust-and-groove.html?booklet`, B7 passport size (88 × 125 mm), paginated in the browser and padded to a multiple of 4 with blank staves. The PDF in `pdf/` is printed from it:
+Every volume prints as a booklet, in four PDFs in `pdf/`:
+
+| File | What | Paper |
+|---|---|---|
+| `dust-and-groove-passport.pdf` | Reader, B7 passport, 88 × 125 mm | one page per sheet |
+| `dust-and-groove-a6.pdf` | Reader, A6, 105 × 148 mm | one page per sheet |
+| `dust-and-groove-a4-passport.pdf` | Passport pages imposed on A4, with cut and fold marks | A4, double-sided |
+| `dust-and-groove-a4-a6.pdf` | A6 pages imposed on A4, four per side, no trimming | A4, double-sided |
+
+**A4 signatures.** Each signature is one leaf folded once: four pages. A leaf is printed front `[4 | 1]`, back `[2 | 3]`, and each A4 sheet holds two leaves, one above the other, so one sheet makes eight pages. To make the booklet:
+
+1. Print double-sided, flip on the long edge, at 100 % (actual size).
+2. Cut each sheet into its two leaves: on the corner marks (passport), or in half across (A6).
+3. Fold each leaf in half, page 1 outside. The label above each leaf gives its signature and pages.
+4. Stack the signatures in order, Sig. 01 on top, and staple, sew or glue along the folds.
+
+The same layouts open in the browser: `dust-and-groove.html?booklet=b7`, `?booklet=a6`, `?booklet=b7&impose=a4`, `?booklet=a6&impose=a4`, with a toolbar to switch and print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the PDFs:
 
 ```sh
 npm install
@@ -46,7 +62,7 @@ npm run booklet
 
 ## Files
 
-- `assets/cfg.js`: the shared engine. Staff notation as SVG (glyphs from Bravura), transposition and solfège, the band (Web Audio) and the booklet layout.
+- `assets/cfg.js`: the shared engine. Staff notation as SVG (glyphs from Bravura), transposition and solfège, the band (Web Audio), the booklet layout and the A4 imposition.
 - `assets/cfg.css`: the zuccarelli design system frame, same as the Object Field Guide, plus the booklet.
 - `tools/booklet.mjs`: prints the booklet PDFs.
 
