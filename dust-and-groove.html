@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dust &amp; Groove — Composer Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/cfg.css">
+</head>
+<body>
+<div class="sheet" id="screen">
+
+<div class="head"><span>00.0</span><span>Volume I</span><span>CFG-01 · Dust &amp; Groove · Rev. B</span><span><a href="index.html">Contents</a></span></div>
+
+<div class="title">
+  <span class="m meta">I</span>
+  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p></div>
+</div>
+
+<section id="read">
+  <span class="n">01</span><span class="h">How to read this volume</span>
+  <div class="body">
+    <p>This volume is about one sound: Tommy Guerrero's loose grooves, Khruangbin's Thai funk and surf, the two guitars and the desert of Hermanos Gutiérrez. Under all of it sit a few harmonic habits. Each habit is a species here: a progression with a name, a formula, the marks to recognise it, the reasons it works and the songs where it lives.</p>
+    <p>Every progression is written three ways: on the staff, in letters with Roman numerals, and in solfège (Do, Re, Mi). Press <span class="m">Play</span> on any card to hear it over an Afrobeat-style drum pattern, in any key and at any tempo.</p>
+    <div class="rows">
+      <span class="k">Formula</span><span>Roman numerals. Upper case is major, lower case is minor. <span class="m">♭VII</span> is the chord on the lowered seventh degree.</span>
+      <span class="k">Solfège</span><span><span class="m">C D E F G A B</span> = Do Re Mi Fa Sol La Si. <span class="m">♯</span> sostenido, <span class="m">♭</span> bemol.</span>
+      <span class="k">Voicing</span><span>A suggestion for piano or guitar, written in the treble clef. The bass plays the root.</span>
+      <span class="k">Habitat</span><span>Only songs where a source documents the device. Sources are listed at the end. The artists of the mood are in <a href="#listen">Same dust</a>, for listening, not as chord claims.</span>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <span class="n">02</span><span class="h">Three questions<i>An identification key</i></span>
+  <div class="body">
+    <p>Heard a progression you like? Answer what you can. The key names the species that fit.</p>
+    <div id="key"></div>
+    <div class="rows" id="key-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="band">
+  <span class="n">03</span><span class="h">The band<i>Settings for every Play button</i></span>
+  <div class="body">
+    <div class="labs">
+      <div class="lab"><h3>Tempo</h3><label class="meta" for="b-tempo">BPM</label><input id="b-tempo" type="range" min="70" max="130" value="100"><p class="out" id="b-tempo-out">100 BPM</p></div>
+      <div class="lab"><h3>Key</h3><label class="meta" for="b-key">Transpose, semitones</label><input id="b-key" type="range" min="-6" max="6" value="0"><p class="out" id="b-key-out">As written</p></div>
+      <div class="lab"><h3>Drums</h3><button class="btn" id="b-drums" aria-pressed="true">On</button><p class="meta" style="margin-top:8px">An Afrobeat-style pattern written for this guide, after the Tony Allen school. Not a transcription.</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="chapters"></div>
+
+<section id="listen">
+  <span class="n" id="listen-n"></span><span class="h">Same dust<i>Listening list</i></span>
+  <div class="body"><p>The mood of this volume. Listen for the species above; these entries are not claims about which chords the songs use.</p><div class="lm" id="listen-rows"></div></div>
+</section>
+
+<section id="landmarks">
+  <span class="n" id="landmarks-n"></span><span class="h">Landmarks<i>A short history</i></span>
+  <div class="body"><div class="lm" id="lm"></div></div>
+</section>
+
+<section id="reference">
+  <span class="n" id="reference-n"></span><span class="h">Quick reference</span>
+  <div class="body"><div class="tbl"><table><thead><tr><th></th><th>Species</th><th>Formula</th><th>As written</th><th>What it says</th></tr></thead><tbody id="ref-rows"></tbody></table></div></div>
+</section>
+
+<section id="sources">
+  <span class="n" id="sources-n"></span><span class="h">Sources</span>
+  <div class="body"><ul class="src" id="src"></ul>
+    <p class="meta">Booklet: <a href="pdf/dust-and-groove.pdf">dust-and-groove.pdf</a>, B7 passport size, 88 × 125 mm. Or open <a href="?booklet">the booklet view</a> and print at 100 %.</p></div>
+</section>
+
+<div class="foot meta"><span>Composer Field Guide · Volume I · Dust &amp; Groove · Rev. B</span><span>zuccarelli · barcelona</span></div>
+</div>
+
+<div class="print" id="print" hidden></div>
+
+<script src="assets/cfg.js"></script>
+<script>
+const VOLUME = {
+ number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'B',
+ sub: 'Chord progressions for desert funk. Bring your own drums.',
+ mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez. Over Tony Allen-style Afrobeat drums.'
+};
+
+const CHAPTERS = [
+ {
+  n: '04', name: 'Vamps', sub: 'One or two chords. The drums do the rest.',
+  intro: 'A vamp is a short progression that repeats until somebody decides otherwise. In this music that is most of the song. Few chords leave room for the drums, the bass and a guitar line; the mode does the colouring.',
+  species: [
+   {
+    id: 'one-chord', n: '04.1', name: 'One-chord vamp', latin: 'Vamp solitarius',
+    formula: 'i7', key: 'A Dorian', says: 'Patience. Trance. A groove that refuses to go anywhere.',
+    tags: { chords: '1', tonic: 'minor', walks: 'no' },
+    bars: [
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'Am6', rom: 'i6', notes: ['E4', 'F#4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] }
+    ],
+    recognise: 'The harmony never leaves home. What changes is the rhythm, the bass line and one colour note in the chord.',
+    why: 'With nothing to resolve, the ear stops waiting for the next chord and starts listening to the groove. The colour comes from the mode: in Dorian the sixth degree is raised, F♯ over A minor, and that one note keeps the minor chord from sounding sad.',
+    yes: ['The drums and bass carry the song.', 'A solo or a long build.'],
+    no: ['A short song that needs a chorus to arrive somewhere.'],
+    drums: 'Let it run for 16 bars or more. Change the drum pattern before you change the chord.',
+    try: ['Alternate Am7 and Am6 every two bars: the F♯ is the whole event.', 'Add a bass riff that uses the F♯.', 'Move the same shape up a half step for a second section, as *So What* does.'],
+    alike: 'Dorian shuttle (two chords instead of one, same colour).',
+    habitat: ['*So What*, Miles Davis (1959): D Dorian for the A sections, E♭ Dorian for the bridge.', '*Maiden Voyage*, Herbie Hancock (1965): modal, in long sections.', '*Billie Jean*, Michael Jackson (1982): verse in F♯ Dorian.'],
+    src: ['dorian'], mine: '—'
+   },
+   {
+    id: 'dorian', n: '04.2', name: 'Dorian shuttle', latin: 'Vamp doricus',
+    formula: 'i7 – IV7', key: 'A Dorian', says: 'Minor, with the window open.',
+    tags: { chords: '2', tonic: 'minor', walks: 'no' },
+    bars: [
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'D7', rom: 'IV7', notes: ['D4', 'F#4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'D7', rom: 'IV7', notes: ['D4', 'F#4', 'A4', 'C5'] }
+    ],
+    recognise: 'A minor chord and a major chord a fourth above, back and forth. The second chord sounds brighter than it should.',
+    why: 'In plain A minor the fourth chord is D minor. Dorian raises the sixth degree, F to F♯, and the IV turns major. The voicing barely moves: A and C stay, E steps down to D and G to F♯. Two fingers do all the work.',
+    yes: ['Grooves that should feel warm, not dark.', 'Latin, funk and soul feels.'],
+    no: ['When you want the darkness of plain minor: use the Aeolian shuttle.'],
+    drums: 'Put the change on beat one and leave the off-beats to the hi-hat. Eight bars of each pair before any variation.',
+    try: ['D9 instead of D7 (add Mi on top).', 'Play only the two moving notes, G–F♯, as a guitar figure.', 'Same vamp in E: Em7 – A7.'],
+    alike: 'Aeolian shuttle (i – ♭VII, no raised sixth). Mixolydian shuttle (major home chord).',
+    habitat: ['*Oye Como Va*, Tito Puente (1962); Santana, *Abraxas* (1970). A Dorian example.', '*Breathe*, Pink Floyd (1973): E Dorian.', '*Dance, Dance, Dance*, CHIC (1977): the i – IV shuttle.', '*Get Lucky*, Daft Punk (2013): "even more ambiguously Dorian".'],
+    src: ['dorian', 'omt'], mine: '—'
+   },
+   {
+    id: 'aeolian', n: '04.3', name: 'Aeolian shuttle', latin: 'Pendulum aeolium',
+    formula: 'i – ♭VII – ♭VI – ♭VII', key: 'A minor (Aeolian)', says: 'Dusk. Neither sad nor resolved.',
+    tags: { chords: '3', tonic: 'minor', walks: 'no' },
+    bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] }
+    ],
+    recognise: 'A minor chord rocking with the major chord a whole step below it, sometimes stepping one further down and back.',
+    why: 'There is no dominant chord (no E major), so nothing pulls hard towards home. The ♭VII is a soft step away and back. The loop feels like weather, not like a story.',
+    yes: ['Verses that should float.', 'Long instrumental sections.'],
+    no: ['When you need a strong ending: add the V (see the Andalusian cadence).'],
+    drums: 'One chord per bar, or two bars each for a slower tide.',
+    try: ['Just Am – G for the verse, then the full shuttle for the chorus.', 'Fmaj7 instead of F.', 'Same in E minor: Em – D – C – D.'],
+    alike: 'Andalusian cadence (keeps walking down to a major V). Lament (ends on a minor v).',
+    habitat: ['*Somebody That I Used to Know*, Gotye (2011): i – ♭VII in the intro and verses, i – ♭VII – ♭VI – ♭VII in the chorus.', 'Songs in the Aeolian mode: *All Along the Watchtower* (Bob Dylan), *Losing My Religion* (R.E.M.).'],
+    src: ['omt', 'aeolian'], mine: '—'
+   },
+   {
+    id: 'mixolydian', n: '04.4', name: 'Mixolydian shuttle', latin: 'Pendulum mixolydium',
+    formula: 'I – ♭VII', key: 'E Mixolydian', says: 'Sun. Swagger. A major chord with dust on it.',
+    tags: { chords: '2', tonic: 'major', walks: 'no' },
+    bars: [
+     { sym: 'E', rom: 'I', notes: ['G#4', 'B4', 'E5'] },
+     { sym: 'D', rom: '♭VII', notes: ['F#4', 'A4', 'D5'] },
+     { sym: 'E', rom: 'I', notes: ['G#4', 'B4', 'E5'] },
+     { sym: 'D', rom: '♭VII', notes: ['F#4', 'A4', 'D5'] }
+    ],
+    recognise: 'A major chord and the major chord a whole step below. It sounds like rock and roll even when played softly.',
+    why: 'In E major the seventh degree is D♯. Mixolydian lowers it to D, so the chord on it is D major, borrowed from the next key over. The home chord stays major but loses its leading tone: bright, without the pull of a dominant.',
+    yes: ['Major grooves that should feel loose, not sweet.', 'Surf, garage and desert rock.'],
+    no: ['A ballad that needs tenderness: the ♭VII is too cocky.'],
+    drums: 'Two bars each. Let the bass slide from D up to E on the last beat.',
+    try: ['Add IV after ♭VII: E – D – A – E (the double plagal backwards).', 'Play it on the open strings: E and D shapes.', 'Same in A: A – G.'],
+    alike: 'Aeolian shuttle (same motion, minor home chord). Double plagal cadence.',
+    habitat: ['*Tired of Waiting for You*, The Kinks (1965): intro and first verse.', 'Songs in the Mixolydian mode: *You Really Got Me* (The Kinks), *I Feel Fine* (The Beatles).'],
+    src: ['omt', 'mixolydian'], mine: '—'
+   }
+  ]
+ },
+ {
+  n: '05', name: 'Half steps', sub: 'Surf, desert, flamenco.',
+  intro: 'The smallest interval in Western music, used as a hinge. One chord sits a half step above home and falls back onto it. This is the sound of surf guitar, flamenco and most spaghetti westerns.',
+  species: [
+   {
+    id: 'phrygian', n: '05.1', name: 'Phrygian half step', latin: 'Gradus phrygius',
+    formula: 'I – ♭II', key: 'E Phrygian dominant', says: 'Heat. Tension that refuses to leave.',
+    tags: { chords: '2', tonic: 'major', walks: 'no' },
+    bars: [
+     { sym: 'E', rom: 'I', notes: ['E4', 'G#4', 'B4'] },
+     { sym: 'F', rom: '♭II', notes: ['F4', 'A4', 'C5'] },
+     { sym: 'F', rom: '♭II', notes: ['F4', 'A4', 'C5'] },
+     { sym: 'E', rom: 'I', notes: ['E4', 'G#4', 'B4'] }
+    ],
+    recognise: 'Two major chords a half step apart. The upper one always falls back.',
+    why: 'Every note of the triad moves by a half step or less: E–F, G♯–A, B–C. Maximum tension, minimum distance. The scale under it is E Phrygian dominant (Mi · Fa · Sol♯ · La · Si · Do · Re), whose main chords are I, ♭II, iv and vii.',
+    yes: ['Surf, western and Middle Eastern colours.', 'Intros and riffs on one string.'],
+    no: ['Songs that need to change key: this one holds you in place.'],
+    drums: 'Hold the F for two bars, not one. Let the drums build the tension the harmony refuses to release.',
+    try: ['Add Am (iv) before home: E – F – Am – E.', 'Play it all on one string: 0 – 1 – 0 on the low E.', 'Same in A: A – B♭.'],
+    alike: 'Andalusian cadence (arrives at the same half step from above, after a walk).',
+    habitat: ['*Misirlou*, Dick Dale & His Del-Tones (1962): melody on the E double harmonic scale, E–F–G♯–A–B–C–D♯.', '*Nardis*, Miles Davis (1958): composed in Phrygian dominant.', '*Hava Nagila*, traditional: some versions.'],
+    src: ['phrygdom', 'misirlou'], mine: '—'
+   },
+   {
+    id: 'andalusian', n: '05.2', name: 'Andalusian cadence', latin: 'Cadentia baetica',
+    formula: 'i – ♭VII – ♭VI – V', key: 'A minor', says: 'Four steps down. No elevator.',
+    tags: { chords: '3', tonic: 'minor', walks: 'yes' },
+    bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'E', rom: 'V', notes: ['B3', 'E4', 'G#4'] }
+    ],
+    recognise: 'Four chords walking down by step. The bass says La · Sol · Fa · Mi. The last chord is major.',
+    why: 'The E major borrows G♯ from harmonic minor and pulls hard back to Am, so the loop never ends. Seen from E, it is the Phrygian half step again: F falling to E. Flamenco hears it that way.',
+    yes: ['Anything that should sound Spanish, western or fatal.', 'An ostinato: the cadence is most often looped.'],
+    no: ['When you want a light touch: the V is dramatic every time.'],
+    drums: 'One chord per bar, and let the E bar breathe. Try a half-time feel on the E, then back in on the Am.',
+    try: ['Stay on Am for two bars, then G – F – E.', 'The voicing above falls in parallel: one shape sliding down.', 'Same in D minor: Dm – C – B♭ – A.'],
+    alike: 'Lament (minor v instead of major V). Aeolian shuttle (turns back before the V).',
+    habitat: ['*Hit the Road Jack*, Ray Charles (1961): the whole song.', '*Walk, Don\'t Run*, The Ventures (1960): the surf version; the first chord is A major.', '*Runaway*, Del Shannon (1961).', '*Sultans of Swing*, Dire Straits (1978): Dm – C – B♭ – A.', '*Entre dos aguas*, Paco de Lucía (1973): flamenco, in E minor.'],
+    src: ['andalusian'], mine: '—'
+   },
+   {
+    id: 'lament', n: '05.3', name: 'Lament', latin: 'Lamentum minor',
+    formula: 'i – ♭VII – ♭VI – v', key: 'A minor (Aeolian)', says: 'The Andalusian walk, without the sting.',
+    tags: { chords: '3', tonic: 'minor', walks: 'yes' },
+    bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'Em', rom: 'v', notes: ['B3', 'E4', 'G4'] }
+    ],
+    recognise: 'The same walk down as the Andalusian cadence, but the last chord is minor and the return is soft.',
+    why: 'Without G♯ there is no leading tone, so the v does not demand to go home. It suggests. The whole loop stays inside one natural minor scale: no borrowed notes, no drama.',
+    yes: ['Melancholy that should stay cool.', 'Long loops under a melody.'],
+    no: ['When the return home should hit hard: use V.'],
+    drums: 'Keep the drums busy; the harmony is calm enough to take it.',
+    try: ['Swap the last bar: Em for two loops, E for the third.', 'Bass walks down by step and keeps going: A G F E D C B.', 'Same in E minor: Em – D – C – Bm.'],
+    alike: 'Andalusian cadence (major V).',
+    habitat: ['*I Don\'t Like You*, Eva Simons (2012).'],
+    src: ['omt'], mine: '—'
+   }
+  ]
+ },
+ {
+  n: '06', name: 'Lines that move', sub: 'One voice walks. The chord stays.',
+  intro: 'Sometimes the progression is a single line moving inside a chord that barely changes. The ear follows the line and hears new chords. Cheap to play, expensive-sounding.',
+  species: [
+   {
+    id: 'minor-cliche', n: '06.1', name: 'Minor line cliché', latin: 'Linea descendens',
+    formula: 'i – i(maj7) – i7 – i6', key: 'A minor', says: 'A staircase in the dark. Bond films, Beatles, Led Zeppelin.',
+    tags: { chords: '1', tonic: 'minor', walks: 'yes' },
+    bars: [
+     { sym: 'Am', rom: 'i', notes: ['C4', 'E4', 'A4'] },
+     { sym: 'Am(maj7)', rom: 'i(maj7)', notes: ['C4', 'E4', 'G#4'] },
+     { sym: 'Am7', rom: 'i7', notes: ['C4', 'E4', 'G4'] },
+     { sym: 'Am6', rom: 'i6', notes: ['C4', 'E4', 'F#4'] }
+    ],
+    recognise: 'One note falls by half steps, A – G♯ – G – F♯, while the rest of the chord holds still.',
+    why: 'The chord never changes function: it is A minor all along. The falling line creates four colours out of one chord, and the chromatic steps make it sound inevitable. Played in the bass, the same line becomes Am – Am/G♯ – Am/G – Am/F♯.',
+    yes: ['Intros and verses that need motion without a new chord.', 'Moody, cinematic minor.'],
+    no: ['Overuse: the clue is in the name.'],
+    drums: 'Half-time feel. One step of the line per bar, or per two bars for a slow film.',
+    try: ['Put the line in the bass.', 'Continue to Fmaj7 and E: the Stairway progression.', 'Go back up: F♯ – G – G♯ – A.'],
+    alike: 'Major line cliché (same idea on a major chord).',
+    habitat: ['*My Funny Valentine*, Rodgers and Hart (1937).', '*Michelle*, The Beatles (1965): a two-bar descending minor line, then IVm and V.', '*Chim Chim Cher-ee*, from *Mary Poppins* (1964).', '*In Walked Bud*, Thelonious Monk (first recorded 1947).', '*Stairway to Heaven*, Led Zeppelin (1971): a chromatic descent from Am to F.'],
+    src: ['stairway', 'jazzpiano'], mine: '—'
+   },
+   {
+    id: 'major-cliche', n: '06.2', name: 'Major line cliché', latin: 'Linea maior',
+    formula: 'I – Imaj7 – I7 – IV', key: 'C major', says: 'A warm chord leaning forward.',
+    tags: { chords: '3', tonic: 'major', walks: 'yes' },
+    bars: [
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'Cmaj7', rom: 'Imaj7', notes: ['E4', 'G4', 'B4'] },
+     { sym: 'C7', rom: 'I7', notes: ['E4', 'G4', 'Bb4'] },
+     { sym: 'F', rom: 'IV', notes: ['F4', 'A4', 'C5'] }
+    ],
+    recognise: 'The root of a major chord slides down, C – B – B♭, and lands on the IV chord.',
+    why: 'C7 is the dominant of F, so the falling line turns the home chord into a springboard. The listener hears the IV coming one bar before it arrives.',
+    yes: ['Soul, ballads and verse openings.', 'Getting from I to IV with style.'],
+    no: ['Dark moods: it is too warm.'],
+    drums: 'Light. Brushes or rim. The line is the event.',
+    try: ['Continue the line: C – B – B♭ – A (C6) – A♭.', 'Use it in the bass: C – C/B – C/B♭ – F/A.', 'Same in G: G – Gmaj7 – G7 – C.'],
+    alike: 'Minor line cliché.',
+    habitat: ['*Something*, The Beatles (1969): the verse opens C – Cmaj7 – C7.'],
+    src: ['stairway', 'jazzpiano'], mine: '—'
+   },
+   {
+    id: 'aeolian-cadence', n: '06.3', name: 'Aeolian cadence', latin: 'Ascensio aeolia',
+    formula: '♭VI – ♭VII – i', key: 'A minor (Aeolian)', says: 'Climbing out of the canyon.',
+    tags: { chords: '3', tonic: 'minor', walks: 'no' },
+    bars: [
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }
+    ],
+    recognise: 'Two major chords climbing by whole steps into the home chord.',
+    why: 'It replaces the dominant with the two chords below home. The ascent by step, F – G – A in the bass, does the job of a V without its leading tone. End on A major instead (♭VI – ♭VII – I) and it turns triumphant.',
+    yes: ['Endings and turnarounds in minor.', 'Choruses that should lift.'],
+    no: ['Every eight bars: the climb wears out.'],
+    drums: 'A fill across the F and G bars, crash on the Am.',
+    try: ['End on A major: the Picardy version.', 'Fmaj7 – G6 – Am9 for a softer climb.', 'Same in E minor: C – D – Em.'],
+    alike: 'Aeolian shuttle (same chords, rocking instead of climbing).',
+    habitat: ['The Fellowship theme from *The Lord of the Rings*, Howard Shore (2001).', 'The level-end fanfare of *Super Mario Bros.*: the major version, ♭VI – ♭VII – I.'],
+    src: ['omt'], mine: '—'
+   }
+  ]
+ },
+ {
+  n: '07', name: 'Borrowed light', sub: 'Chords from the next key over.',
+  intro: 'A major key can borrow a chord from its neighbours without changing home. The borrowed chord brings a light the key does not own: the ♭VII of Mixolydian, the II of Lydian. Westerns, surf and soul are full of them.',
+  species: [
+   {
+    id: 'western', n: '07.1', name: 'Western cadence', latin: 'Cadentia occidentalis',
+    formula: '♭VII – V7 – I', key: 'C major', says: 'A horse at the end of the street.',
+    tags: { chords: '3', tonic: 'major', walks: 'no' },
+    bars: [
+     { sym: 'Bb', rom: '♭VII', notes: ['D4', 'F4', 'Bb4'] },
+     { sym: 'G7', rom: 'V7', notes: ['D4', 'F4', 'G4', 'B4'] },
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] }
+    ],
+    recognise: 'A big major chord a whole step below home, then the dominant, then home.',
+    why: 'B♭ is foreign to C major; it arrives like a stranger in town. G7 then restores order with the leading tone B. D and F are common to B♭ and G7, so the voicing only moves one note.',
+    yes: ['Endings with a twang.', 'Surf and western themes.'],
+    no: ['Subtle songs: this cadence announces itself.'],
+    drums: 'Stop the groove on the B♭, back in on the C.',
+    try: ['Skip the V7: B♭ – C (the Mixolydian ending).', 'Use E♭ instead: ♭III – V7 – I.', 'Same in G: F – D7 – G.'],
+    alike: 'Mixolydian shuttle (♭VII without the V).',
+    habitat: ['*Rumble*, Link Wray (1958).', '*The Magnificent Seven*, Al Caiola (1961).', 'The *Bonanza* theme.', '*(Sittin\' On) The Dock of the Bay*, Otis Redding (1968).'],
+    src: ['bvii'], mine: '—'
+   },
+   {
+    id: 'double-plagal', n: '07.2', name: 'Double plagal', latin: 'Plagalis duplex',
+    formula: '♭VII – IV – I', key: 'D major', says: 'Coming home the long way, downhill.',
+    tags: { chords: '3', tonic: 'major', walks: 'no' },
+    bars: [
+     { sym: 'C', rom: '♭VII', notes: ['C4', 'E4', 'G4'] },
+     { sym: 'G', rom: 'IV', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'D', rom: 'I', notes: ['D4', 'F#4', 'A4'] },
+     { sym: 'D', rom: 'I', notes: ['D4', 'F#4', 'A4'] }
+    ],
+    recognise: 'Three major chords, each a fourth below the one before, landing on home.',
+    why: 'A plagal cadence (IV – I) is the "amen" ending. Doubling it adds one more fourth before: ♭VII is the IV of IV. No dominant anywhere, so it sounds open and anthemic rather than final.',
+    yes: ['Codas and sing-alongs.', 'Rock endings.'],
+    no: ['When you need the precision of V – I.'],
+    drums: 'Big and simple: kick on every beat for the last bar.',
+    try: ['Loop it for a whole outro.', 'Back up one more fourth: ♭III – ♭VII – IV – I.', 'Same in A: G – D – A.'],
+    alike: 'Mixolydian shuttle (I – ♭VII, the first half of it).',
+    habitat: ['*Hey Jude*, The Beatles (1968): ♭VII – IV – I in the coda.', '*Desire*, U2 (1988).'],
+    src: ['omt', 'pugetsound'], mine: '—'
+   },
+   {
+    id: 'lydian', n: '07.3', name: 'Lydian shuttle', latin: 'Pendulum lydium',
+    formula: 'I – II', key: 'C Lydian', says: 'Floating. A dream with the brakes off.',
+    tags: { chords: '2', tonic: 'major', walks: 'no' },
+    bars: [
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'D', rom: 'II', notes: ['D4', 'F#4', 'A4'] },
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'D', rom: 'II', notes: ['D4', 'F#4', 'A4'] }
+    ],
+    recognise: 'A major chord and the major chord a whole step above. Bright, unstable, weightless.',
+    why: 'The F♯ in the D chord is the raised fourth of C: the note that defines Lydian. Without F natural the key has no gravity towards the IV, so it hovers.',
+    yes: ['Intros, dreamy verses, film cues.', 'Slow, reverb-heavy guitars.'],
+    no: ['Driving grooves: it hovers instead of pushing.'],
+    drums: 'Sparse: cymbals and toms, no backbeat for the first eight bars.',
+    try: ['Hold a C in the bass under both chords: C – D/C.', 'Cmaj7 – D/C.', 'Same in F: F – G.'],
+    alike: 'Mixolydian shuttle (a whole step down instead of up).',
+    habitat: ['*Sara*, Fleetwood Mac (1979): the opening, with alterations.'],
+    src: ['omt'], mine: '—'
+   }
+  ]
+ },
+ {
+  n: '08', name: 'Minor soul', sub: 'Slow. Late. Jazz-adjacent.',
+  intro: 'Two forms from blues and jazz, in minor. They give the loose grooves of this volume somewhere to go: a twelve-bar form, and the cadence that every jazz standard in minor uses to come home.',
+  species: [
+   {
+    id: 'minor-blues', n: '08.1', name: 'Minor blues', latin: 'Lamentum duodecim',
+    formula: 'i · iv · i · ♭VI – V7 – i', key: 'A minor, 12 bars', says: 'Twelve bars of patience, in minor.',
+    tags: { chords: '3', tonic: 'minor', walks: 'no' },
+    bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }, { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }, { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }, { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'Dm', rom: 'iv', notes: ['D4', 'F4', 'A4'] }, { sym: 'Dm', rom: 'iv', notes: ['D4', 'F4', 'A4'] }, { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }, { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] }, { sym: 'E7', rom: 'V7', notes: ['D4', 'E4', 'G#4', 'B4'] }, { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }, { sym: 'E7', rom: 'V7', notes: ['D4', 'E4', 'G#4', 'B4'] }
+    ],
+    recognise: 'Twelve bars: four on the home chord, two on iv, two home, then a turnaround that falls by a half step onto V.',
+    why: 'The same three-line shape as the major blues, but every chord darkened. Bar 9 replaces the V with ♭VI, which then falls a half step onto V7: the Phrygian half step again, hidden in the blues. This is one common form; players vary it freely.',
+    yes: ['Slow burners and long solos.', 'A form for jamming with other people.'],
+    no: ['Songs that need a pop chorus.'],
+    drums: 'Slow, 12/8 or a lazy shuffle. The drums can drop to just the hi-hat in bars 5–6.',
+    try: ['Am7, Dm7, F7 instead of triads.', 'Bar 9 as Bm7♭5 – E7: the minor ii – V.', 'Same in E minor: Em, Am, C – B7.'],
+    alike: 'Minor ii – V – i (the jazz turnaround).',
+    habitat: ['*The Thrill Is Gone*, B.B. King (1969): a slow minor-key 12-bar blues in B minor. Written by Roy Hawkins and Rick Darnell (1951).'],
+    src: ['thrill'], mine: '—'
+   },
+   {
+    id: 'minor-two-five', n: '08.2', name: 'Minor ii – V – i', latin: 'Cadentia nocturna',
+    formula: 'iiø7 – V7 – i7', key: 'A minor', says: 'Coming home late, by taxi.',
+    tags: { chords: '3', tonic: 'minor', walks: 'yes' },
+    bars: [
+     { sym: 'Bm7b5', rom: 'iiø7', notes: ['F4', 'A4', 'B4', 'D5'] },
+     { sym: 'E7', rom: 'V7', notes: ['E4', 'G#4', 'B4', 'D5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] }
+    ],
+    recognise: 'A half-diminished chord, a dominant seventh, then a minor chord: the jazz way to arrive in minor.',
+    why: 'Each chord root falls a fifth: B – E – A, the strongest motion in tonal harmony. The voicing moves by half steps: F to E, A to G♯, then G♯ to A and D to C. The ear is led home one note at a time.',
+    yes: ['Turnarounds and the end of a vamp.', 'Making a minor groove sound grown-up.'],
+    no: ['Modal grooves that should never resolve.'],
+    drums: 'Keep the groove, but leave a gap on beat four of the E7 bar.',
+    try: ['E7♭9 for more tension.', 'Loop iiø7 – V7 forever before resolving.', 'Same in E minor: F♯m7♭5 – B7 – Em7.'],
+    alike: 'Minor blues turnaround.',
+    habitat: ['*My Funny Valentine*, Rodgers and Hart (1937): a IIm7♭5 – V7♭9 turnaround back to the tonic.'],
+    src: ['stairway'], mine: '—'
+   }
+  ]
+ }
+];
+
+const LISTEN = [
+ { y: 'Band', what: 'Khruangbin', why: '"White Gloves" (2015), "Maria También" (2017), *Con Todo el Mundo* (2018). Thai funk, surf and dub. Listen for the vamps and the half steps.' },
+ { y: 'Guitar', what: 'Tommy Guerrero', why: '*Soul Food Taqueria* (2003), *Road to Knowhere* (2018). Loose grooves, few chords.' },
+ { y: 'Duo', what: 'Hermanos Gutiérrez', why: '*Hijos del Sol* (2020), *El Bueno y el Malo* (2022). Two guitars, a desert, a western.' },
+ { y: 'Drums', what: 'Tony Allen', why: 'With Fela Kuti and Africa \'70 (1968–1979). The drums under all of the above.' }
+];
+
+const LM = [
+ { y: '1927', what: 'Misirlou', who: 'Theodotos Demetriades', why: 'The earliest known recording, a Greek rebetiko version. The double harmonic scale on E, with its half step above the root.', link: 'phrygian' },
+ { y: '1959', what: 'Kind of Blue', who: 'Miles Davis', why: 'Modal jazz on record: *So What* stays on one Dorian chord for eight bars at a time.', link: 'one-chord' },
+ { y: '1962', what: 'Misirlou, surf version', who: 'Dick Dale & His Del-Tones', why: 'The Phrygian half step played fast on a Fender, and the sound of surf guitar.', link: 'phrygian' },
+ { y: '1962', what: 'Oye Como Va', who: 'Tito Puente', why: 'A cha-cha-chá built on a Dorian vamp. Santana made it a rock hit on *Abraxas* (1970).', link: 'dorian' },
+ { y: '1968', what: 'Africa \'70', who: 'Fela Kuti and Tony Allen', why: 'Tony Allen was the band\'s drummer and musical director until 1979, and one of the founders of Afrobeat. Fela said that without him there would be no Afrobeat.', link: 'band' },
+ { y: '1969', what: 'The Thrill Is Gone', who: 'B.B. King', why: 'A slow minor blues that became his signature.', link: 'minor-blues' },
+ { y: '2003', what: 'Soul Food Taqueria', who: 'Tommy Guerrero', why: 'Ranked second on Rolling Stone\'s best-of list for 2003.', link: 'listen' },
+ { y: '2015', what: 'The Universe Smiles Upon You', who: 'Khruangbin', why: 'A debut drawn from 1960s Thai music. Mark Speer, later: "Funky drums, dub bass, melodic guitar, those are the only rules."', link: 'listen' }
+];
+
+const SOURCES = {
+ dorian: ['Dorian mode', 'https://en.wikipedia.org/wiki/Dorian_mode', 'Wikipedia'],
+ omt: ['Modal schemas', 'https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/', 'Open Music Theory'],
+ aeolian: ['Aeolian mode', 'https://en.wikipedia.org/wiki/Aeolian_mode', 'Wikipedia'],
+ mixolydian: ['Mixolydian mode', 'https://en.wikipedia.org/wiki/Mixolydian_mode', 'Wikipedia'],
+ phrygdom: ['Phrygian dominant scale', 'https://en.wikipedia.org/wiki/Phrygian_dominant_scale', 'Wikipedia'],
+ misirlou: ['Misirlou', 'https://en.wikipedia.org/wiki/Misirlou', 'Wikipedia'],
+ andalusian: ['Andalusian cadence', 'https://en.wikipedia.org/wiki/Andalusian_cadence', 'Wikipedia'],
+ stairway: ['The Stairway progression', 'https://www.premierguitar.com/the-stairway-progression', 'Premier Guitar'],
+ jazzpiano: ['Line clichés', 'https://www.thejazzpianosite.com/jazz-piano-lessons/jazz-chord-progressions/line-cliches/', 'The Jazz Piano Site'],
+ bvii: ['♭VII–V7 cadence', 'https://en.wikipedia.org/wiki/%E2%99%ADVII%E2%80%93V7_cadence', 'Wikipedia'],
+ pugetsound: ['Subtonic ♭VII in pop music', 'https://musictheory.pugetsound.edu/mt21c/SubtonicVIIinPopMusic.html', 'Music Theory for the 21st-Century Classroom'],
+ thrill: ['The Thrill Is Gone', 'https://en.wikipedia.org/wiki/The_Thrill_Is_Gone', 'Wikipedia'],
+ tony: ['Tony Allen', 'https://en.wikipedia.org/wiki/Tony_Allen_(musician)', 'Wikipedia'],
+ khruangbin: ['Khruangbin', 'https://en.wikipedia.org/wiki/Khruangbin', 'Wikipedia']
+};
+
+CFG.volume({ VOLUME, CHAPTERS, LISTEN, LM, SOURCES });
+</script>
+</body>
+</html>

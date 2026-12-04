@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composer Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/cfg.css">
+<style>
+.vols{display:grid;grid-template-columns:52px 160px minmax(0,1fr) auto;row-gap:12px;column-gap:16px}
+.vols .k{font-family:var(--mono);color:var(--muted)}
+.vols .s{font-size:10px;line-height:20px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.az{columns:2 220px;column-gap:24px}
+.az div{break-inside:avoid;margin-bottom:8px}
+@media (max-width:760px){.vols{grid-template-columns:40px minmax(0,1fr)}.vols .d,.vols .s{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<div class="head"><span>00.0</span><span>Contents</span><span>CFG · Composer Field Guide · Rev. B</span><span>2026</span></div>
+
+<div class="title">
+  <span class="m meta">CFG</span>
+  <div class="t"><h1>Composer Field Guide</h1><p class="sub">How music is put together. With reasons.</p></div>
+</div>
+
+<section>
+  <span class="n">01</span><span class="h">About</span>
+  <div class="body">
+    <p>A field guide identifies species in the wild. This one does the same with the parts of music: the progressions under a song, the melodies over them, the voicings and the arrangement. Each part is a species, with the marks to recognise it, the reasons it works, how to play it, its look-alikes, and its habitat: real songs where it lives.</p>
+    <p>Every volume follows a mood: a few bands, a few records, and the habits they share. Every progression comes on the staff, in letters with Roman numerals and in solfège, and you can hear it over a band in any key. Each volume is also a booklet the size of a passport, to print and carry. <em>For when the inspiration is somewhere else.</em></p>
+    <p>A companion to the <a href="https://rhzuccarelli.github.io/SoundFieldGuide/">Sound Field Guide</a> and the <a href="https://rhzuccarelli.github.io/ObjectFieldGuide/">Object Field Guide</a>.</p>
+  </div>
+</section>
+
+<section>
+  <span class="n">02</span><span class="h">Volumes</span>
+  <div class="body">
+    <div class="vols">
+      <span class="k">I</span><span><a href="dust-and-groove.html">Dust &amp; Groove</a></span><span class="d">Tommy Guerrero, Khruangbin, Hermanos Gutiérrez, over Tony Allen-style drums. Sixteen progressions in five chapters: vamps, half steps, lines that move, borrowed light and minor soul. With an identification key and a band to play them. <a href="pdf/dust-and-groove.pdf">Booklet, PDF.</a></span><span class="s">Rev. B</span>
+      <span class="k">II</span><span>[por definir]</span><span class="d">Radiohead. Chromatic mediants, the minor iv, pedal tones and Phrygian turns.</span><span class="s">in preparation</span>
+      <span class="k">III</span><span>[por definir]</span><span class="d">Parcels. Disco, funk and the major seventh.</span><span class="s">in preparation</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="n">03</span><span class="h">Parts<i>What every volume will cover</i></span>
+  <div class="body">
+    <div class="vols">
+      <span class="k">A</span><span>Progressions</span><span class="d">The chords under a song, and how they move.</span><span class="s">Vol. I</span>
+      <span class="k">B</span><span>Melody</span><span class="d">A line over each progression: which notes land, which pass.</span><span class="s">in preparation</span>
+      <span class="k">C</span><span>Harmony</span><span class="d">Voicings beyond the triad: sevenths, ninths, inversions, open strings.</span><span class="s">in preparation</span>
+      <span class="k">D</span><span>Arrangement</span><span class="d">What the bass, the guitars and the drums each do.</span><span class="s">in preparation</span>
+      <span class="k">E</span><span>Notation and solfeo</span><span class="d">Reading and writing it down. Letters, numerals, Do Re Mi.</span><span class="s">in preparation</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="n">04</span><span class="h">Index A–Z</span>
+  <div class="body"><div class="az" id="az"></div></div>
+</section>
+
+<section>
+  <span class="n">05</span><span class="h">Printing</span>
+  <div class="body">
+    <div class="rows">
+      <span class="k">Format</span><span><span class="m">B7 · 88 × 125 mm</span>. Passport size.</span>
+      <span class="k">Paper</span><span>Print at 100 %, not "fit to page". On A4, print several pages per sheet at actual size and trim.</span>
+      <span class="k">Pages</span><span>Always a multiple of 4. One folded sheet holds four. The last pages are blank staves for your own ideas.</span>
+    </div>
+  </div>
+</section>
+
+<div class="foot meta"><span>Composer Field Guide · Rev. B</span><span>zuccarelli · barcelona</span></div>
+</div>
+<script>
+const V = 'dust-and-groove.html';
+const TERMS = [
+ ['Aeolian', 'Natural minor. No raised notes, no dominant pull.', V + '#aeolian'],
+ ['Aeolian cadence', '♭VI – ♭VII – i. Climbing into minor by whole steps.', V + '#aeolian-cadence'],
+ ['Andalusian cadence', 'i – ♭VII – ♭VI – V. Four steps down to a major V.', V + '#andalusian'],
+ ['Borrowed chord', 'A chord taken from a neighbouring mode without changing home.', V + '#ch-07'],
+ ['Cadence', 'The chords that end a phrase.', V + '#western'],
+ ['Dorian', 'Minor with a raised sixth. The IV chord turns major.', V + '#dorian'],
+ ['Double plagal', '♭VII – IV – I. Home by two falling fourths.', V + '#double-plagal'],
+ ['Half-diminished', 'm7♭5: a minor seventh chord with a lowered fifth. The ii of minor.', V + '#minor-two-five'],
+ ['Identification key', 'Three questions that name a species. Volume I starts with one.', V + '#questions'],
+ ['Lament', 'i – ♭VII – ♭VI – v. The Andalusian walk ending on a minor v.', V + '#lament'],
+ ['Line cliché', 'One voice moving by half steps inside a chord that holds still.', V + '#minor-cliche'],
+ ['Lydian', 'Major with a raised fourth. Floats.', V + '#lydian'],
+ ['Minor blues', 'Twelve bars in minor: i, iv, i, ♭VI – V7 – i.', V + '#minor-blues'],
+ ['Mixolydian', 'Major with a lowered seventh. The ♭VII chord.', V + '#mixolydian'],
+ ['Phrygian dominant', 'The scale with a half step above a major home chord. Surf and flamenco.', V + '#phrygian'],
+ ['Picardy third', 'Ending a minor piece on the major chord.', V + '#aeolian-cadence'],
+ ['Roman numerals', 'Chords named by their degree in the key. Upper case major, lower case minor.', V + '#read'],
+ ['Shuttle', 'Two chords rocking back and forth.', V + '#dorian'],
+ ['Solfège', 'Do Re Mi Fa Sol La Si: C D E F G A B. In Spanish, solfeo.', V + '#read'],
+ ['Turnaround', 'The bars at the end of a form that send it back to the start.', V + '#minor-blues'],
+ ['Vamp', 'A short progression repeated until somebody decides otherwise.', V + '#ch-04'],
+ ['Voicing', 'Which notes of a chord are played, and in what order.', V + '#read'],
+ ['♭II', 'The major chord a half step above home.', V + '#phrygian'],
+ ['♭VII', 'The major chord a whole step below home.', V + '#mixolydian'],
+ ['ii – V – i', 'The jazz cadence: roots falling by fifths into home.', V + '#minor-two-five']
+];
+document.getElementById('az').innerHTML = TERMS.sort((a, b) => a[0].replace(/^[♭]/, 'zz').localeCompare(b[0].replace(/^[♭]/, 'zz'))).map((t) => `<div><b><a href="${t[2]}">${t[0]}</a></b>. ${t[1]}</div>`).join('');
+</script>
+</body>
+</html>

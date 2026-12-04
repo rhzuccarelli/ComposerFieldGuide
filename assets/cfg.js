@@ -1,0 +1,409 @@
+// Glyph outlines from Bravura (SIL Open Font License 1.1, Steinberg Media Technologies), at 10 px per staff space.
+// Origin: clef on the G line; accidentals and noteheads at their vertical centre, left edge.
+const GLYPH = {
+  gClef: 'M15.581 -17.222C15.523 -17.712,15.581 -17.741,15.84 -18C20.333 -22.176,23.731 -27.446,23.731 -33.811C23.731 -37.411,22.723 -40.982,21.024 -43.459C20.39 -44.381,19.325 -45.533,18.864 -45.533C18.288 -45.533,16.992 -44.467,16.186 -43.546C13.104 -40.147,12.096 -34.963,12.096 -30.643C12.096 -28.253,12.413 -25.546,12.701 -23.846C12.787 -23.357,12.816 -23.27,12.326 -22.838C6.336 -17.914,0 -11.981,0 -3.6C0 3.6,4.925 10.454,15.091 10.454C16.042 10.454,17.136 10.368,17.971 10.195C18.403 10.109,18.49 10.08,18.576 10.57C19.066 13.363,19.699 16.963,19.699 18.922C19.699 25.056,15.552 25.805,13.104 25.805C10.858 25.805,9.792 25.142,9.792 24.595C9.792 24.307,10.166 24.192,11.117 23.875C12.413 23.501,13.882 22.406,13.882 19.987C13.882 17.712,12.442 15.754,9.907 15.754C7.142 15.754,5.472 17.971,5.472 20.534C5.472 23.213,7.085 27.302,13.363 27.302C16.128 27.302,21.514 26.035,21.514 19.008C21.514 16.618,20.765 12.701,20.333 10.109C20.246 9.619,20.275 9.677,20.851 9.418C25.056 7.747,27.821 4.234,27.821 -0.461C27.821 -5.76,23.933 -10.454,17.827 -10.454C16.762 -10.454,16.762 -10.454,16.618 -11.203M19.498 -39.11C20.851 -39.11,21.974 -37.987,21.974 -35.712C21.974 -31.104,18.029 -27.36,14.774 -24.509C14.486 -24.25,14.314 -24.307,14.227 -24.854C14.054 -25.92,13.968 -27.331,13.968 -28.656C13.968 -35.136,16.963 -39.11,19.498 -39.11M14.976 -10.858C15.091 -10.08,15.091 -10.109,14.342 -9.878C10.714 -8.64,8.323 -5.357,8.323 -1.814C8.323 1.901,10.282 4.55,13.104 5.53C13.45 5.645,13.939 5.76,14.227 5.76C14.544 5.76,14.717 5.558,14.717 5.299C14.717 5.011,14.4 4.896,14.112 4.781C12.355 4.032,11.117 2.246,11.117 0.346C11.117 -2.045,12.73 -3.802,15.264 -4.522C15.926 -4.694,16.013 -4.637,16.099 -4.176L18.173 8.179C18.259 8.64,18.202 8.64,17.597 8.755C16.934 8.87,16.099 8.957,15.264 8.957C8.006 8.957,3.312 4.925,3.312 -0.835C3.312 -3.283,3.744 -6.566,7.171 -10.454C9.677 -13.219,11.578 -14.774,13.507 -16.33C13.939 -16.675,14.026 -16.618,14.112 -16.186M17.827 -4.262C17.741 -4.781,17.798 -4.896,18.288 -4.838C21.658 -4.55,24.422 -1.728,24.422 1.901C24.422 4.522,22.838 6.624,20.534 7.805C20.045 8.035,19.958 8.035,19.872 7.546',
+  accidentalSharp: 'M9.821 -4.896C10.109 -5.011,10.339 -5.357,10.339 -5.587L10.339 -8.554C10.339 -8.755,10.195 -8.87,10.022 -8.87C9.965 -8.87,9.907 -8.87,9.821 -8.842C9.821 -8.842,8.986 -8.496,8.784 -8.467C8.496 -8.467,8.208 -8.669,8.208 -8.986L8.208 -14.054C8.208 -14.314,7.949 -14.515,7.632 -14.515C7.229 -14.515,6.97 -14.314,6.97 -14.054L6.97 -8.669C6.912 -8.266,6.797 -7.718,6.422 -7.459C5.933 -7.171,4.522 -6.595,3.802 -6.422C3.456 -6.422,3.312 -6.912,3.312 -7.258L3.312 -12.24C3.312 -12.47,3.024 -12.701,2.736 -12.701C2.333 -12.701,2.074 -12.47,2.074 -12.24L2.074 -6.624C2.074 -6.048,1.814 -5.645,1.584 -5.53C1.325 -5.386,0.49 -5.069,0.49 -5.069C0.202 -4.982,0 -4.637,0 -4.406L0 -1.44C0 -1.21,0.115 -1.066,0.374 -1.066L0.461 -1.123C0.49 -1.123,1.123 -1.382,1.44 -1.526L1.498 -1.584C1.814 -1.584,2.074 -1.152,2.074 -0.835L2.074 3.283C2.074 3.744,1.872 4.118,1.613 4.234C1.382 4.32,0.49 4.694,0.49 4.694C0.202 4.781,0 5.098,0 5.357L0 8.294C0 8.554,0.115 8.669,0.374 8.669L0.461 8.64C0.49 8.64,1.066 8.381,1.44 8.266C1.498 8.208,1.526 8.208,1.584 8.208C1.872 8.208,2.074 8.669,2.074 8.87L2.074 13.968C2.074 14.227,2.333 14.429,2.621 14.429C3.024 14.429,3.312 14.227,3.312 13.968L3.312 8.208C3.312 7.661,3.514 7.373,3.744 7.286L6.25 6.25C6.25 6.25,6.307 6.25,6.307 6.25L6.394 6.221C6.768 6.221,6.97 6.71,6.97 6.97L6.97 12.154C6.97 12.413,7.229 12.614,7.517 12.614C7.949 12.614,8.208 12.413,8.208 12.154L8.208 6.25C8.208 5.933,8.381 5.443,8.669 5.299C8.957 5.184,9.821 4.838,9.821 4.838C10.109 4.723,10.339 4.406,10.339 4.147L10.339 1.21C10.339 1.008,10.195 0.864,10.022 0.864C9.965 0.864,9.907 0.864,9.821 0.922L8.755 1.325C8.496 1.325,8.208 1.066,8.208 0.576L8.208 -3.283C8.208 -3.571,8.41 -4.349,8.755 -4.493M6.97 1.872C6.71 2.707,4.781 3.514,3.802 3.514C3.571 3.514,3.37 3.456,3.312 3.312C3.226 3.139,3.197 2.246,3.197 1.238C3.197 -0.029,3.226 -1.498,3.312 -1.814C3.398 -2.534,5.299 -3.398,6.336 -3.398C6.624 -3.398,6.883 -3.312,6.97 -3.139C7.056 -2.938,7.142 -1.901,7.142 -0.778C7.142 0.346,7.056 1.498,6.97 1.872',
+  accidentalFlat: 'M0.49 7.056C0.634 7.229,0.749 7.258,0.864 7.258C1.008 7.258,1.123 7.171,1.123 7.171C2.362 6.48,3.37 5.357,4.406 4.637C8.093 2.074,9.36 -0.461,9.36 -2.362C9.36 -4.723,7.546 -6.221,5.645 -6.336C4.925 -6.336,3.946 -6.019,3.37 -5.645C3.11 -5.443,2.65 -5.069,2.448 -5.069C2.362 -5.069,2.333 -5.069,2.246 -5.098C1.958 -5.213,1.786 -5.53,1.786 -5.818C1.814 -6.71,2.074 -16.675,2.074 -17.51C2.074 -17.971,1.699 -18.202,1.296 -18.202C0.691 -18.202,0.029 -17.798,0 -17.05C0 -17.05,0.173 6.624,0.49 7.056M1.958 3.37C1.958 3.37,1.814 0.864,1.814 -0.778C1.814 -1.44,1.872 -1.958,1.901 -2.102C2.189 -2.938,3.859 -4.147,4.81 -4.147C6.019 -4.147,6.509 -2.765,6.509 -1.728C6.509 0.49,4.608 2.736,2.822 3.859C2.65 3.946,2.534 3.974,2.419 3.974C2.045 3.974,1.958 3.571,1.958 3.37',
+  accidentalNatural: 'M5.846 -7.517C5.76 -7.517,5.731 -7.459,5.674 -7.459C5.674 -7.459,3.024 -6.509,1.958 -6.509C1.699 -6.509,1.526 -6.566,1.526 -6.71L1.526 -13.651C1.526 -13.939,1.296 -14.141,1.037 -14.141L0.49 -14.141C0.202 -14.141,0 -13.939,0 -13.651L0 7.718C0 7.949,0.115 8.093,0.374 8.093L0.461 8.035C0.49 8.035,0.576 8.035,0.634 8.006C1.21 7.747,3.514 6.768,4.723 6.768C5.155 6.768,5.443 6.883,5.443 7.229L5.443 13.392C5.443 13.68,5.645 13.882,5.933 13.882L6.48 13.882C6.71 13.882,6.97 13.68,6.97 13.392L6.97 -7.43C6.97 -7.632,6.797 -7.747,6.624 -7.747C6.595 -7.747,6.509 -7.747,6.48 -7.718M1.526 -1.613C1.526 -2.189,4.061 -3.283,5.069 -3.283C5.299 -3.283,5.443 -3.226,5.443 -3.082L5.443 1.21C5.443 1.958,3.082 2.909,2.045 2.909C1.728 2.909,1.526 2.822,1.526 2.65',
+  noteheadWhole: 'M8.957 -5.184C3.456 -5.184,0 -2.909,0 -0.086C0 2.707,2.362 5.184,8.554 5.184C15.35 5.184,17.51 2.822,17.51 -0.086C17.51 -3.024,12.816 -5.184,8.957 -5.184M4.608 -2.621C5.069 -4.061,6.595 -4.262,7.891 -4.262C10.742 -4.262,13.018 -1.21,13.018 1.296C13.018 2.563,12.47 3.744,11.117 4.061C10.714 4.176,10.253 4.234,9.821 4.234C8.323 4.234,6.797 3.226,5.933 2.074C5.098 1.123,4.493 -0.288,4.493 -1.613C4.493 -1.958,4.522 -2.275,4.608 -2.621',
+};
+
+/* Composer Field Guide — shared engine.
+   Notation (SVG, no dependencies), theory helpers, a small band (Web Audio) and the booklet layout.
+   Every volume is one HTML file that loads this script and calls CFG.volume(DATA). */
+(function () {
+'use strict';
+
+/* ---------- theory ---------- */
+const LETTERS = 'CDEFGAB';
+const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const SOLF = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+const ACC = { '#': 1, 'b': -1, 'n': 0, '': 0 };
+const SIGN = { 1: '♯', '-1': '♭', 0: '', 2: '𝄪', '-2': '𝄫' };
+
+// "C#4" → {letter, acc, oct, step (diatonic), midi}
+function parseNote(s) {
+  const m = /^([A-G])([#bn]?)(-?\d)$/.exec(s);
+  if (!m) throw new Error('Bad note ' + s);
+  const [, letter, acc, o] = m, oct = +o;
+  return { letter, acc, oct, step: oct * 7 + LETTERS.indexOf(letter), midi: 12 * (oct + 1) + PC[letter] + ACC[acc] };
+}
+// "F#m7b5" → {root:'F', acc:1, rest:'m7b5'}
+function parseSymbol(sym) {
+  const m = /^([A-G])([#b♯♭]?)(.*)$/.exec(sym);
+  if (!m) return null;
+  return { root: m[1], acc: /[#♯]/.test(m[2]) ? 1 : /[b♭]/.test(m[2]) ? -1 : 0, rest: m[3] };
+}
+const pretty = (s) => String(s).replace(/([A-G])#/g, '$1♯').replace(/([A-G])b(?![a-z])/g, '$1♭').replace(/b5/g, '♭5').replace(/b9/g, '♭9').replace(/#5/g, '♯5');
+// Spell a pitch class in a key that prefers sharps or flats.
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+function transposeSymbol(sym, semis, preferFlats) {
+  const p = parseSymbol(sym); if (!p) return sym;
+  const slash = p.rest.split('/');
+  const pc = (PC[p.root] + p.acc + semis + 120) % 12;
+  let out = (preferFlats ? FLAT_NAMES : SHARP_NAMES)[pc] + slash[0];
+  if (slash[1]) out += '/' + transposeSymbol(slash[1], semis, preferFlats);
+  return out;
+}
+function solfegeOf(sym) {
+  const p = parseSymbol(sym); if (!p) return sym;
+  const [q, bass] = p.rest.split('/');
+  const quality = q.replace(/^m(?!aj)/, ' m').replace(/^(?=\d|maj|sus|add|°)/, ' ');
+  return SOLF[p.root] + SIGN[p.acc] + pretty(quality).replace(/^ $/, '') + (bass ? '/' + solfegeOf(bass) : '');
+}
+const FLAT_KEYS = new Set([5, 10, 3, 8, 1, 6]); // F, B♭, E♭, A♭, D♭, G♭ roots prefer flats
+
+/* ---------- notation ---------- */
+// One chord per bar, whole notes, treble clef, no key signature (accidentals written).
+// bars: [{sym, rom, notes:['E4','G4',...]}]. Returns an SVG string.
+const S = 10;               // staff space
+const TOP = 26;             // y of top staff line
+const BOT = TOP + 4 * S;    // y of bottom line (E4)
+const E4 = 4 * 7 + 2;
+const yOf = (step) => BOT - (step - E4) * (S / 2);
+
+function chordGlyphs(notes, cx) {
+  const ns = notes.map(parseNote).sort((a, b) => a.step - b.step);
+  let out = '';
+  // second-interval displacement: the upper note of a second goes right
+  let prevStep = -99, prevShift = false;
+  const W = 17.5, half = W / 2;
+  ns.forEach((n) => {
+    n.shift = (n.step - prevStep === 1 && !prevShift);
+    prevShift = n.shift; prevStep = n.step;
+  });
+  const anyShift = ns.some((n) => n.shift);
+  const x0 = cx - half - (anyShift ? half : 0);
+  // ledger lines
+  const lo = ns[0].step, hi = ns[ns.length - 1].step;
+  const lw = W + 8 + (anyShift ? W - 1 : 0);
+  for (let st = E4 - 2; st >= lo; st -= 2) out += `<path d="M${x0 - 4} ${yOf(st)}h${lw}"/>`;
+  for (let st = E4 + 10; st <= hi; st += 2) out += `<path d="M${x0 - 4} ${yOf(st)}h${lw}"/>`;
+  // accidentals, stacked in columns from the top down
+  const cols = [];
+  [...ns].reverse().forEach((n) => {
+    if (!n.acc) return;
+    let c = 0; while ((cols[c] || []).some((s) => Math.abs(s - n.step) < 6)) c++;
+    (cols[c] = cols[c] || []).push(n.step);
+    const g = { '#': 'accidentalSharp', b: 'accidentalFlat', n: 'accidentalNatural' }[n.acc];
+    out += `<path class="g" transform="translate(${x0 - 13 - c * 11} ${yOf(n.step)})" d="${GLYPH[g]}"/>`;
+  });
+  ns.forEach((n) => { out += `<path class="g" transform="translate(${x0 + (n.shift ? W - 1 : 0)} ${yOf(n.step)})" d="${GLYPH.noteheadWhole}"/>`; });
+  return { svg: out, lo, hi };
+}
+
+function staff(bars, opt = {}) {
+  const per = opt.perLine || 4;
+  const width = opt.width || 560;
+  const clefW = 40, lines = [];
+  for (let i = 0; i < bars.length; i += per) lines.push(bars.slice(i, i + per));
+  const lineH = 116;
+  let svg = '';
+  lines.forEach((line, li) => {
+    const oy = li * lineH;
+    const bw = (width - clefW - 2) / per;
+    let g = `<g transform="translate(0 ${oy})">`;
+    const end = clefW + bw * line.length;
+    for (let k = 0; k < 5; k++) g += `<path d="M0 ${TOP + k * S}H${end}"/>`;
+    g += `<path class="g" transform="translate(4 ${BOT - S})" d="${GLYPH.gClef}"/>`;
+    g += `<path d="M0 ${TOP}V${BOT}"/>`;
+    line.forEach((b, j) => {
+      const bi = li * per + j;
+      const x = clefW + j * bw, cx = x + bw / 2 + 2;
+      g += `<rect class="bar-hl" data-bar="${bi}" x="${x}" y="2" width="${bw}" height="${lineH - 10}"/>`;
+      const c = chordGlyphs(b.notes, cx);
+      g += c.svg;
+      const isLast = bi === bars.length - 1;
+      g += isLast ? `<path d="M${x + bw - 5} ${TOP}V${BOT}"/><rect class="g" x="${x + bw - 3}" y="${TOP}" width="3" height="${4 * S}"/>` : `<path d="M${x + bw} ${TOP}V${BOT}"/>`;
+      g += `<text class="n-sym" x="${cx}" y="12">${pretty(b.sym)}</text>`;
+      g += `<text class="n-rom" x="${cx}" y="${BOT + 34}">${b.rom}</text>`;
+      g += `<text class="n-sol" x="${cx}" y="${BOT + 48}">${solfegeOf(b.sym)}</text>`;
+    });
+    svg += g + '</g>';
+  });
+  const h = lines.length * lineH;
+  const label = bars.map((b) => pretty(b.sym)).join(' – ');
+  return `<svg class="notation" viewBox="-2 0 ${width + 4} ${h}" role="img" aria-label="Staff notation: ${label}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1">${svg}</g></svg>`;
+}
+
+/* ---------- the band (Web Audio) ---------- */
+const band = {
+  ctx: null, playing: null, tempo: 100, drums: true, transpose: 0, timer: null,
+  ensure() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = this.ctx = new AC();
+    this.out = ctx.createDynamicsCompressor();
+    this.out.threshold.value = -14; this.out.ratio.value = 3;
+    this.master = ctx.createGain(); this.master.gain.value = 0.8;
+    this.master.connect(this.out); this.out.connect(ctx.destination);
+    const len = ctx.sampleRate; const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = buf;
+    return ctx;
+  },
+  freq: (midi) => 440 * Math.pow(2, (midi - 69) / 12),
+  // a soft electric-piano-like voice: sine + quiet triangle an octave up, bell attack, long decay
+  key(midi, t, dur, vel = 0.12) {
+    const ctx = this.ctx, f = this.freq(midi);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(vel * 0.35, t + 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+    const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2.0;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.25, t); g2.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(this.master);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  },
+  bass(midi, t, dur) {
+    const ctx = this.ctx, f = this.freq(midi);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.2); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+    o.connect(lp); lp.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  },
+  kick(t, v = 1) {
+    const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    g.gain.setValueAtTime(0.7 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.32);
+  },
+  hiss(t, dur, freq, type, v) {
+    const ctx = this.ctx, s = ctx.createBufferSource(); s.buffer = this.noise;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.8;
+    const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  },
+  snare(t, v = 1) {
+    this.hiss(t, 0.16 * (v < 0.5 ? 0.6 : 1), 1800, 'bandpass', 0.35 * v);
+    const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 190; g.gain.setValueAtTime(0.18 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.1);
+  },
+  // An Afrobeat-style pattern in 16ths: busy hi-hat, kick that avoids beat 3, ghosted snare.
+  // Written for this guide, loosely after the Tony Allen school. Not a transcription.
+  PATTERN: {
+    hat:   [1, .4, .8, .5, 1, .4, .8, .6, 1, .4, .8, .5, 1, .4, 0, .6],
+    open:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+    kick:  [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    snare: [0, 0, .25, 0, 1, 0, 0, .3, 0, .25, 0, 0, 1, 0, .3, 0],
+    comp:  [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+  },
+  play(sp, onBar) {
+    this.ensure(); if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.stop();
+    const ctx = this.ctx, bars = sp.bars;
+    let bar = 0, step = 0, t = ctx.currentTime + 0.08;
+    const tr = this.transpose;
+    const tick = () => {
+      const s16 = 60 / this.tempo / 4;
+      while (t < ctx.currentTime + 0.15) {
+        const b = bars[bar], P = this.PATTERN;
+        const notes = b.notes.map((n) => parseNote(n).midi + tr);
+        const root = parseSymbol((b.bass || b.sym).split('/').pop());
+        const rootMidi = 36 + ((PC[root.root] + root.acc + tr + 120) % 12);
+        if (step === 0) {
+          const bi = bar; setTimeout(() => onBar && this.playing === sp.id && onBar(bi), Math.max(0, (t - ctx.currentTime) * 1000));
+          notes.forEach((m) => this.key(m, t, s16 * 15, this.drums ? 0.09 : 0.12));
+          this.bass(rootMidi, t, s16 * 5);
+        } else if (this.drums && P.comp[step]) {
+          notes.forEach((m) => this.key(m, t, s16 * 2, 0.05));
+          if (step === 6 || step === 11) this.bass(rootMidi + (step === 11 ? 12 : 0), t, s16 * 2);
+        }
+        if (this.drums) {
+          if (P.kick[step]) this.kick(t);
+          if (P.snare[step]) this.snare(t, P.snare[step]);
+          if (P.open[step]) this.hiss(t, 0.22, 7000, 'highpass', 0.12);
+          else if (P.hat[step]) this.hiss(t, 0.04, 8000, 'highpass', 0.09 * P.hat[step]);
+        }
+        t += s16 * (step % 2 ? 0.92 : 1.08); // a little swing
+        step = (step + 1) % 16;
+        if (step === 0) bar = (bar + 1) % bars.length;
+      }
+    };
+    tick(); this.timer = setInterval(tick, 25); this.playing = sp.id;
+  },
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; this.playing = null; },
+};
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\[verify\]/g, '<span class="m">[verify]</span>');
+const list = (v) => Array.isArray(v) ? '<ul>' + v.map((x) => '<li>' + md(x) + '</li>').join('') + '</ul>' : md(v);
+const $ = (s, r = document) => r.querySelector(s);
+
+window.CFG = { staff, band, pretty, solfegeOf, transposeSymbol, parseNote, parseSymbol, esc, md, list, FLAT_KEYS, PC, $ };
+})();
+
+/* ---------- a volume: screen page and booklet ---------- */
+(function () {
+'use strict';
+const C = window.CFG, { esc, md, list, $ } = C;
+const FIELDS = [['recognise', 'Recognise'], ['why', 'Why it works'], ['yes', 'Use when'], ['no', 'Avoid when'], ['drums', 'Over the drums'], ['try', 'Try'], ['alike', 'Look-alikes'], ['habitat', 'Habitat'], ['mine', 'In my work']];
+const QUESTIONS = [
+ { id: 'chords', q: 'How many different chords?', a: [['1', 'One'], ['2', 'Two'], ['3', 'Three or more']] },
+ { id: 'tonic', q: 'Is the home chord major or minor?', a: [['minor', 'Minor'], ['major', 'Major']] },
+ { id: 'walks', q: 'Does a line walk down step by step?', a: [['yes', 'Yes'], ['no', 'No']] }
+];
+
+C.volume = function (D) {
+ const all = D.CHAPTERS.flatMap((ch) => ch.species.map((s) => Object.assign(s, { chapter: ch })));
+ const byId = Object.fromEntries(all.map((s) => [s.id, s]));
+ const last = +D.CHAPTERS[D.CHAPTERS.length - 1].n;
+ const tail = ['listen', 'landmarks', 'reference', 'sources'];
+ tail.forEach((t, i) => { const el = document.getElementById(t + '-n'); if (el) el.textContent = String(last + 1 + i).padStart(2, '0'); });
+ const asWritten = (s) => [...new Set(s.bars.map((b) => C.pretty(b.sym)))].join(' – ');
+
+ if (new URLSearchParams(location.search).has('booklet')) { document.body.classList.add('booklet'); return document.fonts.ready.then(() => booklet(D, all, byId, asWritten)); }
+ document.body.classList.add('screen');
+
+ // contents inside the reading section
+ const toc = '<div class="toc" style="margin-top:16px">' + D.CHAPTERS.map((ch) =>
+  `<span class="k ch">${ch.n}</span><span class="ch"><a href="#ch-${ch.n}">${esc(ch.name)}</a></span><span></span>` +
+  ch.species.map((s) => `<span class="k">${s.n}</span><span><a href="#${s.id}">${esc(s.name)}</a></span><span class="f">${esc(s.formula)}</span>`).join('')).join('') + '</div>';
+ $('#read .body').insertAdjacentHTML('beforeend', toc);
+
+ // chapters and species cards (two bars a line on a phone)
+ const narrow = window.matchMedia('(max-width: 600px)').matches;
+ $('#chapters').innerHTML = D.CHAPTERS.map((ch) => `
+<section class="chapter" id="ch-${ch.n}">
+  <span class="n">${ch.n}</span><span class="h">${esc(ch.name)}<i>${esc(ch.sub)}</i></span>
+  <div class="body"><p>${md(ch.intro)}</p><div class="rows">${ch.species.map((s) => `<span class="k m">${s.n}</span><span><a href="#${s.id}">${esc(s.name)}</a>. ${md(s.says)}</span>`).join('')}</div></div>
+</section>
+${ch.species.map((s) => `
+<section id="${s.id}">
+  <span class="n">${s.n}</span><span class="h">${esc(s.name)}<i>${esc(s.latin)}</i></span>
+  <div class="body">
+    <div class="formula"><span class="f">${esc(s.formula)}</span><span class="meta">${esc(s.key)}</span><button class="btn play" data-id="${s.id}" aria-pressed="false">▶ Play</button></div>
+    <figure class="staff">${C.staff(s.bars, narrow ? { width: 340, perLine: 2 } : { width: 560, perLine: 4 })}<div class="fig-cap">Voicing for piano or guitar. Letters, Roman numerals and solfège under each bar.</div></figure>
+    <div class="rows">${FIELDS.map(([k, l]) => `<span class="k">${l}</span><span>${list(s[k])}</span>`).join('')}</div>
+  </div>
+</section>`).join('')}`).join('');
+
+ // identification key
+ const ans = {};
+ $('#key').innerHTML = '<div class="key">' + QUESTIONS.map((q, i) => `<span class="k">02.${i + 1}</span><div class="opts"><span class="q">${q.q}</span>${q.a.map(([v, l]) => `<button class="btn" data-q="${q.id}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('') +
+  '<span class="k"></span><div class="opts"><button class="btn" id="key-reset">Start again</button></div></div>';
+ const runKey = () => {
+  const hits = all.filter((s) => Object.entries(ans).every(([k, v]) => s.tags[k] === v));
+  $('#key-out').innerHTML = (Object.keys(ans).length ? '' : '<span class="k">All</span><span class="meta">No answers yet. Every species fits.</span>') +
+   hits.map((s) => `<span class="k m">${s.n}</span><span><a href="#${s.id}">${esc(s.name)}</a> <span class="m meta">${esc(s.formula)}</span></span>`).join('') +
+   (hits.length ? '' : '<span class="k">None</span><span>No species in this volume. <em>Maybe it belongs in the next one.</em></span>');
+ };
+ $('#key').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'key-reset') { Object.keys(ans).forEach((k) => delete ans[k]); $('#key').querySelectorAll('[data-q]').forEach((x) => x.setAttribute('aria-pressed', 'false')); return runKey(); }
+  const q = b.dataset.q, v = b.dataset.v;
+  if (ans[q] === v) delete ans[q]; else ans[q] = v;
+  $('#key').querySelectorAll(`[data-q="${q}"]`).forEach((x) => x.setAttribute('aria-pressed', String(ans[q] === x.dataset.v)));
+  runKey();
+ });
+ runKey();
+
+ // the band
+ const band = C.band;
+ const keyOut = () => {
+  const t = band.transpose;
+  $('#b-key-out').textContent = t === 0 ? 'As written' : `${t > 0 ? '+' : ''}${t} semitones. Am → ${C.pretty(C.transposeSymbol('Am', t, C.FLAT_KEYS.has((0 + t + 12) % 12)))}, C → ${C.pretty(C.transposeSymbol('C', t, C.FLAT_KEYS.has((0 + t + 12) % 12)))}.`;
+  document.querySelectorAll('.play[aria-pressed="true"]').forEach((b) => b.querySelector && (b.textContent = '■ ' + playingLabel(byId[b.dataset.id])));
+ };
+ const playingLabel = (s) => {
+  const t = band.transpose; if (!t) return 'Stop';
+  return 'Stop · in ' + transposedKey(s, t);
+ };
+ const transposedKey = (s, t) => {
+  const [root, ...rest] = s.key.split(' ');
+  const flats = C.FLAT_KEYS.has((C.PC[root[0]] + t + 120) % 12);
+  return C.pretty(C.transposeSymbol(root, t, flats)) + ' ' + rest.join(' ').replace(/,.*$/, '');
+ };
+ $('#b-tempo').addEventListener('input', (e) => { band.tempo = +e.target.value; $('#b-tempo-out').textContent = band.tempo + ' BPM'; });
+ $('#b-key').addEventListener('input', (e) => { band.transpose = +e.target.value; keyOut(); if (band.playing) start(byId[band.playing]); });
+ $('#b-drums').addEventListener('click', (e) => { band.drums = !band.drums; e.target.setAttribute('aria-pressed', String(band.drums)); e.target.textContent = band.drums ? 'On' : 'Off'; });
+ const clearHl = () => document.querySelectorAll('.bar-hl.on').forEach((r) => r.classList.remove('on'));
+ const start = (s) => {
+  document.querySelectorAll('.play').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ Play'; });
+  const btn = document.querySelector(`.play[data-id="${s.id}"]`);
+  btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ ' + playingLabel(s);
+  band.play(s, (bi) => { clearHl(); const r = document.querySelector(`#${s.id} .bar-hl[data-bar="${bi}"]`); if (r) r.classList.add('on'); });
+ };
+ document.addEventListener('click', (e) => {
+  const b = e.target.closest('.play'); if (!b) return;
+  if (band.playing === b.dataset.id) { band.stop(); clearHl(); b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ Play'; return; }
+  start(byId[b.dataset.id]);
+ });
+
+ // tail sections
+ $('#listen-rows').innerHTML = D.LISTEN.map((l) => `<span class="y meta m">${esc(l.y)}</span><div><p><b>${esc(l.what)}</b></p><p>${md(l.why)}</p></div>`).join('');
+ $('#lm').innerHTML = D.LM.map((l) => `<span class="y">${esc(l.y)}</span><div><p><b>${md(l.what)}</b>. ${esc(l.who)}.</p><p>${md(l.why)} <a href="#${l.link}">See ${esc((byId[l.link] || {}).name || (l.link === 'band' ? 'the band' : 'Same dust'))}.</a></p></div>`).join('');
+ $('#ref-rows').innerHTML = all.map((s) => `<tr><td class="m">${s.n}</td><td><a href="#${s.id}">${esc(s.name)}</a></td><td class="m">${esc(s.formula)}</td><td class="m">${esc(asWritten(s))}</td><td>${md(s.says)}</td></tr>`).join('');
+ $('#src').innerHTML = Object.values(D.SOURCES).map(([t, u, p]) => `<li><a href="${u}">${esc(t)}</a>. ${esc(p)}.</li>`).join('');
+};
+
+/* ---------- booklet ---------- */
+function booklet(D, all, byId, asWritten) {
+ document.body.classList.add('booklet');
+ const V = D.VOLUME, root = $('#print'); root.hidden = false;
+ const blocks = []; // {html, brk (start new page), cls}
+ const B = (html, brk = false, cls = '') => blocks.push({ html, brk, cls });
+ const bh = (n, t, sub) => `<div class="bh"><span class="n">${n}</span><span>${esc(t)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></div>`;
+ const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
+
+ // front matter
+ B(`<p>${esc(D.VOLUME.mood)}</p><p>Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
+ B(bh('00', 'Contents'), true);
+ D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
+ B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
+  `<div class="solf">${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div><p>♯ sostenido, ♭ bemol. Fa♯ = F♯.</p>`);
+ B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
+
+ D.CHAPTERS.forEach((ch) => {
+  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p>${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
+  ch.species.forEach((s) => {
+   const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
+   // each line of staff is its own block, so a 12-bar form can continue on the next page
+   const line = (c, i) => C.staff(c, { width: 300, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
+   B(`<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>${line(chunks[0], 0)}`, true);
+   chunks.slice(1).forEach((c, i) => B(line(c, i + 1)));
+   FIELDS.forEach(([k, l]) => { if (s[k] && s[k] !== '—') B(row('', `<b>${l}</b>`) + row('', list(s[k]))); });
+  });
+ });
+ const n0 = +D.CHAPTERS[D.CHAPTERS.length - 1].n;
+ B(bh(String(n0 + 1).padStart(2, '0'), 'Same dust', 'Listening list') + D.LISTEN.map((l) => `<div class="lmr"><span class="m">${esc(l.y)}</span><div><b>${esc(l.what)}</b><br>${md(l.why)}</div></div>`).join(''), true);
+ B(bh(String(n0 + 2).padStart(2, '0'), 'Landmarks') + D.LM.map((l) => `<div class="lmr"><span class="y">${esc(l.y)}</span><div><b>${md(l.what)}</b>. ${esc(l.who)}.</div></div>`).join(''), true);
+ B(bh(String(n0 + 3).padStart(2, '0'), 'Quick reference'), true);
+ all.forEach((s) => B(row(`<span class="m">${s.n}</span>`, `${esc(s.name)}<br><span class="m">${esc(s.formula)}</span>`)));
+ B(bh(String(n0 + 4).padStart(2, '0'), 'Sources'), true);
+ Object.values(D.SOURCES).forEach(([t, , p]) => B(`<p>${esc(t)}. ${esc(p)}.</p>`));
+ B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format B7, 88 × 125 mm. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
+
+ // paginate
+ const pages = [];
+ const newPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); pages.push(pg); return pg.querySelector('.pb'); };
+ // cover
+ const cover = newPage('cover');
+ cover.innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
+ let body = null;
+ blocks.forEach((b) => {
+  const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
+  if (!body || (b.brk && body.children.length)) body = newPage();
+  body.appendChild(el);
+  if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) { body.removeChild(el); body = newPage(); body.appendChild(el); }
+ });
+ const staves = '<p class="m meta">Notes</p>' + Array.from({ length: 6 }, () => '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>').join('');
+ while ((pages.length + 1) % 4) newPage('notes').innerHTML = staves;
+ const back = newPage('back');
+ back.innerHTML = `<span></span><div><p class="series">Composer Field Guide</p><p class="meta">${V.code} · Rev. ${V.rev}</p><p class="meta">rhzuccarelli.github.io/ComposerFieldGuide</p></div>`;
+ const total = pages.length;
+ pages.forEach((pg, i) => {
+  if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
+  pg.querySelector('.ph').innerHTML = `<span>${V.code} · Rev. ${V.rev}</span><span>Sheet ${String(i + 1).padStart(2, '0')}/${total}</span>`;
+  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)}</span><span>zuccarelli · barcelona</span>`;
+ });
+ document.body.dataset.pages = total;
+ document.title = `${V.title} · booklet`;
+}
+})();

@@ -1,17 +1,13 @@
 {
   "name": "composer-field-guide",
-  "version": "0.1.0",
   "private": true,
-  "description": "Composer Field Guide: chord progressions and notation in printable passport-size booklets.",
   "type": "module",
+  "description": "Composer Field Guide. The site has no build step; this only prints the booklet PDFs.",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:site": "node scripts/build.mjs --no-pdf",
-    "serve": "python3 -m http.server 8000 --directory docs"
+    "booklet": "node tools/booklet.mjs",
+    "serve": "python3 -m http.server 8000"
   },
-  "license": "UNLICENSED",
   "devDependencies": {
-    "playwright": "1.63.0",
-    "vexflow": "4.2.5"
+    "playwright": "1.63.0"
   }
 }
