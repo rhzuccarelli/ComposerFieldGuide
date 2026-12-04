@@ -10,7 +10,7 @@ A companion to the [Sound Field Guide](https://github.com/rhzuccarelli/SoundFiel
 
 | | Volume | File | Status |
 |---|---|---|---|
-| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. C |
+| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. D |
 | II | Radiohead mood | — | in preparation |
 | III | Parcels mood | — | in preparation |
 
@@ -65,6 +65,8 @@ npm run booklet
 
 ## Design
 
-Set in the zuccarelli design system: Schibsted Grotesk for words, OCR-B for anything a machine would read, a √2 type scale on a 14 px base, ink on paper, no accent colour. The booklet uses the design system's pocket scale, half steps of the same √2 scale: 28, 14, 8.5 and 7 px, never under 7 px on paper. The staff is drawn at 0.165 mm per unit, so it is 6.6 mm tall on every page size.
+Set in the zuccarelli design system: Schibsted Grotesk for words, OCR-B for anything a machine would read, a √2 type scale on a 14 px base, ink on paper, no accent colour. The booklet uses the design system's pocket scale, half steps of the same √2 scale: 28, 14, 8.5 and 7 px, never under 7 px on paper. It sits on the pocket grid: one 12 px module, the line of the text. Side margins are 3 modules, top and bottom 4, the label column 3, and every vertical space is a whole module, so every line of text falls on the same baseline. The staff space is a third of a module (4 px). A staff system takes 6 lines (chord symbol, three of staff, Roman numeral, solfège), each bar is 4 modules wide, and the staff starts at the text column. Add `&grid` to a booklet URL to see the grid.
+
+![The pocket grid](docs/pocket-grid.png)
 
 Licences: OCR-B, MIT (`assets/fonts/OCR-B-LICENSE.txt`). Schibsted Grotesk, SIL Open Font License, from Google Fonts. Notation glyphs from Bravura (Steinberg), SIL Open Font License 1.1.

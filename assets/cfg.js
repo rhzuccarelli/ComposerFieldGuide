@@ -94,37 +94,41 @@ function chordGlyphs(notes, cx) {
 }
 
 function staff(bars, opt = {}) {
+  // pocket: the booklet's grid. One staff line is 6 modules of 30 units (12 px at 0.4 px a unit):
+  // chord symbol, three modules of staff with room for ledger lines, Roman numeral, solfège.
+  const P = opt.pocket;
   const per = opt.perLine || 4;
-  const width = opt.width || 560;
-  const clefW = 40, lines = [];
+  const clefW = P ? 60 : 40, lines = [];
   for (let i = 0; i < bars.length; i += per) lines.push(bars.slice(i, i + per));
-  const lineH = 116;
+  const lineH = P ? 180 : 116, dy = P ? 29 : 0;
+  const width = P ? clefW + per * 120 + 2 : (opt.width || 560);
+  const ySym = P ? 22 : 12, yRom = P ? 142 : BOT + 34, ySol = P ? 172 : BOT + 48;
   let svg = '';
   lines.forEach((line, li) => {
     const oy = li * lineH;
     const bw = (width - clefW - 2) / per;
-    let g = `<g transform="translate(0 ${oy})">`;
+    let g = `<g transform="translate(0 ${oy})">`, st = `<g transform="translate(0 ${dy})">`;
     const end = clefW + bw * line.length;
-    for (let k = 0; k < 5; k++) g += `<path d="M0 ${TOP + k * S}H${end}"/>`;
-    g += `<path class="g" transform="translate(4 ${BOT - S})" d="${GLYPH.gClef}"/>`;
-    g += `<path d="M0 ${TOP}V${BOT}"/>`;
+    for (let k = 0; k < 5; k++) st += `<path d="M0 ${TOP + k * S}H${end}"/>`;
+    st += `<path class="g" transform="translate(4 ${BOT - S})" d="${GLYPH.gClef}"/>`;
+    st += `<path d="M0 ${TOP}V${BOT}"/>`;
     line.forEach((b, j) => {
       const bi = li * per + j;
       const x = clefW + j * bw, cx = x + bw / 2 + 2;
       g += `<rect class="bar-hl" data-bar="${bi}" x="${x}" y="2" width="${bw}" height="${lineH - 10}"/>`;
-      const c = chordGlyphs(b.notes, cx);
-      g += c.svg;
+      st += chordGlyphs(b.notes, cx).svg;
       const isLast = bi === bars.length - 1;
-      g += isLast ? `<path d="M${x + bw - 5} ${TOP}V${BOT}"/><rect class="g" x="${x + bw - 3}" y="${TOP}" width="3" height="${4 * S}"/>` : `<path d="M${x + bw} ${TOP}V${BOT}"/>`;
-      g += `<text class="n-sym" x="${cx}" y="12">${pretty(b.sym)}</text>`;
-      g += `<text class="n-rom" x="${cx}" y="${BOT + 34}">${b.rom}</text>`;
-      g += `<text class="n-sol" x="${cx}" y="${BOT + 48}">${solfegeOf(b.sym)}</text>`;
+      st += isLast ? `<path d="M${x + bw - 5} ${TOP}V${BOT}"/><rect class="g" x="${x + bw - 3}" y="${TOP}" width="3" height="${4 * S}"/>` : `<path d="M${x + bw} ${TOP}V${BOT}"/>`;
+      g += `<text class="n-sym" x="${cx}" y="${ySym}">${pretty(b.sym)}</text>`;
+      g += `<text class="n-rom" x="${cx}" y="${yRom}">${b.rom}</text>`;
+      g += `<text class="n-sol" x="${cx}" y="${ySol}">${solfegeOf(b.sym)}</text>`;
     });
-    svg += g + '</g>';
+    svg += g + st + '</g></g>';
   });
   const h = lines.length * lineH;
   const label = bars.map((b) => pretty(b.sym)).join(' – ');
-  return `<svg class="notation" viewBox="-2 0 ${width + 4} ${h}" role="img" aria-label="Staff notation: ${label}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1">${svg}</g></svg>`;
+  const size = P ? ` width="${(width * 0.4).toFixed(1)}" height="${(h * 0.4).toFixed(1)}"` : '';
+  return `<svg class="notation${P ? ' pocket' : ''}" viewBox="0 0 ${width} ${h}"${size} role="img" aria-label="Staff notation: ${label}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="${P ? 1.25 : 1}">${svg}</g></svg>`;
 }
 
 /* ---------- the band (Web Audio) ---------- */
@@ -512,11 +516,12 @@ function booklet(D, all, byId, asWritten) {
  const q = new URLSearchParams(location.search);
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
  const SZ = SIZES[sizeKey];
+ if (q.has('grid')) document.body.classList.add('showgrid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
- document.body.style.setProperty('--pm', SZ.m + 'mm');
- // the staff is drawn at a fixed 0.165 mm per unit, so a staff is 6.6 mm tall on any page size
- const staffW = Math.round((SZ.w - 2 * SZ.m) / 0.165) - 4;
+ // the page grid: a 12 px module, the line of pocket-body. Margins 3 modules at the sides, 4 above and below; the body is a whole number of lines
+ const pxmm = 96 / 25.4, lines = Math.floor((SZ.h * pxmm - 96) / 12);
+ document.body.style.setProperty('--pb', lines * 12 + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
  toolbar(D, sizeKey);
@@ -526,19 +531,19 @@ function booklet(D, all, byId, asWritten) {
  const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
 
  // front matter
- B(`<p>${esc(D.VOLUME.mood)}</p><p>Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
+ B(`<p>${esc(D.VOLUME.mood)}</p><p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
  B(bh('00', 'Contents'), true);
  D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
  B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
-  `<div class="solf">${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div><p>♯ sostenido, ♭ bemol. Fa♯ = F♯.</p>`);
+  `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  D.CHAPTERS.forEach((ch) => {
-  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p>${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
+  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
   ch.species.forEach((s) => {
    const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
    // each line of staff is its own block, so a 12-bar form can continue on the next page
-   const line = (c, i) => C.staff(c, { width: staffW, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
+   const line = (c, i) => C.staff(c, { pocket: true, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
    B(`<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>${line(chunks[0], 0)}`, true);
    chunks.slice(1).forEach((c, i) => B(line(c, i + 1)));
    FIELDS.forEach(([k, l]) => { if (s[k] && s[k] !== '—') B(row('', `<b>${l}</b>`) + row('', list(s[k]))); });
