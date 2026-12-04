@@ -15,7 +15,7 @@
 
 <div class="title">
   <span class="m meta">I</span>
-  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p><a class="btn on export" href="#export" data-export>Export</a></div>
+  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p><a class="btn on export" href="#export" data-export>Export to PDF</a></div>
 </div>
 
 <section id="read">
@@ -72,15 +72,17 @@
 <section id="print-it">
   <span class="n" id="print-it-n"></span><span class="h">Print<i>A booklet for the pocket</i></span>
   <div class="body">
-    <p>The whole volume as a booklet. Read it as a PDF, or print it on A4 and fold it into signatures of four pages: one sheet of paper, folded once.</p>
-    <p><a class="btn on" href="#export" data-export>Export</a> <span class="meta">&nbsp;Choose the size, passport or A6, and the layout, reader or A4 signatures.</span></p>
+    <p>The whole volume as a booklet, in a passport or A6 page. <a class="btn on" href="#export" data-export>Export to PDF</a></p>
+    <div class="rows">
+      <span class="k">Plain</span><span>One booklet page per PDF page, to read on a phone or print on paper of that size.</span>
+      <span class="k">Signatures</span><span>Sheets to print on A4 or A3, cut, fold and sew. You choose how many sheets go in each signature, folded together: 4 sheets make 16 pages. The PDF is made in your browser.</span>
+    </div>
     <ol class="steps">
-      <li><b>Print</b> the A4 PDF double-sided, <em>flip on long edge</em>, at 100 % (actual size, not "fit to page").</li>
-      <li><b>Cut.</b> Each A4 sheet holds two signatures, one above the other. Passport: cut on the corner marks. A6: cut the sheet in half across.</li>
-      <li><b>Fold</b> each piece in half, page 1 outside. Each signature is four pages: 1–4, 5–8, 9–12…</li>
-      <li><b>Stack</b> the folded signatures in order, Sig. 01 on top, and staple, sew or glue along the folds.</li>
+      <li><b>Print</b> double-sided at 100 % (actual size, not "fit to page"). The pop-up says which edge to flip on.</li>
+      <li><b>Cut</b> each sheet into leaves, on the corner marks. A leaf is two booklet pages wide.</li>
+      <li><b>Nest</b> the leaves of each signature one inside the other, in order: the leaf with page 1 outside. The label above each leaf names its signature and sheet.</li>
+      <li><b>Fold</b> each signature in half, all its sheets together, on the dashes. Stack the signatures in order and sew, staple or glue along the folds.</li>
     </ol>
-    <p class="meta">An 8-page volume is one A4 sheet, two signatures. Export shows the count for this one.</p>
   </div>
 </section>
 
@@ -104,7 +106,7 @@ const VOLUME = {
 };
 
 // page counts are written by npm run booklet
-const EXPORT = { slug: 'dust-and-groove', b7: { pages: 48, sheets: 6 }, a6: { pages: 40, sheets: 5 } };
+const EXPORT = { slug: 'dust-and-groove', b7: { pages: 48 }, a6: { pages: 40 } };
 
 const CHAPTERS = [
  {
