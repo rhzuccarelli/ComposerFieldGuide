@@ -48,7 +48,7 @@ Every volume prints as a booklet. The **Export to PDF** button next to the volum
 3. Nest the leaves of each signature, one inside the other, sheet 1 outside.
 4. Fold each signature in half, all its sheets together. Stack the signatures in order and sew, staple or glue along the folds.
 
-The plain layouts also open in the browser, `dust-and-groove.html?booklet=b7` and `?booklet=a6`, with a toolbar to print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the plain PDFs (this also writes the page counts into the volume's `EXPORT` line):
+The plain layouts also open in the browser, `dust-and-groove.html?booklet=b7` and `?booklet=a6`, with a toolbar to print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the plain PDFs (this also writes the page counts and a version stamp into the volume's `EXPORT` line, and stamps `assets/cfg.js?v=…` and `assets/cfg.css?v=…` into every page, so browsers fetch new files instead of cached ones):
 
 ```sh
 npm install
