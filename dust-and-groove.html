@@ -11,11 +11,11 @@
 <body>
 <div class="sheet" id="screen">
 
-<div class="head"><span>00.0</span><span>Volume I</span><span>CFG-01 · Dust &amp; Groove · Rev. B</span><span><a href="index.html">Contents</a></span></div>
+<div class="head"><span>00.0</span><span>Volume I</span><span>CFG-01 · Dust &amp; Groove · Rev. C</span><span><a href="index.html">Contents</a></span></div>
 
 <div class="title">
   <span class="m meta">I</span>
-  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p></div>
+  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p><a class="btn on export" href="#export" data-export>Export</a></div>
 </div>
 
 <section id="read">
@@ -73,18 +73,14 @@
   <span class="n" id="print-it-n"></span><span class="h">Print<i>A booklet for the pocket</i></span>
   <div class="body">
     <p>The whole volume as a booklet. Read it as a PDF, or print it on A4 and fold it into signatures of four pages: one sheet of paper, folded once.</p>
-    <div class="rows">
-      <span class="k">Reader</span><span><a href="pdf/dust-and-groove-passport.pdf">Passport, 88 × 125 mm</a> · <a href="pdf/dust-and-groove-a6.pdf">A6, 105 × 148 mm</a>. One page per PDF page.</span>
-      <span class="k">A4 signatures</span><span><a href="pdf/dust-and-groove-a4-passport.pdf">Passport pages on A4</a>, with cut and fold marks. <a href="pdf/dust-and-groove-a4-a6.pdf">A6 pages on A4</a>, no trimming: cut the sheet in half.</span>
-      <span class="k">In the browser</span><span><a href="?booklet=b7">Passport</a> · <a href="?booklet=a6">A6</a> · <a href="?booklet=b7&amp;impose=a4">A4, passport</a> · <a href="?booklet=a6&amp;impose=a4">A4, A6</a>. Then Print.</span>
-    </div>
+    <p><a class="btn on" href="#export" data-export>Export</a> <span class="meta">&nbsp;Choose the size, passport or A6, and the layout, reader or A4 signatures.</span></p>
     <ol class="steps">
       <li><b>Print</b> the A4 PDF double-sided, <em>flip on long edge</em>, at 100 % (actual size, not "fit to page").</li>
       <li><b>Cut.</b> Each A4 sheet holds two signatures, one above the other. Passport: cut on the corner marks. A6: cut the sheet in half across.</li>
       <li><b>Fold</b> each piece in half, page 1 outside. Each signature is four pages: 1–4, 5–8, 9–12…</li>
       <li><b>Stack</b> the folded signatures in order, Sig. 01 on top, and staple, sew or glue along the folds.</li>
     </ol>
-    <p class="meta">An 8-page volume is one A4 sheet, two signatures. This one: passport, 52 pages, 13 signatures on 7 sheets; A6, 48 pages, 12 signatures on 6 sheets.</p>
+    <p class="meta">An 8-page volume is one A4 sheet, two signatures. Export shows the count for this one.</p>
   </div>
 </section>
 
@@ -94,7 +90,7 @@
 </div>
 </section>
 
-<div class="foot meta"><span>Composer Field Guide · Volume I · Dust &amp; Groove · Rev. B</span><span>zuccarelli · barcelona</span></div>
+<div class="foot meta"><span>Composer Field Guide · Volume I · Dust &amp; Groove · Rev. C</span><span>zuccarelli · barcelona</span></div>
 </div>
 
 <div class="print" id="print" hidden></div>
@@ -102,10 +98,13 @@
 <script src="assets/cfg.js"></script>
 <script>
 const VOLUME = {
- number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'B',
+ number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'C',
  sub: 'Chord progressions for desert funk. Bring your own drums.',
  mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez. Over Tony Allen-style Afrobeat drums.'
 };
+
+// page counts are written by npm run booklet
+const EXPORT = { slug: 'dust-and-groove', b7: { pages: 48, sheets: 6 }, a6: { pages: 40, sheets: 5 } };
 
 const CHAPTERS = [
  {
@@ -474,7 +473,7 @@ const SOURCES = {
  khruangbin: ['Khruangbin', 'https://en.wikipedia.org/wiki/Khruangbin', 'Wikipedia']
 };
 
-CFG.volume({ VOLUME, CHAPTERS, LISTEN, LM, SOURCES });
+CFG.volume({ VOLUME, EXPORT, CHAPTERS, LISTEN, LM, SOURCES });
 </script>
 </body>
 </html>

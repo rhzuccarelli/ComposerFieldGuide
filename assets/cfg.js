@@ -260,6 +260,7 @@ C.volume = function (D) {
 
  if (new URLSearchParams(location.search).has('booklet')) { document.body.classList.add('booklet'); return document.fonts.ready.then(() => booklet(D, all, byId, asWritten)); }
  document.body.classList.add('screen');
+ if (D.EXPORT) exportPanel(D);
 
  // contents inside the reading section
  const toc = '<div class="toc" style="margin-top:16px">' + D.CHAPTERS.map((ch) =>
@@ -344,9 +345,42 @@ ${ch.species.map((s) => `
 };
 
 /* ---------- booklet ---------- */
+/* ---------- export: one button, one choice ---------- */
+function exportPanel(D) {
+ const X = D.EXPORT, st = { size: 'b7', layout: 'reader' };
+ const dlg = document.createElement('dialog'); dlg.className = 'xp'; dlg.id = 'export'; dlg.setAttribute('aria-labelledby', 'xp-t');
+ const opt = (k, v, a, b) => `<button type="button" class="xo" data-k="${k}" data-v="${v}"><b>${a}</b><span class="meta">${b}</span></button>`;
+ dlg.innerHTML = `<form method="dialog">
+  <div class="xh"><span class="m meta">${esc(D.VOLUME.code)}</span><h2 id="xp-t">Export</h2><button class="btn xc" value="close" aria-label="Close">×</button></div>
+  <div class="xr"><span class="k">Size</span><div class="xg">${opt('size', 'b7', 'Passport', '88 × 125 mm · B7')}${opt('size', 'a6', 'A6', '105 × 148 mm')}</div></div>
+  <div class="xr"><span class="k">Layout</span><div class="xg">${opt('layout', 'reader', 'Reader', 'One page per sheet. To read on a screen.')}${opt('layout', 'a4', 'A4 signatures', 'Print double-sided, cut, fold, stack.')}</div></div>
+  <div class="xr"><span class="k">You get</span><p class="xs" id="xp-s"></p></div>
+  <div class="xa"><a class="btn on" id="xp-pdf" download>Download PDF</a><a class="btn" id="xp-open" target="_blank" rel="noopener">Open in the browser and print</a></div>
+ </form>`;
+ document.body.appendChild(dlg);
+ const upd = () => {
+  dlg.querySelectorAll('.xo').forEach((b) => b.setAttribute('aria-pressed', String(st[b.dataset.k] === b.dataset.v)));
+  const n = X[st.size], a4 = st.layout === 'a4', name = st.size === 'b7' ? 'passport' : 'a6';
+  $('#xp-pdf', dlg).href = `pdf/${X.slug}-${a4 ? 'a4-' : ''}${name}.pdf`;
+  $('#xp-open', dlg).href = `?booklet=${st.size}${a4 ? '&impose=a4' : ''}`;
+  $('#xp-s', dlg).innerHTML = a4
+   ? `<span class="m">${n.pages}</span> pages on <span class="m">${n.sheets}</span> A4 sheets, <span class="m">${n.pages / 4}</span> signatures of four pages. Print double-sided, flip on the long edge, at 100 %. ${st.size === 'b7' ? 'Cut on the corner marks.' : 'Cut each sheet in half across.'} Fold each piece once, page 1 outside, and stack them in order.`
+   : `<span class="m">${n.pages}</span> pages, one per PDF page, ${st.size === 'b7' ? '88 × 125 mm' : '105 × 148 mm'}. Read it on a phone, or print it on paper of that size at 100 %.`;
+ };
+ dlg.addEventListener('click', (e) => {
+  const b = e.target.closest('.xo'); if (b) { st[b.dataset.k] = b.dataset.v; upd(); }
+  else if (e.target === dlg) dlg.close();
+ });
+ const open = () => { upd(); if (!dlg.open) dlg.showModal(); };
+ document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); }));
+ dlg.addEventListener('close', () => { if (location.hash === '#export') history.replaceState(null, '', location.pathname + location.search); });
+ if (location.hash === '#export') open();
+ window.addEventListener('hashchange', () => { if (location.hash === '#export') open(); });
+}
+
 const SIZES = {
- b7: { w: 88, h: 125, label: 'Passport', name: 'B7 passport, 88 × 125 mm' },
- a6: { w: 105, h: 148, label: 'A6', name: 'A6, 105 × 148 mm' }
+ b7: { w: 88, h: 125, m: 5, label: 'Passport', name: 'B7 passport, 88 × 125 mm' },
+ a6: { w: 105, h: 148, m: 6, label: 'A6', name: 'A6, 105 × 148 mm' }
 };
 function booklet(D, all, byId, asWritten) {
  document.body.classList.add('booklet');
@@ -355,6 +389,9 @@ function booklet(D, all, byId, asWritten) {
  const SZ = SIZES[sizeKey], impose = q.get('impose') === 'a4';
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
+ document.body.style.setProperty('--pm', SZ.m + 'mm');
+ // the staff is drawn at a fixed 0.165 mm per unit, so a staff is 6.6 mm tall on any page size
+ const staffW = Math.round((SZ.w - 2 * SZ.m) / 0.165) - 4;
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${impose ? '210mm 297mm' : SZ.w + 'mm ' + SZ.h + 'mm'};margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
  toolbar(D, sizeKey, impose);
@@ -376,7 +413,7 @@ function booklet(D, all, byId, asWritten) {
   ch.species.forEach((s) => {
    const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
    // each line of staff is its own block, so a 12-bar form can continue on the next page
-   const line = (c, i) => C.staff(c, { width: 300, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
+   const line = (c, i) => C.staff(c, { width: staffW, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
    B(`<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>${line(chunks[0], 0)}`, true);
    chunks.slice(1).forEach((c, i) => B(line(c, i + 1)));
    FIELDS.forEach(([k, l]) => { if (s[k] && s[k] !== '—') B(row('', `<b>${l}</b>`) + row('', list(s[k]))); });
@@ -452,8 +489,8 @@ function imposeA4(root, pages, SZ) {
       svg += `<path d="M${x + dx * g} ${y}h${dx * len}M${x} ${y + dy * g}v${dy * len}"/>`;
      }
      svg += `<path class="fold" d="M${F} ${T - g}v${-len}M${F} ${Bm + g}v${len}"/>`;
-     svg += `<text x="${L + 9}" y="${T - 3}">Sig. ${pad(k + 1)} of ${pad(sigs)} · pages ${4 * k + 1}–${4 * k + 4} · ${side}</text>`;
-     svg += `<text x="${R - 9}" y="${Bm + 5}" text-anchor="end">${side === 'front' ? 'Cut at the corners. Fold at the dashes.' : 'Duplex, flip on long edge, 100 %.'}</text>`;
+     svg += `<text x="${L + 9}" y="${T - 2.5}">Sig. ${pad(k + 1)} of ${pad(sigs)} · pages ${4 * k + 1}–${4 * k + 4} · ${side}</text>`;
+     svg += `<text x="${R - 9}" y="${Bm + 4}" text-anchor="end">${side === 'front' ? 'Cut at the corners. Fold at the dashes.' : 'Duplex, flip on long edge, 100 %.'}</text>`;
     }
    }
    a4.insertAdjacentHTML('beforeend', `<svg class="marks" viewBox="0 0 ${A4W} ${A4H}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="0.2">${svg}</g></svg>`);
@@ -476,6 +513,7 @@ function toolbar(D, sizeKey, impose) {
  bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
   <span class="grp"><span class="meta">Reader</span><a href="?booklet=b7"${cur('b7', false)}>Passport</a><a href="?booklet=a6"${cur('a6', false)}>A6</a></span>
   <span class="grp"><span class="meta">A4 signatures</span><a href="?booklet=b7&impose=a4"${cur('b7', true)}>Passport</a><a href="?booklet=a6&impose=a4"${cur('a6', true)}>A6</a></span>
+  <a class="btn on" href="pdf/${D.EXPORT ? D.EXPORT.slug : ''}-${impose ? 'a4-' : ''}${sizeKey === 'a6' ? 'a6' : 'passport'}.pdf" download>Download PDF</a>
   <button class="btn" onclick="window.print()">Print</button>
   <p class="meta how">${how}</p>`;
  document.body.insertBefore(bar, document.body.firstChild);
