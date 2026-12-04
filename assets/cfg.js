@@ -398,8 +398,9 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey) {
  if (!window.fontkit) await loadScript('assets/vendor/fontkit.umd.min.js');
  const { PDFDocument, rgb } = window.PDFLib, X = D.EXPORT, SZ = SIZES[sizeKey];
  const [src, font] = await Promise.all([
-  fetch(`pdf/${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}.pdf`).then((r) => r.arrayBuffer()),
-  fetch('assets/fonts/ocr-b.ttf').then((r) => r.arrayBuffer())
+  // always ask the server: a cached copy of last week's booklet would be imposed without anyone noticing
+  fetch(`pdf/${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}.pdf?v=${X.v}`, { cache: 'no-cache' }).then((r) => r.arrayBuffer()),
+  fetch('assets/fonts/ocr-b.ttf', { cache: 'no-cache' }).then((r) => r.arrayBuffer())
  ]);
  const doc = await PDFDocument.create(); doc.registerFontkit(window.fontkit);
  const ocr = await doc.embedFont(font);
@@ -466,7 +467,7 @@ function exportPanel(D) {
   $('#xp-nn', dlg).textContent = `sheets per signature, folded together: ${4 * st.sheets} pages`;
   $('#xp-msg', dlg).textContent = '';
   if (st.kind === 'plain') {
-   go.href = `pdf/${X.slug}-${st.size === 'a6' ? 'a6' : 'passport'}.pdf`; go.setAttribute('download', '');
+   go.href = `pdf/${X.slug}-${st.size === 'a6' ? 'a6' : 'passport'}.pdf?v=${X.v}`; go.setAttribute('download', '');
    $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages, ${SZ.w} × ${SZ.h} mm each. Read it on a phone, or print it on paper of that size at 100 %.</p>`;
    return;
   }

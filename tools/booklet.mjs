@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import path from 'node:path';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +33,20 @@ for (const v of VOLUMES) {
   // write the page counts into the volume, for its Export panel
   const html = path.join(root, v + '.html');
   const src = fs.readFileSync(html, 'utf8');
-  const line = `const EXPORT = { slug: '${v}', b7: { pages: ${counts.b7.pages} }, a6: { pages: ${counts.a6.pages} } };`;
+  // v changes whenever a PDF changes, so browsers fetch the new one instead of a cached copy
+  const ver = hash(...OUTPUTS.map((o) => `pdf/${v}-${o.suffix}.pdf`));
+  const line = `const EXPORT = { slug: '${v}', v: '${ver}', b7: { pages: ${counts.b7.pages} }, a6: { pages: ${counts.a6.pages} } };`;
   fs.writeFileSync(html, src.replace(/^const EXPORT = .*$/m, line));
+}
+// stamp the shared engine into every page the same way: assets/cfg.js?v=…, assets/cfg.css?v=…
+const assetVer = hash('assets/cfg.js', 'assets/cfg.css');
+for (const f of [...VOLUMES.map((v) => v + '.html'), 'index.html']) {
+  const p = path.join(root, f);
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/assets\/cfg\.(js|css)(\?v=\w+)?"/g, `assets/cfg.$1?v=${assetVer}"`));
+}
+function hash(...files) {
+  const h = crypto.createHash('sha256');
+  files.forEach((f) => h.update(fs.readFileSync(path.join(root, f))));
+  return h.digest('hex').slice(0, 8);
 }
 await browser.close();
