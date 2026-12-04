@@ -105,42 +105,51 @@ body.booklet{background:#888}
 body.booklet .sheet{display:none}
 .print{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:16px}
 @media print{body.booklet{background:none}.print{display:block;padding:0}}
-/* pocket scale (Zuccarelli): 28/32 name, 14/18 title, 8.5/12 text, 7/10 meta. Nothing under 7 px on paper. */
-.pg{width:var(--pw,88mm);height:var(--ph,125mm);background:var(--paper);position:relative;overflow:hidden;padding:var(--pm,5mm) var(--pm,5mm) 4mm;display:flex;flex-direction:column;font-size:8.5px;line-height:12px;break-after:page}
+/* pocket grid (Zuccarelli): one 12 px module, the line of pocket-body 8.5/12.
+   Side margins 3 modules (36 px, 9.5 mm), top and bottom 4. Key column 3 modules. Every vertical space is a whole module.
+   Header on the third line from the top, footer one line under the body. Type 28/36, 14/24, 8.5/12, 7/12. */
+.pg{width:var(--pw,88mm);height:var(--ph,125mm);background:var(--paper);position:relative;overflow:hidden;font-size:8.5px;line-height:12px;break-after:page}
 .pg:last-child{break-after:auto}
-.pg .ph{font:7px/10px var(--mono);color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
-.pg .pb{flex:1;overflow:hidden;min-height:0}
-.pg .pf{border-top:.5px solid var(--hair);padding-top:3px;margin-top:4px;font-size:7px;line-height:10px;color:var(--muted);display:flex;justify-content:space-between}
-.pg .blk{margin-bottom:6px}
-.pg p{margin:0 0 4px}
+.pg .ph,.pg .pb,.pg .pf{position:absolute;left:36px;right:36px}
+.pg .ph{top:24px;font:7px/12px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
+.pg .pb{top:48px;height:var(--pb,372px);overflow:hidden}
+.pg .pf{top:calc(48px + var(--pb,372px) + 6px);border-top:.5px solid var(--hair);padding-top:5.5px;font-size:7px;line-height:12px;color:var(--muted);display:flex;justify-content:space-between}
+.pg .blk{margin-bottom:12px}
+.pg p{margin:0}
 .pg .m{font-size:8.5px}
-.pg .bh{border-top:.5px solid var(--ink);padding-top:4px;display:grid;grid-template-columns:36px 1fr;font-weight:500;margin-bottom:4px}
+.pg .meta{font-size:7px;line-height:12px}
+.pg .bh{border-top:.5px solid var(--ink);padding-top:5.5px;display:grid;grid-template-columns:36px 1fr;font-weight:500;margin-bottom:6px}
 .pg .bh .n{font-family:var(--mono);font-weight:400}
 .pg .bh i{display:block;font-weight:400;color:var(--muted)}
-.pg .row{display:grid;grid-template-columns:36px 1fr;column-gap:0;margin-bottom:2px}
+.pg .row{display:grid;grid-template-columns:36px 1fr}
 .pg .row .k{color:var(--muted)}
 .pg .row b{font-weight:500}
 .pg .row ul{margin:0;padding-left:9px}
-.pg .ct{font-size:14px;line-height:18px;font-weight:500;letter-spacing:-.005em;margin:0}
-.pg .chap{border-top:1.5px solid var(--ink);padding-top:6px}
-.pg .chap .n{font-family:var(--mono);margin-bottom:18px;display:block}
-.pg .chap .big{font-size:28px;line-height:32px;font-weight:500;letter-spacing:-.01em;margin:0 0 6px}
-.pg .sp-h{display:grid;grid-template-columns:36px 1fr;margin-bottom:2px}
-.pg .sp-h .n{font-family:var(--mono);padding-top:4px}
+.pg .ct{font-size:14px;line-height:24px;font-weight:500;letter-spacing:-.005em;margin:0}
+.pg .chap{border-top:1.5px solid var(--ink);padding-top:10.5px}
+.pg .chap .n{font-family:var(--mono);margin-bottom:24px;display:block}
+.pg .chap .big{font-size:28px;line-height:36px;font-weight:500;letter-spacing:-.01em}
+.pg .chap .in{margin:12px 0}
+.pg .sp-h{display:grid;grid-template-columns:36px 1fr}
+.pg .sp-h .n{font-family:var(--mono);padding-top:7px}
 .pg .sp-h i{color:var(--muted)}
-.pg .fm{font-family:var(--mono);margin:2px 0 4px}
-.pg .staff-l{margin:2px 0 0}
-.pg svg.notation .n-sym{font-size:13.5px;font-weight:500}
-.pg svg.notation .n-rom,.pg svg.notation .n-sol{font-size:11.5px}
+.pg .fm{font-family:var(--mono);margin:0 0 12px 36px}
+.pg svg.notation.pocket{width:auto;height:auto;margin-left:36px;overflow:visible}
+.pg svg.notation .n-sym{font-size:21.25px;font-weight:500}
+.pg svg.notation .n-rom{font-size:21.25px}
+.pg svg.notation .n-sol{font-size:17.5px}
 .pg.cover .pb,.pg.back .pb{display:flex;flex-direction:column;justify-content:space-between}
-.pg .series{font-weight:500;border-top:.5px solid var(--ink);padding-top:6px}
-.pg .vt{font-size:28px;line-height:32px;font-weight:500;letter-spacing:-.01em;margin:6px 0}
-.pg .cf{border-top:.5px solid var(--hair);padding-top:6px;color:var(--muted)}
-.pg .solf{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:2px;margin:4px 0}
-.pg .bs{display:flex;flex-direction:column;gap:5px;margin-bottom:20px}
+.pg .series{font-weight:500;border-top:.5px solid var(--ink);padding-top:5.5px}
+.pg .vt{font-size:28px;line-height:36px;font-weight:500;letter-spacing:-.01em;margin:12px 0 0}
+.pg .cf{border-top:.5px solid var(--hair);padding-top:5.5px;color:var(--muted)}
+.pg .solf{display:grid;grid-template-columns:36px repeat(7,1fr);text-align:center;margin:12px 0}
+.pg .solf span:nth-child(8n+1){text-align:left}
+.pg .bs{display:flex;flex-direction:column;gap:5.5px;margin-bottom:24px}
 .pg .bs i{display:block;border-top:.5px solid var(--ink)}
-.pg .lmr{display:grid;grid-template-columns:36px 1fr;margin-bottom:4px}
+.pg .lmr{display:grid;grid-template-columns:36px 1fr;margin-bottom:12px}
 .pg .lmr .y{font-family:var(--mono)}
+/* ?grid shows the module grid, to check the layout */
+.showgrid .pg{background-image:linear-gradient(90deg,transparent 35.5px,rgba(200,40,40,.5) 35.5px,rgba(200,40,40,.5) 36px,transparent 36px,transparent 71.5px,rgba(200,40,40,.3) 71.5px,rgba(200,40,40,.3) 72px,transparent 72px,transparent calc(100% - 36px),rgba(200,40,40,.5) calc(100% - 36px),rgba(200,40,40,.5) calc(100% - 35.5px),transparent calc(100% - 35.5px)),repeating-linear-gradient(180deg,transparent 0,transparent 11.5px,rgba(40,90,200,.25) 11.5px,rgba(40,90,200,.25) 12px)}
 
 /* print: the paper is the paper */
 @media print{.pg{background:#fff}.pbar{display:none !important}}
