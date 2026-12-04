@@ -345,37 +345,162 @@ ${ch.species.map((s) => `
 };
 
 /* ---------- booklet ---------- */
-/* ---------- export: one button, one choice ---------- */
+/* ---------- export: one button, one pop-up ----------
+   Plain PDF: the reader PDF in pdf/, one booklet page per PDF page.
+   Signatures: made here, in the browser, from that same PDF (pdf-lib, loaded only when needed).
+   A signature is a stack of N sheets folded together, so 4N booklet pages. Each folded sheet is a leaf:
+   two booklet pages wide, printed on both sides. Leaves are placed on A4 or A3, as many per side as fit. */
+const PAPERS = { a4: { w: 210, h: 297, label: 'A4' }, a3: { w: 297, h: 420, label: 'A3' } };
+
+// how many leaves fit on one side of the paper, and where
+function paperLayout(SZ, paperKey) {
+ const P = PAPERS[paperKey], lw = 2 * SZ.w, lh = SZ.h;
+ let best = null;
+ for (const land of [false, true]) {
+  const W = land ? P.h : P.w, H = land ? P.w : P.h;
+  const cols = Math.floor(W / lw), rows = Math.floor(H / lh);
+  if (!best || cols * rows > best.cols * best.rows) best = { land, W, H, cols, rows };
+ }
+ const b = best;
+ b.gx = (b.W - b.cols * lw) / (b.cols + 1); b.gy = (b.H - b.rows * lh) / (b.rows + 1);
+ b.per = b.cols * b.rows; b.lw = lw; b.lh = lh;
+ b.marks = b.gx >= 6 && b.gy >= 6; // room for crop marks and labels between leaves
+ return b;
+}
+
+// signatures of n sheets each; the last one takes what is left. Pages are 0-based.
+function planSignatures(pages, n) {
+ const leaves = pages / 4, sigs = [];
+ for (let start = 0, k = 0; start < leaves; start += n, k++) {
+  const m = Math.min(n, leaves - start), o = start * 4, P = 4 * m;
+  const sig = { k, o, sheets: m, pages: P, leaves: [] };
+  // leaf j counted from the outside: front [last − 2j | first + 2j], back [first + 2j + 1 | last − 2j − 1]
+  for (let j = 0; j < m; j++) sig.leaves.push({ sig: k, j, front: [o + P - 1 - 2 * j, o + 2 * j], back: [o + 2 * j + 1, o + P - 2 - 2 * j] });
+  sigs.push(sig);
+ }
+ return sigs;
+}
+
+function exportPlan(pages, SZ, n, paperKey) {
+ const L = paperLayout(SZ, paperKey), sigs = planSignatures(pages, n);
+ const leaves = sigs.flatMap((s) => s.leaves);
+ return { L, sigs, leaves, sheets: Math.ceil(leaves.length / L.per) };
+}
+
+const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.appendChild(s); });
+
+async function makeSignaturePDF(D, sizeKey, n, paperKey) {
+ if (!window.PDFLib) await loadScript('assets/vendor/pdf-lib.min.js');
+ if (!window.fontkit) await loadScript('assets/vendor/fontkit.umd.min.js');
+ const { PDFDocument, rgb } = window.PDFLib, X = D.EXPORT, SZ = SIZES[sizeKey];
+ const [src, font] = await Promise.all([
+  fetch(`pdf/${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}.pdf`).then((r) => r.arrayBuffer()),
+  fetch('assets/fonts/ocr-b.ttf').then((r) => r.arrayBuffer())
+ ]);
+ const doc = await PDFDocument.create(); doc.registerFontkit(window.fontkit);
+ const ocr = await doc.embedFont(font);
+ const srcDoc = await PDFDocument.load(src);
+ const total = srcDoc.getPageCount();
+ const emb = await doc.embedPdf(srcDoc, [...Array(total).keys()]);
+ const { L, sigs, leaves, sheets } = exportPlan(total, SZ, n, paperKey);
+ const k = 72 / 25.4, ink = rgb(0.067, 0.067, 0.067), T = 0.3, fs = 5.25;
+ const pad = (v) => String(v).padStart(2, '0');
+ const flip = L.land ? 'flip on the short edge' : 'flip on the long edge';
+ doc.setTitle(`${D.VOLUME.title} · ${SZ.label} · signatures of ${n} sheets on ${PAPERS[paperKey].label}`);
+ doc.setAuthor('zuccarelli'); doc.setCreator('Composer Field Guide');
+ for (let s = 0; s < sheets; s++) {
+  for (const side of ['front', 'back']) {
+   const page = doc.addPage([L.W * k, L.H * k]);
+   const line = (x1, y1, x2, y2, dash) => page.drawLine({ start: { x: x1 * k, y: (L.H - y1) * k }, end: { x: x2 * k, y: (L.H - y2) * k }, thickness: T, color: ink, dashArray: dash ? [1.5, 1.5] : undefined });
+   const text = (t, x, y, right) => page.drawText(t, { x: (right ? x - ocr.widthOfTextAtSize(t, fs) / k : x) * k, y: (L.H - y) * k, size: fs, font: ocr, color: ink });
+   for (let slot = 0; slot < L.per; slot++) {
+    const leaf = leaves[s * L.per + slot]; if (!leaf) continue;
+    const row = Math.floor(slot / L.cols), c0 = slot % L.cols;
+    const col = side === 'front' ? c0 : L.cols - 1 - c0; // the back is mirrored, so each leaf backs onto itself
+    const x = L.gx + col * (L.lw + L.gx), y = L.gy + row * (L.lh + L.gy);
+    leaf[side].forEach((pi, h) => page.drawPage(emb[pi], { x: (x + h * SZ.w) * k, y: (L.H - y - SZ.h) * k, width: SZ.w * k, height: SZ.h * k }));
+    if (L.marks) {
+     const R = x + L.lw, B = y + L.lh, F = x + SZ.w, g = 1.5, len = 4;
+     for (const cx of [x, R]) for (const cy of [y, B]) {
+      const dx = cx === x ? -1 : 1, dy = cy === y ? -1 : 1;
+      line(cx + dx * g, cy, cx + dx * (g + len), cy); line(cx, cy + dy * g, cx, cy + dy * (g + len));
+     }
+     line(F, y - g, F, y - g - len, true); line(F, B + g, F, B + g + len, true);
+     const sg = sigs[leaf.sig];
+     text(`Sig. ${pad(leaf.sig + 1)}/${pad(sigs.length)} · sheet ${leaf.j + 1} of ${sg.sheets} · ${side}`, x + 7, y - 2);
+     text(`pages ${leaf[side][0] + 1} | ${leaf[side][1] + 1}`, R - 7, y - 2, true);
+    }
+   }
+   if (L.marks) text(side === 'front' ? `Sheet ${s + 1} of ${sheets}. Double-sided, ${flip}, 100 %.` : 'Cut at the corners. Nest each signature, sheet 1 outside. Fold at the dashes.', L.W - L.gx, L.H - L.gy / 2 + 1, true);
+  }
+ }
+ const bytes = await doc.save();
+ const name = `${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}-signatures-${n}-sheets-${paperKey}.pdf`;
+ return { bytes, name, sheets };
+}
+
 function exportPanel(D) {
- const X = D.EXPORT, st = { size: 'b7', layout: 'reader' };
+ const X = D.EXPORT, st = { kind: 'plain', size: 'b7', sheets: 4, paper: 'a4' };
  const dlg = document.createElement('dialog'); dlg.className = 'xp'; dlg.id = 'export'; dlg.setAttribute('aria-labelledby', 'xp-t');
  const opt = (k, v, a, b) => `<button type="button" class="xo" data-k="${k}" data-v="${v}"><b>${a}</b><span class="meta">${b}</span></button>`;
  dlg.innerHTML = `<form method="dialog">
-  <div class="xh"><span class="m meta">${esc(D.VOLUME.code)}</span><h2 id="xp-t">Export</h2><button class="btn xc" value="close" aria-label="Close">×</button></div>
-  <div class="xr"><span class="k">Size</span><div class="xg">${opt('size', 'b7', 'Passport', '88 × 125 mm · B7')}${opt('size', 'a6', 'A6', '105 × 148 mm')}</div></div>
-  <div class="xr"><span class="k">Layout</span><div class="xg">${opt('layout', 'reader', 'Reader', 'One page per sheet. To read on a screen.')}${opt('layout', 'a4', 'A4 signatures', 'Print double-sided, cut, fold, stack.')}</div></div>
-  <div class="xr"><span class="k">You get</span><p class="xs" id="xp-s"></p></div>
-  <div class="xa"><a class="btn on" id="xp-pdf" download>Download PDF</a><a class="btn" id="xp-open" target="_blank" rel="noopener">Open in the browser and print</a></div>
+  <div class="xh"><span class="m meta">${esc(D.VOLUME.code)}</span><h2 id="xp-t">Export to PDF</h2><button class="btn xc" value="close" aria-label="Close">×</button></div>
+  <div class="xr"><span class="k">PDF</span><div class="xg">${opt('kind', 'plain', 'Plain', 'One booklet page per PDF page.')}${opt('kind', 'sig', 'Signatures', 'Sheets to print, cut, fold and sew.')}</div></div>
+  <div class="xr"><span class="k">Page</span><div class="xg">${opt('size', 'b7', 'Passport', '88 × 125 mm · B7')}${opt('size', 'a6', 'A6', '105 × 148 mm')}</div></div>
+  <div class="xr xsig"><span class="k">Sheets</span><div class="xn"><button type="button" class="btn" data-step="-1" aria-label="Fewer sheets">−</button><output class="m" id="xp-n"></output><button type="button" class="btn" data-step="1" aria-label="More sheets">+</button><span class="meta" id="xp-nn"></span></div></div>
+  <div class="xr xsig"><span class="k">Paper</span><div class="xg">${opt('paper', 'a4', 'A4', '210 × 297 mm')}${opt('paper', 'a3', 'A3', '297 × 420 mm')}</div></div>
+  <div class="xr"><span class="k">You get</span><div class="xs" id="xp-s"></div></div>
+  <div class="xa"><a class="btn on" id="xp-go" href="#">Export PDF</a><span class="meta" id="xp-msg" role="status"></span></div>
  </form>`;
  document.body.appendChild(dlg);
+ const pages = () => X[st.size].pages;
  const upd = () => {
-  dlg.querySelectorAll('.xo').forEach((b) => b.setAttribute('aria-pressed', String(st[b.dataset.k] === b.dataset.v)));
-  const n = X[st.size], a4 = st.layout === 'a4', name = st.size === 'b7' ? 'passport' : 'a6';
-  $('#xp-pdf', dlg).href = `pdf/${X.slug}-${a4 ? 'a4-' : ''}${name}.pdf`;
-  $('#xp-open', dlg).href = `?booklet=${st.size}${a4 ? '&impose=a4' : ''}`;
-  $('#xp-s', dlg).innerHTML = a4
-   ? `<span class="m">${n.pages}</span> pages on <span class="m">${n.sheets}</span> A4 sheets, <span class="m">${n.pages / 4}</span> signatures of four pages. Print double-sided, flip on the long edge, at 100 %. ${st.size === 'b7' ? 'Cut on the corner marks.' : 'Cut each sheet in half across.'} Fold each piece once, page 1 outside, and stack them in order.`
-   : `<span class="m">${n.pages}</span> pages, one per PDF page, ${st.size === 'b7' ? '88 × 125 mm' : '105 × 148 mm'}. Read it on a phone, or print it on paper of that size at 100 %.`;
+  dlg.querySelectorAll('.xo').forEach((b) => b.setAttribute('aria-pressed', String(String(st[b.dataset.k]) === b.dataset.v)));
+  dlg.querySelectorAll('.xsig').forEach((r) => { r.hidden = st.kind !== 'sig'; });
+  const SZ = SIZES[st.size], N = pages(), go = $('#xp-go', dlg);
+  $('#xp-n', dlg).textContent = st.sheets;
+  $('#xp-nn', dlg).textContent = `sheets per signature, folded together: ${4 * st.sheets} pages`;
+  $('#xp-msg', dlg).textContent = '';
+  if (st.kind === 'plain') {
+   go.href = `pdf/${X.slug}-${st.size === 'a6' ? 'a6' : 'passport'}.pdf`; go.setAttribute('download', '');
+   $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages, ${SZ.w} × ${SZ.h} mm each. Read it on a phone, or print it on paper of that size at 100 %.</p>`;
+   return;
+  }
+  go.href = '#'; go.removeAttribute('download');
+  const { L, sigs, sheets } = exportPlan(N, SZ, st.sheets, st.paper), last = sigs[sigs.length - 1];
+  const P = PAPERS[st.paper].label;
+  $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${last.sheets !== st.sheets ? `, the last one of ${last.sheets}` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.</p>
+   <ol class="steps">
+    <li><b>Print</b> double-sided, <em>${L.land ? 'flip on the short edge' : 'flip on the long edge'}</em>, at 100 % (actual size).</li>
+    <li><b>Cut</b> ${L.marks ? 'on the corner marks' : `the sheet into ${L.per === 2 ? 'halves' : L.per === 4 ? 'quarters' : L.per + ' pieces'}`}. Each piece is one leaf, two pages wide.</li>
+    <li><b>Nest</b> the leaves of each signature, one inside the other: the leaf with page 1 outside, the leaf with the middle pages inside.</li>
+    <li><b>Fold</b> the signature in half, all its sheets together. Stack the signatures in order and sew or staple along the folds.</li>
+   </ol>`;
  };
- dlg.addEventListener('click', (e) => {
-  const b = e.target.closest('.xo'); if (b) { st[b.dataset.k] = b.dataset.v; upd(); }
-  else if (e.target === dlg) dlg.close();
+ dlg.addEventListener('click', async (e) => {
+  const b = e.target.closest('.xo'), step = e.target.closest('[data-step]');
+  if (b) { st[b.dataset.k] = b.dataset.v; upd(); return; }
+  if (step) { st.sheets = Math.max(1, Math.min(8, st.sheets + +step.dataset.step)); upd(); return; }
+  if (e.target.closest('#xp-go') && st.kind === 'sig') {
+   e.preventDefault();
+   const msg = $('#xp-msg', dlg); msg.textContent = 'Making the PDF…';
+   try {
+    const { bytes, name } = await makeSignaturePDF(D, st.size, st.sheets, st.paper);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    msg.textContent = 'Done: ' + name;
+   } catch (err) { msg.textContent = 'Could not make the PDF. ' + err.message; }
+   return;
+  }
+  if (e.target === dlg) dlg.close();
  });
  const open = () => { upd(); if (!dlg.open) dlg.showModal(); };
  document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); }));
  dlg.addEventListener('close', () => { if (location.hash === '#export') history.replaceState(null, '', location.pathname + location.search); });
  if (location.hash === '#export') open();
  window.addEventListener('hashchange', () => { if (location.hash === '#export') open(); });
+ C.exportPlan = exportPlan; C.makeSignaturePDF = (s, n, p) => makeSignaturePDF(D, s, n, p);
 }
 
 const SIZES = {
@@ -386,15 +511,15 @@ function booklet(D, all, byId, asWritten) {
  document.body.classList.add('booklet');
  const q = new URLSearchParams(location.search);
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
- const SZ = SIZES[sizeKey], impose = q.get('impose') === 'a4';
+ const SZ = SIZES[sizeKey];
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
  document.body.style.setProperty('--pm', SZ.m + 'mm');
  // the staff is drawn at a fixed 0.165 mm per unit, so a staff is 6.6 mm tall on any page size
  const staffW = Math.round((SZ.w - 2 * SZ.m) / 0.165) - 4;
- document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${impose ? '210mm 297mm' : SZ.w + 'mm ' + SZ.h + 'mm'};margin:0}</style>`);
+ document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
- toolbar(D, sizeKey, impose);
+ toolbar(D, sizeKey);
  const blocks = []; // {html, brk (start new page), cls}
  const B = (html, brk = false, cls = '') => blocks.push({ html, brk, cls });
  const bh = (n, t, sub) => `<div class="bh"><span class="n">${n}</span><span>${esc(t)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></div>`;
@@ -451,71 +576,18 @@ function booklet(D, all, byId, asWritten) {
   pg.querySelector('.ph').innerHTML = `<span>${V.code} · Rev. ${V.rev}</span><span>Page ${String(i + 1).padStart(2, '0')}/${total}</span>`;
   pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)}</span><span>zuccarelli · barcelona</span>`;
  });
- if (impose) imposeA4(root, pages, SZ);
  document.body.dataset.pages = total;
- document.body.dataset.sheets = impose ? Math.ceil(total / 8) : 0;
- document.title = `${V.title} · ${impose ? 'A4 signatures, ' + SZ.label : SZ.label}`;
+ document.title = `${V.title} · ${SZ.label}`;
 }
 
-/* A4 imposition in 4-page signatures.
-   Each signature is one leaf, two book pages wide, printed on both sides and folded once:
-   front [4 | 1], back [2 | 3]. Two leaves per A4 side, one above the other, so one A4 sheet makes
-   two signatures (8 pages). Print double-sided, flip on the long edge, at 100 %. */
-function imposeA4(root, pages, SZ) {
- const A4W = 210, A4H = 297, cellH = A4H / 2;
- const ox = (A4W - 2 * SZ.w) / 2, oy = (cellH - SZ.h) / 2;
- const marks = ox >= 8 && oy >= 8;
- const sigs = pages.length / 4, sheets = Math.ceil(sigs / 2);
- const pad = (n) => String(n).padStart(2, '0');
- const blank = () => { const b = document.createElement('div'); b.className = 'pg blank'; return b; };
- const sides = [];
- for (let s = 0; s < sheets; s++) {
-  for (const side of ['front', 'back']) {
-   const a4 = document.createElement('div'); a4.className = 'a4';
-   let svg = '';
-   for (let t = 0; t < 2; t++) {
-    const k = 2 * s + t; if (k >= sigs) continue;
-    const order = side === 'front' ? [4 * k + 3, 4 * k] : [4 * k + 1, 4 * k + 2];
-    const top = t * cellH + oy;
-    order.forEach((pi, j) => {
-     const pg = pages[pi] || blank();
-     pg.style.left = (ox + j * SZ.w) + 'mm'; pg.style.top = top + 'mm';
-     a4.appendChild(pg);
-    });
-    if (marks) {
-     const L = ox, R = ox + 2 * SZ.w, T = top, Bm = top + SZ.h, F = ox + SZ.w, g = 2, len = 5;
-     for (const x of [L, R]) for (const y of [T, Bm]) {
-      const dx = x === L ? -1 : 1, dy = y === T ? -1 : 1;
-      svg += `<path d="M${x + dx * g} ${y}h${dx * len}M${x} ${y + dy * g}v${dy * len}"/>`;
-     }
-     svg += `<path class="fold" d="M${F} ${T - g}v${-len}M${F} ${Bm + g}v${len}"/>`;
-     svg += `<text x="${L + 9}" y="${T - 2.5}">Sig. ${pad(k + 1)} of ${pad(sigs)} · pages ${4 * k + 1}–${4 * k + 4} · ${side}</text>`;
-     svg += `<text x="${R - 9}" y="${Bm + 4}" text-anchor="end">${side === 'front' ? 'Cut at the corners. Fold at the dashes.' : 'Duplex, flip on long edge, 100 %.'}</text>`;
-    }
-   }
-   a4.insertAdjacentHTML('beforeend', `<svg class="marks" viewBox="0 0 ${A4W} ${A4H}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="0.2">${svg}</g></svg>`);
-   sides.push(a4);
-  }
- }
- root.innerHTML = '';
- root.classList.add('imposed');
- sides.forEach((a4) => root.appendChild(a4));
-}
-
-function toolbar(D, sizeKey, impose) {
+function toolbar(D, sizeKey) {
  const bar = document.createElement('div'); bar.className = 'pbar';
- const cur = (k, i) => k === sizeKey && i === impose ? ' aria-current="page"' : '';
- const how = impose
-  ? (sizeKey === 'a6'
-    ? 'A4, double-sided, flip on the long edge, 100 % (actual size). Cut each sheet in half across. Fold each half in half: page 1 outside. Stack the folded signatures in order and staple or sew along the folds.'
-    : 'A4, double-sided, flip on the long edge, 100 % (actual size). Cut on the corner marks: two leaves per sheet. Fold each leaf on the dashed mark: page 1 outside. Stack the signatures in order, Sig. 01 first, and staple or sew along the folds.')
-  : 'One page per sheet. Print on ' + (sizeKey === 'a6' ? 'A6 paper' : 'paper cut to 88 × 125 mm') + ' at 100 %, or use the A4 signatures.';
+ const cur = (k) => k === sizeKey ? ' aria-current="page"' : '';
  bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
-  <span class="grp"><span class="meta">Reader</span><a href="?booklet=b7"${cur('b7', false)}>Passport</a><a href="?booklet=a6"${cur('a6', false)}>A6</a></span>
-  <span class="grp"><span class="meta">A4 signatures</span><a href="?booklet=b7&impose=a4"${cur('b7', true)}>Passport</a><a href="?booklet=a6&impose=a4"${cur('a6', true)}>A6</a></span>
-  <a class="btn on" href="pdf/${D.EXPORT ? D.EXPORT.slug : ''}-${impose ? 'a4-' : ''}${sizeKey === 'a6' ? 'a6' : 'passport'}.pdf" download>Download PDF</a>
+  <span class="grp"><span class="meta">Page</span><a href="?booklet=b7"${cur('b7')}>Passport</a><a href="?booklet=a6"${cur('a6')}>A6</a></span>
+  <a class="btn on" href="?#export">Export to PDF</a>
   <button class="btn" onclick="window.print()">Print</button>
-  <p class="meta how">${how}</p>`;
+  <p class="meta how">One booklet page per sheet. For signatures to fold, use Export to PDF.</p>`;
  document.body.insertBefore(bar, document.body.firstChild);
 }
 })();

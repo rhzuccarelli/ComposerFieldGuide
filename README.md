@@ -36,23 +36,19 @@ Mood artists are listed for listening, not as chord claims. No transcriptions of
 
 ## The booklet
 
-Every volume prints as a booklet. The **Export** button next to the volume title asks for a size (passport or A6) and a layout (reader or A4 signatures), then downloads the PDF or opens it in the browser to print. `dust-and-groove.html#export` opens it directly. The four PDFs in `pdf/`:
+Every volume prints as a booklet. The **Export to PDF** button next to the volume title opens a pop-up (`dust-and-groove.html#export` opens it directly):
 
-| File | What | Paper |
-|---|---|---|
-| `dust-and-groove-passport.pdf` | Reader, B7 passport, 88 × 125 mm | one page per sheet |
-| `dust-and-groove-a6.pdf` | Reader, A6, 105 × 148 mm | one page per sheet |
-| `dust-and-groove-a4-passport.pdf` | Passport pages imposed on A4, with cut and fold marks | A4, double-sided |
-| `dust-and-groove-a4-a6.pdf` | A6 pages imposed on A4, four per side, no trimming | A4, double-sided |
+- **Plain**: one booklet page per PDF page, passport (B7, 88 × 125 mm) or A6 (105 × 148 mm). These are the files in `pdf/`.
+- **Signatures**: a signature is N sheets folded together, so 4N pages (4 sheets = 16 pages). You choose the page size, the sheets per signature (1 to 8, default 4) and the paper (A4 or A3). The last signature takes whatever sheets are left. The PDF is made in the browser from the plain PDF with [pdf-lib](https://pdf-lib.js.org), vendored in `assets/vendor/` and loaded only when needed.
 
-**A4 signatures.** Each signature is one leaf folded once: four pages. A leaf is printed front `[4 | 1]`, back `[2 | 3]`, and each A4 sheet holds two leaves, one above the other, so one sheet makes eight pages. To make the booklet:
+**Imposition.** Each folded sheet is a leaf, two booklet pages wide. In a signature of N leaves starting at page `o` (0-based), with `P = 4N` pages, leaf `j` counted from the outside has front `[o+P−1−2j | o+2j]` and back `[o+2j+1 | o+P−2−2j]`. As many leaves as fit go on each side of the paper, in whichever orientation fits more (passport: 2 on A4, 4 on A3; A6: 2 on A4, 4 on A3). The back mirrors the columns, so each leaf backs onto itself. Where there is room, crop marks, fold marks and a label above each leaf ("Sig. 01/03 · sheet 1 of 4 · front", and its pages) are drawn in OCR-B. To make the booklet:
 
-1. Print double-sided, flip on the long edge, at 100 % (actual size).
-2. Cut each sheet into its two leaves: on the corner marks (passport), or in half across (A6).
-3. Fold each leaf in half, page 1 outside. The label above each leaf gives its signature and pages.
-4. Stack the signatures in order, Sig. 01 on top, and staple, sew or glue along the folds.
+1. Print double-sided at 100 % (actual size). Portrait paper: flip on the long edge. Landscape (A3): flip on the short edge.
+2. Cut each sheet into leaves, on the corner marks (A6 pages fill the sheet: cut it in halves or quarters).
+3. Nest the leaves of each signature, one inside the other, sheet 1 outside.
+4. Fold each signature in half, all its sheets together. Stack the signatures in order and sew, staple or glue along the folds.
 
-The same layouts open in the browser: `dust-and-groove.html?booklet=b7`, `?booklet=a6`, `?booklet=b7&impose=a4`, `?booklet=a6&impose=a4`, with a toolbar to switch and print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the PDFs (this also writes the page counts into the volume's `EXPORT` line):
+The plain layouts also open in the browser, `dust-and-groove.html?booklet=b7` and `?booklet=a6`, with a toolbar to print. Pages are paginated in the browser and padded to a multiple of 4 with blank staves. To regenerate the plain PDFs (this also writes the page counts into the volume's `EXPORT` line):
 
 ```sh
 npm install
@@ -62,9 +58,10 @@ npm run booklet
 
 ## Files
 
-- `assets/cfg.js`: the shared engine. Staff notation as SVG (glyphs from Bravura), transposition and solfège, the band (Web Audio), the booklet layout and the A4 imposition.
+- `assets/cfg.js`: the shared engine. Staff notation as SVG (glyphs from Bravura), transposition and solfège, the band (Web Audio), the booklet layout, and the Export pop-up with the signature imposition.
 - `assets/cfg.css`: the zuccarelli design system frame, same as the Object Field Guide, plus the booklet.
-- `tools/booklet.mjs`: prints the booklet PDFs.
+- `tools/booklet.mjs`: prints the plain booklet PDFs.
+- `assets/vendor/`: pdf-lib 1.17.1 and @pdf-lib/fontkit 1.1.1 (MIT), for the signature PDFs. `assets/fonts/ocr-b.ttf` is the same OCR-B as the woff2, for embedding in PDFs.
 
 ## Design
 
