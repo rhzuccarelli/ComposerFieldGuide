@@ -10,7 +10,7 @@ A companion to the [Sound Field Guide](https://github.com/rhzuccarelli/SoundFiel
 
 | | Volume | File | Status |
 |---|---|---|---|
-| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. D |
+| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. E |
 | II | Radiohead mood | — | in preparation |
 | III | Parcels mood | — | in preparation |
 
@@ -30,7 +30,9 @@ Tommy Guerrero, Khruangbin and Hermanos Gutiérrez, over Tony Allen-style Afrobe
 
 ## The species card
 
-Every progression has the same fields: formula, key, notation, **Recognise**, **Why it works**, **Use when / Avoid when**, **Over the drums**, **Try**, **Look-alikes**, **Habitat** (songs where a cited source documents the device) and **In my work**.
+Every progression has the same fields: formula, key, notation, **Recognise**, **Why it works**, **Use when / Avoid when**, **Over the drums**, **Scales**, **Bass**, **Guitar or lead**, **Voice**, **Try**, **Look-alikes**, **Habitat** (songs where a cited source documents the device) and **In my work**.
+
+The four playing fields come with music, not only words. **Scales** are on the staff, from the root, with the degree under each note and the colour note boxed (`scaleStaff: ['A Dorian|A4 B4 C5 D5 E5 F#5* G5 A5']`, `*` marks the colour note). **Bass** and **Guitar or lead** are tablature, one bar per chord, four beats a bar (`bassTab: 'Am7: A0 A3 D0 D2 | …'`: string letter and fret; `leadTab: 'Am7: 1:5 . 2:8 2:5 | …'`: string number, 1 = high e, and fret; `.` is a rest, `+` stacks notes, a trailing `/` slides into the next note, a trailing `b` bends a whole step). **Voice** is a line of pitches on the staff with their solfège (`voiceLine: 'Am7: A4 C5 E5 . | …'`). The engine draws them in `assets/cfg.js` (`CFG.scaleStaff`, `CFG.tab`, `CFG.voiceLine`) on the same 12 px grid as the booklet.
 
 Mood artists are listed for listening, not as chord claims. No transcriptions of copyrighted songs.
 
@@ -39,9 +41,11 @@ Mood artists are listed for listening, not as chord claims. No transcriptions of
 Every volume prints as a booklet. The **Export to PDF** button next to the volume title opens a pop-up (`dust-and-groove.html#export` opens it directly):
 
 - **Plain**: one booklet page per PDF page, passport (B7, 88 × 125 mm) or A6 (105 × 148 mm). These are the files in `pdf/`.
-- **Signatures**: a signature is N sheets folded together, so 4N pages (4 sheets = 16 pages). You choose the page size, the sheets per signature (1 to 8, default 4) and the paper (A4 or A3). The last signature takes whatever sheets are left. The PDF is made in the browser from the plain PDF with [pdf-lib](https://pdf-lib.js.org), vendored in `assets/vendor/` and loaded only when needed.
+- **Signatures**: a signature is N sheets folded together, so 4N pages (4 sheets = 16 pages). You choose the page size, the sheets per signature (1 to 8, default 4), the paper (A4 or A3) and a **fold margin** (none, +3 mm or +5 mm; default +3 mm). The last signature takes whatever sheets are left. The PDF is made in the browser from the plain PDF with [pdf-lib](https://pdf-lib.js.org), vendored in `assets/vendor/` and loaded only when needed.
 
-**Imposition.** Each folded sheet is a leaf, two booklet pages wide. In a signature of N leaves starting at page `o` (0-based), with `P = 4N` pages, leaf `j` counted from the outside has front `[o+P−1−2j | o+2j]` and back `[o+2j+1 | o+P−2−2j]`. As many leaves as fit go on each side of the paper, in whichever orientation fits more (passport: 2 on A4, 4 on A3; A6: 2 on A4, 4 on A3). The back mirrors the columns, so each leaf backs onto itself. Where there is room, crop marks, fold marks and a label above each leaf ("Sig. 01/03 · sheet 1 of 4 · front", and its pages) are drawn in OCR-B. To make the booklet:
+**Imposition.** Each folded sheet is a leaf, two booklet pages wide. In a signature of N leaves starting at page `o` (0-based), with `P = 4N` pages, leaf `j` counted from the outside has front `[o+P−1−2j | o+2j]` and back `[o+2j+1 | o+P−2−2j]`. As many leaves as fit go on each side of the paper, in whichever orientation fits more (passport: 2 on A4, 4 on A3; A6: 2 on A4, 4 on A3). The back mirrors the columns, so each leaf backs onto itself. **Fold margin.** Held open, a sewn booklet swallows a few millimetres at the fold. With a fold margin, every page moves that far away from the fold: a page on the left of its leaf moves left, on the right moves right. Pages keep their size and their type; the strip that leaves the outer edge is outer margin (9.5 mm, so 6.5 or 4.5 mm remain), and an empty strip of the same width opens on each side of the fold. Done in the imposition with pdf-lib, by cropping each embedded page on its outer side.
+
+Where there is room, crop marks, fold marks and a label above each leaf ("Sig. 01/03 · sheet 1 of 4 · front", and its pages) are drawn in OCR-B. To make the booklet:
 
 1. Print double-sided at 100 % (actual size). Portrait paper: flip on the long edge. Landscape (A3): flip on the short edge.
 2. Cut each sheet into leaves, on the corner marks (A6 pages fill the sheet: cut it in halves or quarters).
