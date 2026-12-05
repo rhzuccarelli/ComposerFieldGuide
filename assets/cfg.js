@@ -510,7 +510,7 @@ function paperLayout(SZ, paperKey) {
  return b;
 }
 
-// signatures of n sheets each; the last one takes what is left. Pages are 0-based.
+// signatures of n sheets each (pages is a multiple of 4; exportPlan pads it to a multiple of 4n). Pages are 0-based.
 function planSignatures(pages, n) {
  const leaves = pages / 4, sigs = [];
  for (let start = 0, k = 0; start < leaves; start += n, k++) {
@@ -523,10 +523,15 @@ function planSignatures(pages, n) {
  return sigs;
 }
 
+// Every signature gets the full n sheets: the booklet is padded with blank pages to a multiple of 4n.
+// The blanks go just before the back cover, so the cover stays outside. A blank slot is null.
 function exportPlan(pages, SZ, n, paperKey) {
- const L = paperLayout(SZ, paperKey), sigs = planSignatures(pages, n);
+ const full = Math.ceil(pages / (4 * n)) * 4 * n, blanks = full - pages;
+ const src = (i) => i < pages - 1 ? i : i === full - 1 ? pages - 1 : null;
+ const L = paperLayout(SZ, paperKey), sigs = planSignatures(full, n);
+ sigs.forEach((sg) => sg.leaves.forEach((lf) => { lf.slots = { front: [...lf.front], back: [...lf.back] }; lf.front = lf.front.map(src); lf.back = lf.back.map(src); }));
  const leaves = sigs.flatMap((s) => s.leaves);
- return { L, sigs, leaves, sheets: Math.ceil(leaves.length / L.per) };
+ return { L, sigs, leaves, blanks, sheets: Math.ceil(leaves.length / L.per) };
 }
 
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.appendChild(s); });
@@ -549,7 +554,7 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
  // Fold margin: each page moves `gutter` mm away from the fold, so nothing hides in it when the booklet is held.
  // The page keeps its size and its type: the strip that leaves the outer edge is outer margin (9.5 mm), and an
  // empty strip of the same width opens at the fold. A page on the left of a leaf moves left, on the right moves right.
- const half = []; leaves.forEach((lf) => ['front', 'back'].forEach((sd) => lf[sd].forEach((pi, h) => { half[pi] = h; })));
+ const half = []; leaves.forEach((lf) => ['front', 'back'].forEach((sd) => lf[sd].forEach((pi, h) => { if (pi !== null) half[pi] = h; })));
  const srcPages = srcDoc.getPages(), gk = gutter * k;
  const emb = await doc.embedPages(srcPages, srcPages.map((pg, i) => {
   const { width, height } = pg.getSize();
@@ -569,7 +574,7 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
     const row = Math.floor(slot / L.cols), c0 = slot % L.cols;
     const col = side === 'front' ? c0 : L.cols - 1 - c0; // the back is mirrored, so each leaf backs onto itself
     const x = L.gx + col * (L.lw + L.gx), y = L.gy + row * (L.lh + L.gy);
-    leaf[side].forEach((pi, h) => page.drawPage(emb[pi], { x: (x + h * (SZ.w + gutter)) * k, y: (L.H - y - SZ.h) * k, width: (SZ.w - gutter) * k, height: SZ.h * k }));
+    leaf[side].forEach((pi, h) => pi !== null && page.drawPage(emb[pi], { x: (x + h * (SZ.w + gutter)) * k, y: (L.H - y - SZ.h) * k, width: (SZ.w - gutter) * k, height: SZ.h * k }));
     if (L.marks) {
      const R = x + L.lw, B = y + L.lh, F = x + SZ.w, g = 1.5, len = 4;
      for (const cx of [x, R]) for (const cy of [y, B]) {
@@ -579,7 +584,7 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
      line(F, y - g, F, y - g - len, true); line(F, B + g, F, B + g + len, true);
      const sg = sigs[leaf.sig];
      text(`Sig. ${pad(leaf.sig + 1)}/${pad(sigs.length)} · sheet ${leaf.j + 1} of ${sg.sheets} · ${side}`, x + 7, y - 2);
-     text(`pages ${leaf[side][0] + 1} | ${leaf[side][1] + 1}${gutter ? ` · fold margin ${gutter} mm` : ''}`, R - 7, y - 2, true);
+     text(`pages ${leaf[side].map((pi, h) => pi === null ? 'blank' : leaf.slots[side][h] + 1).join(' | ')}${gutter ? ` · fold margin ${gutter} mm` : ''}`, R - 7, y - 2, true);
     }
    }
    if (L.marks) text(side === 'front' ? `Sheet ${s + 1} of ${sheets}. Double-sided, ${flip}, 100 %.` : 'Cut at the corners. Nest each signature, sheet 1 outside. Fold at the dashes.', L.W - L.gx, L.H - L.gy / 2 + 1, true);
@@ -619,9 +624,9 @@ function exportPanel(D) {
    return;
   }
   go.href = '#'; go.removeAttribute('download');
-  const { L, sigs, sheets } = exportPlan(N, SZ, st.sheets, st.paper), last = sigs[sigs.length - 1];
+  const { L, sigs, sheets, blanks } = exportPlan(N, SZ, st.sheets, st.paper);
   const P = PAPERS[st.paper].label;
-  $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${last.sheets !== st.sheets ? `, the last one of ${last.sheets}` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.${+st.gutter ? ` Every page sits <span class="m">${st.gutter}</span> mm further from the fold, so no word disappears into it; the outer margin is that much narrower.` : ''}</p>
+  $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${blanks ? `, with <span class="m">${blanks}</span> blank page${blanks > 1 ? 's' : ''} before the back cover so the last signature is full too` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.${+st.gutter ? ` Every page sits <span class="m">${st.gutter}</span> mm further from the fold, so no word disappears into it; the outer margin is that much narrower.` : ''}</p>
    <ol class="steps">
     <li><b>Print</b> double-sided, <em>${L.land ? 'flip on the short edge' : 'flip on the long edge'}</em>, at 100 % (actual size).</li>
     <li><b>Cut</b> ${L.marks ? 'on the corner marks' : `the sheet into ${L.per === 2 ? 'halves' : L.per === 4 ? 'quarters' : L.per + ' pieces'}`}. Each piece is one leaf, two pages wide.</li>
