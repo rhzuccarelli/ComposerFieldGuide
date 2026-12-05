@@ -131,6 +131,136 @@ function staff(bars, opt = {}) {
   return `<svg class="notation${P ? ' pocket' : ''}" viewBox="0 0 ${width} ${h}"${size} role="img" aria-label="Staff notation: ${label}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="${P ? 1.25 : 1}">${svg}</g></svg>`;
 }
 
+/* ---------- scales, lines and tablature ----------
+   Same 542-unit width and 30-unit module as the pocket staff (12 px at 0.4 px a unit), so they sit on the booklet grid.
+   Each function returns one SVG per line of music, so the booklet can break between lines. */
+const BLACK = 'M4.023 5.185C7.715 5.185,12.237 1.784,12.237 -1.742C12.237 -3.858,10.578 -5.185,8.213 -5.185C3.651 -5.185,0 -1.825,0 1.742C0 3.899,1.784 5.185,4.023 5.185Z';
+const W = 542, CLEF = 60, BAR = 120, DY = 29;
+// degree of a note above a root: "1", "♭3", "♯4"…
+function degree(root, n) {
+  const d = ((n.step - root.step) % 7 + 7) % 7;
+  const semis = ((n.midi - root.midi) % 12 + 12) % 12;
+  const MAJ = [0, 2, 4, 5, 7, 9, 11][d];
+  const off = ((semis - MAJ + 18) % 12) - 6;
+  return (off < 0 ? '♭'.repeat(-off) : '♯'.repeat(off)) + (d + 1);
+}
+const svgWrap = (inner, h, label, pocket) => {
+  const size = pocket ? ` width="${(W * 0.4).toFixed(1)}" height="${(h * 0.4).toFixed(1)}"` : '';
+  return `<svg class="notation fig${pocket ? ' pocket' : ''}" viewBox="0 0 ${W} ${h}"${size} role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1.25">${inner}</g></svg>`;
+};
+const staffLines = (end) => {
+  let s = '';
+  for (let k = 0; k < 5; k++) s += `<path d="M0 ${TOP + k * S}H${end}"/>`;
+  return s + `<path class="g" transform="translate(4 ${BOT - S})" d="${GLYPH.gClef}"/><path d="M0 ${TOP}V${BOT}"/>`;
+};
+// one stemless black note at x; returns svg (inside the staff group)
+function blackNote(n, x) {
+  let o = '';
+  for (let st = E4 - 2; st >= n.step; st -= 2) o += `<path d="M${x - 4} ${yOf(st)}h20"/>`;
+  for (let st = E4 + 10; st <= n.step; st += 2) o += `<path d="M${x - 4} ${yOf(st)}h20"/>`;
+  if (n.acc) o += `<path class="g" transform="translate(${x - 13} ${yOf(n.step)})" d="${GLYPH[{ '#': 'accidentalSharp', b: 'accidentalFlat', n: 'accidentalNatural' }[n.acc]]}"/>`;
+  return o + `<path class="g" transform="translate(${x} ${yOf(n.step)})" d="${BLACK}"/>`;
+}
+const finalBar = (x) => `<path d="M${x - 5} ${TOP}V${BOT}"/><rect class="g" x="${x - 3}" y="${TOP}" width="3" height="${4 * S}"/>`;
+
+// "A Dorian|A4 B4 C5 D5 E5 F#5* G5 A5": the scale on the staff, its degree under each note; * marks the colour note.
+function scaleStaff(spec, opt = {}) {
+  const [name, ns] = spec.split('|');
+  const notes = ns.trim().split(/\s+/).map((t) => Object.assign(parseNote(t.replace('*', '')), { mark: t.endsWith('*') }));
+  const root = notes[0], gap = Math.min(60, 420 / Math.max(1, notes.length - 1));
+  let st = staffLines(W - 2), txt = `<text class="n-sym l" x="0" y="22">${esc(pretty(name))}</text>`;
+  notes.forEach((n, i) => {
+    const x = CLEF + 24 + i * gap;
+    st += blackNote(n, x);
+    const dg = degree(root, n), cx = x + 6;
+    txt += `<text class="n-rom" x="${cx}" y="136">${dg}</text>`;
+    if (n.mark) txt += `<rect x="${cx - 15}" y="119" width="30" height="24"/>`;
+  });
+  st += finalBar(W - 2);
+  return [svgWrap(`${txt}<g transform="translate(0 ${DY})">${st}</g>`, 150, `${pretty(name)}: ${notes.map((n) => pretty(n.letter + n.acc)).join(' ')}`, opt.pocket)];
+}
+
+// "Am7: A4 C5 E5 . | D7: F#5 . . ." → bars of {sym, toks}
+function parseBars(spec) {
+  return spec.split('|').map((b) => { const m = /^\s*([^:]+):(.*)$/.exec(b); return { sym: m[1].trim(), toks: m[2].trim().split(/\s+/) }; });
+}
+const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
+
+// A sung line: stemless notes in time slots (a dot is a rest), chord symbol over each bar, solfège under each note.
+function voiceLine(spec, opt = {}) {
+  const bars = parseBars(spec);
+  return chunk(bars, 4).map((line, li, lines) => {
+    let st = '', txt = '';
+    const end = CLEF + line.length * BAR;
+    line.forEach((b, j) => {
+      const x0 = CLEF + j * BAR, slot = BAR / b.toks.length;
+      txt += `<text class="n-sym" x="${x0 + BAR / 2}" y="22">${esc(pretty(b.sym))}</text>`;
+      b.toks.forEach((t, i) => {
+        if (t === '.') return;
+        const n = parseNote(t), x = x0 + i * slot + slot / 2 - 4;
+        st += blackNote(n, x);
+        txt += `<text class="n-sol" x="${x + 6}" y="136">${SOLF[n.letter]}${SIGN[ACC[n.acc]]}</text>`;
+      });
+      const last = li === lines.length - 1 && j === line.length - 1;
+      st += last ? finalBar(x0 + BAR) : `<path d="M${x0 + BAR} ${TOP}V${BOT}"/>`;
+    });
+    return svgWrap(`${txt}<g transform="translate(0 ${DY})">${staffLines(end)}${st}</g>`, 150, 'Voice: ' + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => pretty(t.replace(/\d/, ''))).join(' ')).join(' | '), opt.pocket);
+  });
+}
+
+// Tablature. Bass tokens: string letter and fret, "A3" (strings E A D G). Guitar: string number and fret, "2:5" (1 = high E).
+// "+" stacks notes in one slot, a trailing "/" slides into the next note, a trailing "b" bends it a whole step. A dot is a rest.
+const TUNING = { bass: { names: ['G', 'D', 'A', 'E'], open: ['G2', 'D2', 'A1', 'E1'] }, guitar: { names: ['e', 'B', 'G', 'D', 'A', 'E'], open: ['E4', 'B3', 'G3', 'D3', 'A2', 'E2'] } };
+function parseTab(tok, kind) {
+  return tok.split('+').map((p) => {
+    const m = kind === 'bass' ? /^([EADG])(\d+)([\/b]?)$/.exec(p) : /^([1-6]):(\d+)([\/b]?)$/.exec(p);
+    if (!m) throw new Error('Bad tab ' + p);
+    const s = kind === 'bass' ? TUNING.bass.names.indexOf(m[1]) : +m[1] - 1;
+    return { s, fret: +m[2], fx: m[3], midi: parseNote(TUNING[kind].open[s]).midi + +m[2] };
+  });
+}
+function tab(spec, kind, opt = {}) {
+  const T = TUNING[kind], G = 18, top = 45, nS = T.names.length, bot = top + (nS - 1) * G;
+  const H = opt.pocket ? (kind === 'bass' ? 120 : 150) : bot + 15, bars = parseBars(spec);
+  // flatten to find where each slide goes
+  const ev = [];
+  bars.forEach((b, bi) => b.toks.forEach((t, i) => { if (t !== '.') ev.push({ bi, i, n: b.toks.length, notes: parseTab(t, kind) }); }));
+  return chunk(bars, 4).map((line, li, lines) => {
+    const end = CLEF + line.length * BAR, b0 = li * 4;
+    let g = '', txt = '';
+    for (let k = 0; k < nS; k++) { g += `<path d="M36 ${top + k * G}H${end}"/>`; txt += `<text class="t-str" x="16" y="${top + k * G + 4.5}">${T.names[k]}</text>`; }
+    g += `<path d="M36 ${top}V${bot}"/>`;
+    const xOf = (e) => CLEF + (e.bi - b0) * BAR + (e.i + 0.5) * (BAR / e.n);
+    line.forEach((b, j) => {
+      const x0 = CLEF + j * BAR;
+      txt += `<text class="n-sym" x="${x0 + BAR / 2}" y="22">${esc(pretty(b.sym))}</text>`;
+      const last = li === lines.length - 1 && j === line.length - 1;
+      g += last ? `<path d="M${x0 + BAR - 5} ${top}V${bot}"/><rect class="g" x="${x0 + BAR - 3}" y="${top}" width="3" height="${bot - top}"/>` : `<path d="M${x0 + BAR} ${top}V${bot}"/>`;
+    });
+    ev.forEach((e, k) => {
+      if (e.bi < b0 || e.bi >= b0 + line.length) return;
+      const x = xOf(e);
+      e.notes.forEach((n) => {
+        const y = top + n.s * G, w = String(n.fret).length * 11 + 4;
+        txt += `<rect class="ko" x="${x - w / 2}" y="${y - 7}" width="${w}" height="14"/><text class="t-fr" x="${x}" y="${y + 6}">${n.fret}</text>`;
+        if (n.fx === '/') {
+          const to = ev[k + 1] && ev[k + 1].bi < b0 + line.length ? ev[k + 1].notes.find((m) => m.s === n.s) : null;
+          const up = to ? to.fret > n.fret : true, x2 = to ? xOf(ev[k + 1]) - w / 2 - 2 : x + w / 2 + 12;
+          g += `<path d="M${x + w / 2 + 2} ${y + (up ? 4 : -4)}L${x2} ${y + (up ? -4 : 4)}"/>`;
+        }
+        if (n.fx === 'b') {
+          const bx = x + w / 2 + 2;
+          g += `<path d="M${bx} ${y}Q${bx + 7} ${y},${bx + 7} ${y - 22}"/><path class="g" d="M${bx + 3.5} ${y - 18}L${bx + 7} ${y - 26}L${bx + 10.5} ${y - 18}Z"/>`;
+          txt += `<text class="t-fx" x="${bx + 7}" y="${y - 30}">full</text>`;
+        }
+      });
+    });
+    const label = (kind === 'bass' ? 'Bass tab: ' : 'Guitar tab: ') + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => parseTab(t, kind).map((n) => midiName(n.midi)).join('+')).join(' ')).join(' | ');
+    return svgWrap(`${g}${txt}`, H, label, opt.pocket);
+  });
+}
+const midiName = (m) => pretty(SHARP_NAMES[m % 12]) + (Math.floor(m / 12) - 1);
+
 /* ---------- the band (Web Audio) ---------- */
 const band = {
   ctx: null, playing: null, tempo: 100, drums: true, transpose: 0, timer: null,
@@ -240,7 +370,7 @@ const md = (s) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\[verify\
 const list = (v) => Array.isArray(v) ? '<ul>' + v.map((x) => '<li>' + md(x) + '</li>').join('') + '</ul>' : md(v);
 const $ = (s, r = document) => r.querySelector(s);
 
-window.CFG = { staff, band, pretty, solfegeOf, transposeSymbol, parseNote, parseSymbol, esc, md, list, FLAT_KEYS, PC, $ };
+window.CFG = { staff, scaleStaff, voiceLine, tab, band, pretty, solfegeOf, transposeSymbol, parseNote, parseSymbol, esc, md, list, FLAT_KEYS, PC, $ };
 })();
 
 /* ---------- a volume: screen page and booklet ---------- */
@@ -248,6 +378,14 @@ window.CFG = { staff, band, pretty, solfegeOf, transposeSymbol, parseNote, parse
 'use strict';
 const C = window.CFG, { esc, md, list, $ } = C;
 const FIELDS = [['recognise', 'Recognise'], ['why', 'Why it works'], ['yes', 'Use when'], ['no', 'Avoid when'], ['drums', 'Over the drums'], ['scales', 'Scales'], ['bass', 'Bass'], ['lead', 'Guitar or lead'], ['voice', 'Voice'], ['try', 'Try'], ['alike', 'Look-alikes'], ['habitat', 'Habitat'], ['mine', 'In my work']];
+// the fields that come with music: scales on the staff, bass and guitar as tablature, the voice as a sung line
+const FIGS = {
+ scales: { get: (s, o) => (s.scaleStaff || []).flatMap((x) => C.scaleStaff(x, o)), cap: 'Degrees under the notes. The colour note is boxed.' },
+ bass: { get: (s, o) => s.bassTab ? C.tab(s.bassTab, 'bass', o) : [], cap: 'Bass tab, G string on top. Numbers are frets, four beats a bar.' },
+ lead: { get: (s, o) => s.leadTab ? C.tab(s.leadTab, 'guitar', o) : [], cap: 'Guitar tab, high e on top. Numbers are frets, four beats a bar.' },
+ voice: { get: (s, o) => s.voiceLine ? C.voiceLine(s.voiceLine, o) : [], cap: 'Pitches to sing, with their solfège. The rhythm is yours.' }
+};
+const figure = (s, k) => { const f = FIGS[k], svgs = f ? f.get(s, {}) : []; return svgs.length ? `<figure class="staff fig">${svgs.join('')}<div class="fig-cap">${f.cap}</div></figure>` : ''; };
 const QUESTIONS = [
  { id: 'chords', q: 'How many different chords?', a: [['1', 'One'], ['2', 'Two'], ['3', 'Three or more']] },
  { id: 'tonic', q: 'Is the home chord major or minor?', a: [['minor', 'Minor'], ['major', 'Major']] },
@@ -285,7 +423,7 @@ ${ch.species.map((s) => `
   <div class="body">
     <div class="formula"><span class="f">${esc(s.formula)}</span><span class="meta">${esc(s.key)}</span><button class="btn play" data-id="${s.id}" aria-pressed="false">▶ Play</button></div>
     <figure class="staff">${C.staff(s.bars, narrow ? { width: 340, perLine: 2 } : { width: 560, perLine: 4 })}<div class="fig-cap">Voicing for piano or guitar. Letters, Roman numerals and solfège under each bar.</div></figure>
-    <div class="rows">${FIELDS.map(([k, l]) => `<span class="k">${l}</span><span>${list(s[k])}</span>`).join('')}</div>
+    <div class="rows">${FIELDS.map(([k, l]) => `<span class="k">${l}</span><span>${figure(s, k)}${list(s[k])}</span>`).join('')}</div>
   </div>
 </section>`).join('')}`).join('');
 
@@ -393,7 +531,7 @@ function exportPlan(pages, SZ, n, paperKey) {
 
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.appendChild(s); });
 
-async function makeSignaturePDF(D, sizeKey, n, paperKey) {
+async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
  if (!window.PDFLib) await loadScript('assets/vendor/pdf-lib.min.js');
  if (!window.fontkit) await loadScript('assets/vendor/fontkit.umd.min.js');
  const { PDFDocument, rgb } = window.PDFLib, X = D.EXPORT, SZ = SIZES[sizeKey];
@@ -406,12 +544,20 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey) {
  const ocr = await doc.embedFont(font);
  const srcDoc = await PDFDocument.load(src);
  const total = srcDoc.getPageCount();
- const emb = await doc.embedPdf(srcDoc, [...Array(total).keys()]);
  const { L, sigs, leaves, sheets } = exportPlan(total, SZ, n, paperKey);
  const k = 72 / 25.4, ink = rgb(0.067, 0.067, 0.067), T = 0.3, fs = 5.25;
+ // Fold margin: each page moves `gutter` mm away from the fold, so nothing hides in it when the booklet is held.
+ // The page keeps its size and its type: the strip that leaves the outer edge is outer margin (9.5 mm), and an
+ // empty strip of the same width opens at the fold. A page on the left of a leaf moves left, on the right moves right.
+ const half = []; leaves.forEach((lf) => ['front', 'back'].forEach((sd) => lf[sd].forEach((pi, h) => { half[pi] = h; })));
+ const srcPages = srcDoc.getPages(), gk = gutter * k;
+ const emb = await doc.embedPages(srcPages, srcPages.map((pg, i) => {
+  const { width, height } = pg.getSize();
+  return half[i] ? { left: 0, bottom: 0, right: width - gk, top: height } : { left: gk, bottom: 0, right: width, top: height };
+ }));
  const pad = (v) => String(v).padStart(2, '0');
  const flip = L.land ? 'flip on the short edge' : 'flip on the long edge';
- doc.setTitle(`${D.VOLUME.title} · ${SZ.label} · signatures of ${n} sheets on ${PAPERS[paperKey].label}`);
+ doc.setTitle(`${D.VOLUME.title} · ${SZ.label} · signatures of ${n} sheets on ${PAPERS[paperKey].label}${gutter ? ` · fold margin ${gutter} mm` : ''}`);
  doc.setAuthor('zuccarelli'); doc.setCreator('Composer Field Guide');
  for (let s = 0; s < sheets; s++) {
   for (const side of ['front', 'back']) {
@@ -423,7 +569,7 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey) {
     const row = Math.floor(slot / L.cols), c0 = slot % L.cols;
     const col = side === 'front' ? c0 : L.cols - 1 - c0; // the back is mirrored, so each leaf backs onto itself
     const x = L.gx + col * (L.lw + L.gx), y = L.gy + row * (L.lh + L.gy);
-    leaf[side].forEach((pi, h) => page.drawPage(emb[pi], { x: (x + h * SZ.w) * k, y: (L.H - y - SZ.h) * k, width: SZ.w * k, height: SZ.h * k }));
+    leaf[side].forEach((pi, h) => page.drawPage(emb[pi], { x: (x + h * (SZ.w + gutter)) * k, y: (L.H - y - SZ.h) * k, width: (SZ.w - gutter) * k, height: SZ.h * k }));
     if (L.marks) {
      const R = x + L.lw, B = y + L.lh, F = x + SZ.w, g = 1.5, len = 4;
      for (const cx of [x, R]) for (const cy of [y, B]) {
@@ -433,19 +579,19 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey) {
      line(F, y - g, F, y - g - len, true); line(F, B + g, F, B + g + len, true);
      const sg = sigs[leaf.sig];
      text(`Sig. ${pad(leaf.sig + 1)}/${pad(sigs.length)} · sheet ${leaf.j + 1} of ${sg.sheets} · ${side}`, x + 7, y - 2);
-     text(`pages ${leaf[side][0] + 1} | ${leaf[side][1] + 1}`, R - 7, y - 2, true);
+     text(`pages ${leaf[side][0] + 1} | ${leaf[side][1] + 1}${gutter ? ` · fold margin ${gutter} mm` : ''}`, R - 7, y - 2, true);
     }
    }
    if (L.marks) text(side === 'front' ? `Sheet ${s + 1} of ${sheets}. Double-sided, ${flip}, 100 %.` : 'Cut at the corners. Nest each signature, sheet 1 outside. Fold at the dashes.', L.W - L.gx, L.H - L.gy / 2 + 1, true);
   }
  }
  const bytes = await doc.save();
- const name = `${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}-signatures-${n}-sheets-${paperKey}.pdf`;
+ const name = `${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}-signatures-${n}-sheets-${paperKey}${gutter ? `-fold-${gutter}mm` : ''}.pdf`;
  return { bytes, name, sheets };
 }
 
 function exportPanel(D) {
- const X = D.EXPORT, st = { kind: 'plain', size: 'b7', sheets: 4, paper: 'a4' };
+ const X = D.EXPORT, st = { kind: 'plain', size: 'b7', sheets: 4, paper: 'a4', gutter: 3 };
  const dlg = document.createElement('dialog'); dlg.className = 'xp'; dlg.id = 'export'; dlg.setAttribute('aria-labelledby', 'xp-t');
  const opt = (k, v, a, b) => `<button type="button" class="xo" data-k="${k}" data-v="${v}"><b>${a}</b><span class="meta">${b}</span></button>`;
  dlg.innerHTML = `<form method="dialog">
@@ -454,6 +600,7 @@ function exportPanel(D) {
   <div class="xr"><span class="k">Page</span><div class="xg">${opt('size', 'b7', 'Passport', '88 × 125 mm · B7')}${opt('size', 'a6', 'A6', '105 × 148 mm')}</div></div>
   <div class="xr xsig"><span class="k">Sheets</span><div class="xn"><button type="button" class="btn" data-step="-1" aria-label="Fewer sheets">−</button><output class="m" id="xp-n"></output><button type="button" class="btn" data-step="1" aria-label="More sheets">+</button><span class="meta" id="xp-nn"></span></div></div>
   <div class="xr xsig"><span class="k">Paper</span><div class="xg">${opt('paper', 'a4', 'A4', '210 × 297 mm')}${opt('paper', 'a3', 'A3', '297 × 420 mm')}</div></div>
+  <div class="xr xsig"><span class="k">Fold</span><div class="xg x3">${opt('gutter', '0', 'None', 'Pages as printed.')}${opt('gutter', '3', '+3 mm', 'Clear of the fold.')}${opt('gutter', '5', '+5 mm', 'Thick signatures.')}</div></div>
   <div class="xr"><span class="k">You get</span><div class="xs" id="xp-s"></div></div>
   <div class="xa"><a class="btn on" id="xp-go" href="#">Export PDF</a><span class="meta" id="xp-msg" role="status"></span></div>
  </form>`;
@@ -474,7 +621,7 @@ function exportPanel(D) {
   go.href = '#'; go.removeAttribute('download');
   const { L, sigs, sheets } = exportPlan(N, SZ, st.sheets, st.paper), last = sigs[sigs.length - 1];
   const P = PAPERS[st.paper].label;
-  $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${last.sheets !== st.sheets ? `, the last one of ${last.sheets}` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.</p>
+  $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${last.sheets !== st.sheets ? `, the last one of ${last.sheets}` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.${+st.gutter ? ` Every page sits <span class="m">${st.gutter}</span> mm further from the fold, so no word disappears into it; the outer margin is that much narrower.` : ''}</p>
    <ol class="steps">
     <li><b>Print</b> double-sided, <em>${L.land ? 'flip on the short edge' : 'flip on the long edge'}</em>, at 100 % (actual size).</li>
     <li><b>Cut</b> ${L.marks ? 'on the corner marks' : `the sheet into ${L.per === 2 ? 'halves' : L.per === 4 ? 'quarters' : L.per + ' pieces'}`}. Each piece is one leaf, two pages wide.</li>
@@ -490,7 +637,7 @@ function exportPanel(D) {
    e.preventDefault();
    const msg = $('#xp-msg', dlg); msg.textContent = 'Making the PDF…';
    try {
-    const { bytes, name } = await makeSignaturePDF(D, st.size, st.sheets, st.paper);
+    const { bytes, name } = await makeSignaturePDF(D, st.size, st.sheets, st.paper, +st.gutter);
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -505,7 +652,7 @@ function exportPanel(D) {
  dlg.addEventListener('close', () => { if (location.hash === '#export') history.replaceState(null, '', location.pathname + location.search); });
  if (location.hash === '#export') open();
  window.addEventListener('hashchange', () => { if (location.hash === '#export') open(); });
- C.exportPlan = exportPlan; C.makeSignaturePDF = (s, n, p) => makeSignaturePDF(D, s, n, p);
+ C.exportPlan = exportPlan; C.makeSignaturePDF = (s, n, p, g) => makeSignaturePDF(D, s, n, p, g);
 }
 
 const SIZES = {
@@ -537,6 +684,7 @@ function booklet(D, all, byId, asWritten) {
  D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
  B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
   `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
+ B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  D.CHAPTERS.forEach((ch) => {
@@ -547,7 +695,15 @@ function booklet(D, all, byId, asWritten) {
    const line = (c, i) => C.staff(c, { pocket: true, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
    B(`<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>${line(chunks[0], 0)}`, true);
    chunks.slice(1).forEach((c, i) => B(line(c, i + 1)));
-   FIELDS.forEach(([k, l]) => { if (s[k] && s[k] !== '—') B(row('', `<b>${l}</b>`) + row('', list(s[k]))); });
+   // music first, then the words; each line of music is its own block, so pages break between lines
+   FIELDS.forEach(([k, l]) => {
+    if (!s[k] || s[k] === '—') return;
+    const svgs = FIGS[k] ? FIGS[k].get(s, { pocket: true }) : [];
+    if (!svgs.length) return B(row('', `<b>${l}</b>`) + row('', list(s[k])));
+    B(row('', `<b>${l}</b>`) + svgs[0], false, 'mus');
+    svgs.slice(1).forEach((x) => B(x, false, 'mus'));
+    B(row('', list(s[k])));
+   });
   });
  });
  const n0 = +D.CHAPTERS[D.CHAPTERS.length - 1].n;
