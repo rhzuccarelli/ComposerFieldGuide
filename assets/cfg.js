@@ -247,7 +247,7 @@ window.CFG = { staff, band, pretty, solfegeOf, transposeSymbol, parseNote, parse
 (function () {
 'use strict';
 const C = window.CFG, { esc, md, list, $ } = C;
-const FIELDS = [['recognise', 'Recognise'], ['why', 'Why it works'], ['yes', 'Use when'], ['no', 'Avoid when'], ['drums', 'Over the drums'], ['try', 'Try'], ['alike', 'Look-alikes'], ['habitat', 'Habitat'], ['mine', 'In my work']];
+const FIELDS = [['recognise', 'Recognise'], ['why', 'Why it works'], ['yes', 'Use when'], ['no', 'Avoid when'], ['drums', 'Over the drums'], ['scales', 'Scales'], ['bass', 'Bass'], ['lead', 'Guitar or lead'], ['voice', 'Voice'], ['try', 'Try'], ['alike', 'Look-alikes'], ['habitat', 'Habitat'], ['mine', 'In my work']];
 const QUESTIONS = [
  { id: 'chords', q: 'How many different chords?', a: [['1', 'One'], ['2', 'Two'], ['3', 'Three or more']] },
  { id: 'tonic', q: 'Is the home chord major or minor?', a: [['minor', 'Minor'], ['major', 'Major']] },

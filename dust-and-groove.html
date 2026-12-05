@@ -6,7 +6,7 @@
 <title>Dust &amp; Groove — Composer Field Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/cfg.css?v=4435f2a9">
+<link rel="stylesheet" href="assets/cfg.css?v=55a36b43">
 </head>
 <body>
 <div class="sheet" id="screen">
@@ -97,7 +97,7 @@
 
 <div class="print" id="print" hidden></div>
 
-<script src="assets/cfg.js?v=4435f2a9"></script>
+<script src="assets/cfg.js?v=55a36b43"></script>
 <script>
 const VOLUME = {
  number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'D',
@@ -106,7 +106,7 @@ const VOLUME = {
 };
 
 // page counts are written by npm run booklet
-const EXPORT = { slug: 'dust-and-groove', v: '9344b05e', b7: { pages: 48 }, a6: { pages: 48 } };
+const EXPORT = { slug: 'dust-and-groove', v: '23b6d124', b7: { pages: 60 }, a6: { pages: 48 } };
 
 const CHAPTERS = [
  {
@@ -128,6 +128,10 @@ const CHAPTERS = [
     yes: ['The drums and bass carry the song.', 'A solo or a long build.'],
     no: ['A short song that needs a chorus to arrive somewhere.'],
     drums: 'Let it run for 16 bars or more. Change the drum pattern before you change the chord.',
+    scales: ['A Dorian: A B C D E F♯ G. The F♯ is the colour.', 'A minor pentatonic: A C D E G. Safe everywhere; add F♯ for the Dorian taste.', 'A blues scale: the pentatonic plus E♭, as a passing grit.'],
+    bass: 'Root on beat one, then walk A – C – D – E – F♯ and back. Leave every other beat one empty and let the kick have it.',
+    lead: 'A minor pentatonic with a lot of space. When the chord turns Am6, land on F♯: one note does the work of a chord change.',
+    voice: 'A short phrase on A, C and E, repeated with small changes. Save the F♯ for one long held note.',
     try: ['Alternate Am7 and Am6 every two bars: the F♯ is the whole event.', 'Add a bass riff that uses the F♯.', 'Move the same shape up a half step for a second section, as *So What* does.'],
     alike: 'Dorian shuttle (two chords instead of one, same colour).',
     habitat: ['*So What*, Miles Davis (1959): D Dorian for the A sections, E♭ Dorian for the bridge.', '*Maiden Voyage*, Herbie Hancock (1965): modal, in long sections.', '*Billie Jean*, Michael Jackson (1982): verse in F♯ Dorian.'],
@@ -148,6 +152,10 @@ const CHAPTERS = [
     yes: ['Grooves that should feel warm, not dark.', 'Latin, funk and soul feels.'],
     no: ['When you want the darkness of plain minor: use the Aeolian shuttle.'],
     drums: 'Put the change on beat one and leave the off-beats to the hi-hat. Eight bars of each pair before any variation.',
+    scales: ['A Dorian over both chords: A B C D E F♯ G.', 'A minor pentatonic, adding F♯ over the D7, where it is the third.'],
+    bass: 'Roots and fifths: A – E over Am7, D – A over D7. Slide C – C♯ – D into the D7.',
+    lead: 'A minor pentatonic with the F♯ added. In a solo, aim for C over Am7 and F♯ over D7. A wah or a short tremolo suits it.',
+    voice: 'Stay on A, C and E, which both chords can hold (E is the ninth of D7). Lean on F♯ when the D7 arrives.',
     try: ['D9 instead of D7 (add Mi on top).', 'Play only the two moving notes, G–F♯, as a guitar figure.', 'Same vamp in E: Em7 – A7.'],
     alike: 'Aeolian shuttle (i – ♭VII, no raised sixth). Mixolydian shuttle (major home chord).',
     habitat: ['*Oye Como Va*, Tito Puente (1962); Santana, *Abraxas* (1970). A Dorian example.', '*Breathe*, Pink Floyd (1973): E Dorian.', '*Dance, Dance, Dance*, CHIC (1977): the i – IV shuttle.', '*Get Lucky*, Daft Punk (2013): "even more ambiguously Dorian".'],
@@ -168,6 +176,10 @@ const CHAPTERS = [
     yes: ['Verses that should float.', 'Long instrumental sections.'],
     no: ['When you need a strong ending: add the V (see the Andalusian cadence).'],
     drums: 'One chord per bar, or two bars each for a slower tide.',
+    scales: ['A natural minor (Aeolian): A B C D E F G.', 'A minor pentatonic: fits all four chords.'],
+    bass: 'Roots A – G – F – G on one string, so the slides between them are heard. Octave jumps on the F.',
+    lead: 'A minor pentatonic, phrases ending on chord notes: C over Am, B over G, A or C over F.',
+    voice: 'Move with the bass a tenth above it: C over Am, B over G, A over F, B over G.',
     try: ['Just Am – G for the verse, then the full shuttle for the chorus.', 'Fmaj7 instead of F.', 'Same in E minor: Em – D – C – D.'],
     alike: 'Andalusian cadence (keeps walking down to a major V). Lament (ends on a minor v).',
     habitat: ['*Somebody That I Used to Know*, Gotye (2011): i – ♭VII in the intro and verses, i – ♭VII – ♭VI – ♭VII in the chorus.', 'Songs in the Aeolian mode: *All Along the Watchtower* (Bob Dylan), *Losing My Religion* (R.E.M.).'],
@@ -188,6 +200,10 @@ const CHAPTERS = [
     yes: ['Major grooves that should feel loose, not sweet.', 'Surf, garage and desert rock.'],
     no: ['A ballad that needs tenderness: the ♭VII is too cocky.'],
     drums: 'Two bars each. Let the bass slide from D up to E on the last beat.',
+    scales: ['E Mixolydian: E F♯ G♯ A B C♯ D.', 'E major pentatonic (E F♯ G♯ B C♯) for sweetness, E minor pentatonic (E G A B D) for grit against the G♯.'],
+    bass: 'Open E, then D a whole step below. Slide D up to E across the bar line.',
+    lead: 'Let the open B and E strings ring over both chords: over D they are the sixth and the ninth. Or play the riff on the low E string: E – D – E, surf style.',
+    voice: 'Sing D over the E chord: the lowered seventh is the Mixolydian sound. Over D, rest on F♯ or A.',
     try: ['Add IV after ♭VII: E – D – A – E (the double plagal backwards).', 'Play it on the open strings: E and D shapes.', 'Same in A: A – G.'],
     alike: 'Aeolian shuttle (same motion, minor home chord). Double plagal cadence.',
     habitat: ['*Tired of Waiting for You*, The Kinks (1965): intro and first verse.', 'Songs in the Mixolydian mode: *You Really Got Me* (The Kinks), *I Feel Fine* (The Beatles).'],
@@ -214,6 +230,10 @@ const CHAPTERS = [
     yes: ['Surf, western and Middle Eastern colours.', 'Intros and riffs on one string.'],
     no: ['Songs that need to change key: this one holds you in place.'],
     drums: 'Hold the F for two bars, not one. Let the drums build the tension the harmony refuses to release.',
+    scales: ['E Phrygian dominant: E F G♯ A B C D. The F and the G♯ make the wide step that sounds Spanish.', 'The same scale works over the F chord: F, A and C are all in it.'],
+    bass: 'An E pedal that moves to F with the chord and back. Tremolo-picked E – F – E on the low string is the surf version.',
+    lead: 'Trill F – E on the top string; run E – F – G♯ – A up the neck. Reverb and tremolo picking.',
+    voice: 'Ornaments around E – F – E, the half step. Reach G♯ – A on the way up: it sounds like a call.',
     try: ['Add Am (iv) before home: E – F – Am – E.', 'Play it all on one string: 0 – 1 – 0 on the low E.', 'Same in A: A – B♭.'],
     alike: 'Andalusian cadence (arrives at the same half step from above, after a walk).',
     habitat: ['*Misirlou*, Dick Dale & His Del-Tones (1962): melody on the E double harmonic scale, E–F–G♯–A–B–C–D♯.', '*Nardis*, Miles Davis (1958): composed in Phrygian dominant.', '*Hava Nagila*, traditional: some versions.'],
@@ -234,6 +254,10 @@ const CHAPTERS = [
     yes: ['Anything that should sound Spanish, western or fatal.', 'An ostinato: the cadence is most often looped.'],
     no: ['When you want a light touch: the V is dramatic every time.'],
     drums: 'One chord per bar, and let the E bar breathe. Try a half-time feel on the E, then back in on the Am.',
+    scales: ['A natural minor over Am, G and F: A B C D E F G.', 'A harmonic minor over the E: G♯ instead of G (A B C D E F G♯).', 'The same notes, seen from E, are E Phrygian dominant.'],
+    bass: 'The bass is the walk: A – G – F – E. Arrive on E with an F – E slide.',
+    lead: 'Answer each chord with a short fill. Play G♯ only over the E.',
+    voice: 'Descend a tenth above the bass: C – B – A – G♯. The G♯ is the tension the song waits on.',
     try: ['Stay on Am for two bars, then G – F – E.', 'The voicing above falls in parallel: one shape sliding down.', 'Same in D minor: Dm – C – B♭ – A.'],
     alike: 'Lament (minor v instead of major V). Aeolian shuttle (turns back before the V).',
     habitat: ['*Hit the Road Jack*, Ray Charles (1961): the whole song.', '*Walk, Don\'t Run*, The Ventures (1960): the surf version; the first chord is A major.', '*Runaway*, Del Shannon (1961).', '*Sultans of Swing*, Dire Straits (1978): Dm – C – B♭ – A.', '*Entre dos aguas*, Paco de Lucía (1973): flamenco, in E minor.'],
@@ -254,6 +278,10 @@ const CHAPTERS = [
     yes: ['Melancholy that should stay cool.', 'Long loops under a melody.'],
     no: ['When the return home should hit hard: use V.'],
     drums: 'Keep the drums busy; the harmony is calm enough to take it.',
+    scales: ['A natural minor for all four chords: no G♯ anywhere.', 'A minor pentatonic: A C D E G.'],
+    bass: 'The same walk, A – G – F – E, but softer: the E is minor, so nothing pulls back. Repeat it, or let the E hang for two bars.',
+    lead: 'Long notes and slides. End phrases on G over Em: it keeps the colour minor.',
+    voice: 'A tenth above the bass: C – B – A – G. Next to the Andalusian, the last note is a half step lower.',
     try: ['Swap the last bar: Em for two loops, E for the third.', 'Bass walks down by step and keeps going: A G F E D C B.', 'Same in E minor: Em – D – C – Bm.'],
     alike: 'Andalusian cadence (major V).',
     habitat: ['*I Don\'t Like You*, Eva Simons (2012).'],
@@ -280,6 +308,10 @@ const CHAPTERS = [
     yes: ['Intros and verses that need motion without a new chord.', 'Moody, cinematic minor.'],
     no: ['Overuse: the clue is in the name.'],
     drums: 'Half-time feel. One step of the line per bar, or per two bars for a slow film.',
+    scales: ['A melodic minor (A B C D E F♯ G♯) over Am(maj7).', 'A Dorian (A B C D E F♯ G) over Am7 and Am6.', 'A minor pentatonic over all of it.'],
+    bass: 'Hold the A as a pedal, or take the moving line into the bass, A – G♯ – G – F♯, for a heavier version.',
+    lead: 'The line is the part: A – G♯ – G – F♯, one note a bar, on one string with slides, over a held Am.',
+    voice: 'Sing the line yourself, or stay on C and E, which hold still while the line moves under them.',
     try: ['Put the line in the bass.', 'Continue to Fmaj7 and E: the Stairway progression.', 'Go back up: F♯ – G – G♯ – A.'],
     alike: 'Major line cliché (same idea on a major chord).',
     habitat: ['*My Funny Valentine*, Rodgers and Hart (1937).', '*Michelle*, The Beatles (1965): a two-bar descending minor line, then IVm and V.', '*Chim Chim Cher-ee*, from *Mary Poppins* (1964).', '*In Walked Bud*, Thelonious Monk (first recorded 1947).', '*Stairway to Heaven*, Led Zeppelin (1971): a chromatic descent from Am to F.'],
@@ -300,6 +332,10 @@ const CHAPTERS = [
     yes: ['Soul, ballads and verse openings.', 'Getting from I to IV with style.'],
     no: ['Dark moods: it is too warm.'],
     drums: 'Light. Brushes or rim. The line is the event.',
+    scales: ['C major over C and Cmaj7.', 'C Mixolydian (C D E F G A B♭) over C7.', 'F major (F G A B♭ C D E) over F.'],
+    bass: 'A C pedal for three bars, then F. Or double the line C – B – B♭ – A, which lands on the third of F.',
+    lead: 'Play the line on one string, or as chord melody with the top note moving and the rest still.',
+    voice: 'Rest on E and G, shared by the first three chords. Move to F or A when the F arrives.',
     try: ['Continue the line: C – B – B♭ – A (C6) – A♭.', 'Use it in the bass: C – C/B – C/B♭ – F/A.', 'Same in G: G – Gmaj7 – G7 – C.'],
     alike: 'Minor line cliché.',
     habitat: ['*Something*, The Beatles (1969): the verse opens C – Cmaj7 – C7.'],
@@ -320,6 +356,10 @@ const CHAPTERS = [
     yes: ['Endings and turnarounds in minor.', 'Choruses that should lift.'],
     no: ['Every eight bars: the climb wears out.'],
     drums: 'A fill across the F and G bars, crash on the Am.',
+    scales: ['A natural minor: A B C D E F G.', 'A minor pentatonic over all three chords.'],
+    bass: 'F – G – A, climbing by whole steps. Push into the Am on beat one.',
+    lead: 'Double the bass a tenth above, A – B – C, as a rising riff.',
+    voice: 'Climb with the chords, A – B – C, and hold the C over Am. Or hold one E across all three: Fmaj7, G6, Am.',
     try: ['End on A major: the Picardy version.', 'Fmaj7 – G6 – Am9 for a softer climb.', 'Same in E minor: C – D – Em.'],
     alike: 'Aeolian shuttle (same chords, rocking instead of climbing).',
     habitat: ['The Fellowship theme from *The Lord of the Rings*, Howard Shore (2001).', 'The level-end fanfare of *Super Mario Bros.*: the major version, ♭VI – ♭VII – I.'],
@@ -346,6 +386,10 @@ const CHAPTERS = [
     yes: ['Endings with a twang.', 'Surf and western themes.'],
     no: ['Subtle songs: this cadence announces itself.'],
     drums: 'Stop the groove on the B♭, back in on the C.',
+    scales: ['C Mixolydian (C D E F G A B♭) over the B♭.', 'G Mixolydian (G A B C D E F) over G7.', 'C major over C.'],
+    bass: 'Roots, and on the G7 walk G – A – B into the C.',
+    lead: 'Twang: double stops in thirds and sixths, bending into the C.',
+    voice: 'The story is B♭ becoming B: sing B♭ over B♭, B over G7, C over C.',
     try: ['Skip the V7: B♭ – C (the Mixolydian ending).', 'Use E♭ instead: ♭III – V7 – I.', 'Same in G: F – D7 – G.'],
     alike: 'Mixolydian shuttle (♭VII without the V).',
     habitat: ['*Rumble*, Link Wray (1958).', '*The Magnificent Seven*, Al Caiola (1961).', 'The *Bonanza* theme.', '*(Sittin\' On) The Dock of the Bay*, Otis Redding (1968).'],
@@ -366,6 +410,10 @@ const CHAPTERS = [
     yes: ['Codas and sing-alongs.', 'Rock endings.'],
     no: ['When you need the precision of V – I.'],
     drums: 'Big and simple: kick on every beat for the last bar.',
+    scales: ['D Mixolydian (D E F♯ G A B C) over C and G.', 'D major over D.', 'G major pentatonic (G A B D E) floats over all three.'],
+    bass: 'C – G – D, each a fourth up: play them climbing high on the neck, or falling by fifths for weight.',
+    lead: 'The three open-position shapes C, G and D, with the top strings ringing.',
+    voice: 'Hold notes while the chords move: G over C, G over G, F♯ over D.',
     try: ['Loop it for a whole outro.', 'Back up one more fourth: ♭III – ♭VII – IV – I.', 'Same in A: G – D – A.'],
     alike: 'Mixolydian shuttle (I – ♭VII, the first half of it).',
     habitat: ['*Hey Jude*, The Beatles (1968): ♭VII – IV – I in the coda.', '*Desire*, U2 (1988).'],
@@ -386,6 +434,10 @@ const CHAPTERS = [
     yes: ['Intros, dreamy verses, film cues.', 'Slow, reverb-heavy guitars.'],
     no: ['Driving grooves: it hovers instead of pushing.'],
     drums: 'Sparse: cymbals and toms, no backbeat for the first eight bars.',
+    scales: ['C Lydian: C D E F♯ G A B.', 'D major pentatonic (D E F♯ A B) floats over both chords.'],
+    bass: 'A C pedal under both: the D chord over C becomes D/C, the floating sound.',
+    lead: 'Hold F♯ against the C chord, the raised fourth. Volume swells and delay.',
+    voice: 'Start phrases on F♯ or B over the C chord, and settle on A over the D.',
     try: ['Hold a C in the bass under both chords: C – D/C.', 'Cmaj7 – D/C.', 'Same in F: F – G.'],
     alike: 'Mixolydian shuttle (a whole step down instead of up).',
     habitat: ['*Sara*, Fleetwood Mac (1979): the opening, with alterations.'],
@@ -411,6 +463,10 @@ const CHAPTERS = [
     yes: ['Slow burners and long solos.', 'A form for jamming with other people.'],
     no: ['Songs that need a pop chorus.'],
     drums: 'Slow, 12/8 or a lazy shuffle. The drums can drop to just the hi-hat in bars 5–6.',
+    scales: ['A minor pentatonic and A blues scale over all twelve bars.', 'A natural minor over the F.', 'A harmonic minor over the E7: its G♯ leads back to A.'],
+    bass: 'Walk quarter notes up each chord, and step into every new root from a half step below: G♯ into A, C♯ into D.',
+    lead: 'Blues phrasing on A minor pentatonic. Over the E7, play G♯ and resolve it to A.',
+    voice: 'Call and response: two bars sung, two bars answered. The blue note E♭ as a passing bend.',
     try: ['Am7, Dm7, F7 instead of triads.', 'Bar 9 as Bm7♭5 – E7: the minor ii – V.', 'Same in E minor: Em, Am, C – B7.'],
     alike: 'Minor ii – V – i (the jazz turnaround).',
     habitat: ['*The Thrill Is Gone*, B.B. King (1969): a slow minor-key 12-bar blues in B minor. Written by Roy Hawkins and Rick Darnell (1951).'],
@@ -431,6 +487,10 @@ const CHAPTERS = [
     yes: ['Turnarounds and the end of a vamp.', 'Making a minor groove sound grown-up.'],
     no: ['Modal grooves that should never resolve.'],
     drums: 'Keep the groove, but leave a gap on beat four of the E7 bar.',
+    scales: ['B Locrian (the notes of C major) over Bm7♭5.', 'A harmonic minor over E7: E Phrygian dominant.', 'A natural minor or A Dorian over Am7.'],
+    bass: 'Roots falling by fifths, B – E – A. Root and fifth in half notes, for a slow two-feel.',
+    lead: 'Aim for the guide tones: A over Bm7♭5, G♯ over E7, G over Am7. A half step at a time.',
+    voice: 'Sing D, D, C: the third of Bm7♭5, the seventh of E7, the third of Am7.',
     try: ['E7♭9 for more tension.', 'Loop iiø7 – V7 forever before resolving.', 'Same in E minor: F♯m7♭5 – B7 – Em7.'],
     alike: 'Minor blues turnaround.',
     habitat: ['*My Funny Valentine*, Rodgers and Hart (1937): a IIm7♭5 – V7♭9 turnaround back to the tonic.'],
