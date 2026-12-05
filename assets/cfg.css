@@ -126,6 +126,7 @@ body.booklet .sheet{display:none}
 .pg .blk{margin-bottom:12px}
 .pg p{margin:0}
 .pg .m{font-size:8.5px}
+.pg .pf .m{font-size:7px}
 .pg .meta{font-size:7px;line-height:12px}
 .pg .bh{border-top:.5px solid var(--ink);padding-top:5.5px;display:grid;grid-template-columns:36px 1fr;font-weight:500;margin-bottom:6px}
 .pg .bh .n{font-family:var(--mono);font-weight:400}
