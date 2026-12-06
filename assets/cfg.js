@@ -740,8 +740,9 @@ function booklet(D, all, byId, asWritten) {
  const total = pages.length;
  pages.forEach((pg, i) => {
   if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
-  pg.querySelector('.ph').innerHTML = `<span>${V.code} · Rev. ${V.rev}</span><span>Page ${String(i + 1).padStart(2, '0')}/${total}</span>`;
-  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)}</span><span>zuccarelli · barcelona</span>`;
+  // the top stays free; name, revision and page number sit in the footer
+  pg.querySelector('.ph').innerHTML = '';
+  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)} · <span class="m">${V.code} · Rev. ${V.rev}</span></span><span class="m">${String(i + 1).padStart(2, '0')}/${total}</span>`;
  });
  document.body.dataset.pages = total;
  document.title = `${V.title} · ${SZ.label}`;
