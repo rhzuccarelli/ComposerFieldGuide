@@ -525,18 +525,21 @@ function planSignatures(pages, n) {
 
 // Every signature gets the full n sheets: the booklet is padded with blank pages to a multiple of 4n.
 // The blanks go just before the back cover, so the cover stays outside. A blank slot is null.
-function exportPlan(pages, SZ, n, paperKey) {
- const full = Math.ceil(pages / (4 * n)) * 4 * n, blanks = full - pages;
- const src = (i) => i < pages - 1 ? i : i === full - 1 ? pages - 1 : null;
+// With a separate cover, the interior leaves out the cover and the back cover (first and last page);
+// it is padded at its end instead, and the cover goes on its own sheet (makeCoverPDF).
+function exportPlan(pages, SZ, n, paperKey, sepCover = false) {
+ const inner = sepCover ? pages - 2 : pages;
+ const full = Math.ceil(inner / (4 * n)) * 4 * n, blanks = full - inner;
+ const src = sepCover ? (i) => i < inner ? i + 1 : null : (i) => i < pages - 1 ? i : i === full - 1 ? pages - 1 : null;
  const L = paperLayout(SZ, paperKey), sigs = planSignatures(full, n);
  sigs.forEach((sg) => sg.leaves.forEach((lf) => { lf.slots = { front: [...lf.front], back: [...lf.back] }; lf.front = lf.front.map(src); lf.back = lf.back.map(src); }));
  const leaves = sigs.flatMap((s) => s.leaves);
- return { L, sigs, leaves, blanks, sheets: Math.ceil(leaves.length / L.per) };
+ return { L, sigs, leaves, blanks, inner, full, sheets: Math.ceil(leaves.length / L.per) };
 }
 
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.appendChild(s); });
 
-async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
+async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0, sepCover = false) {
  if (!window.PDFLib) await loadScript('assets/vendor/pdf-lib.min.js');
  if (!window.fontkit) await loadScript('assets/vendor/fontkit.umd.min.js');
  const { PDFDocument, rgb } = window.PDFLib, X = D.EXPORT, SZ = SIZES[sizeKey];
@@ -549,7 +552,7 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
  const ocr = await doc.embedFont(font);
  const srcDoc = await PDFDocument.load(src);
  const total = srcDoc.getPageCount();
- const { L, sigs, leaves, sheets } = exportPlan(total, SZ, n, paperKey);
+ const { L, sigs, leaves, sheets } = exportPlan(total, SZ, n, paperKey, sepCover);
  const k = 72 / 25.4, ink = rgb(0.067, 0.067, 0.067), T = 0.3, fs = 5.25;
  // Fold margin: each page moves `gutter` mm away from the fold, so nothing hides in it when the booklet is held.
  // The page keeps its size and its type: the strip that leaves the outer edge is outer margin (9.5 mm), and an
@@ -562,7 +565,7 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
  }));
  const pad = (v) => String(v).padStart(2, '0');
  const flip = L.land ? 'flip on the short edge' : 'flip on the long edge';
- doc.setTitle(`${D.VOLUME.title} · ${SZ.label} · signatures of ${n} sheets on ${PAPERS[paperKey].label}${gutter ? ` · fold margin ${gutter} mm` : ''}`);
+ doc.setTitle(`${D.VOLUME.title} · ${SZ.label} · signatures of ${n} sheets on ${PAPERS[paperKey].label}${gutter ? ` · fold margin ${gutter} mm` : ''}${sepCover ? ' · without the cover' : ''}`);
  doc.setAuthor('zuccarelli'); doc.setCreator('Composer Field Guide');
  for (let s = 0; s < sheets; s++) {
   for (const side of ['front', 'back']) {
@@ -584,19 +587,65 @@ async function makeSignaturePDF(D, sizeKey, n, paperKey, gutter = 0) {
      line(F, y - g, F, y - g - len, true); line(F, B + g, F, B + g + len, true);
      const sg = sigs[leaf.sig];
      text(`Sig. ${pad(leaf.sig + 1)}/${pad(sigs.length)} · sheet ${leaf.j + 1} of ${sg.sheets} · ${side}`, x + 7, y - 2);
-     text(`pages ${leaf[side].map((pi, h) => pi === null ? 'blank' : leaf.slots[side][h] + 1).join(' | ')}${gutter ? ` · fold margin ${gutter} mm` : ''}`, R - 7, y - 2, true);
+     text(`pages ${leaf[side].map((pi) => pi === null ? 'blank' : pi + 1).join(' | ')}${gutter ? ` · fold margin ${gutter} mm` : ''}`, R - 7, y - 2, true);
     }
    }
    if (L.marks) text(side === 'front' ? `Sheet ${s + 1} of ${sheets}. Double-sided, ${flip}, 100 %.` : 'Cut at the corners. Nest each signature, sheet 1 outside. Fold at the dashes.', L.W - L.gx, L.H - L.gy / 2 + 1, true);
   }
  }
  const bytes = await doc.save();
- const name = `${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}-signatures-${n}-sheets-${paperKey}${gutter ? `-fold-${gutter}mm` : ''}.pdf`;
+ const name = `${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}-signatures-${n}-sheets-${paperKey}${gutter ? `-fold-${gutter}mm` : ''}${sepCover ? '-inside' : ''}.pdf`;
  return { bytes, name, sheets };
 }
 
+/* ---------- the cover on its own sheet, for thicker paper ----------
+   Back cover | spine | front cover, side by side, printed on one side of the cover paper.
+   The spine is as thick as the book: every sheet of paper in the interior (two pages) plus the cover itself.
+   Paper thickness from its weight: about 1.25 µm per g/m² for uncoated paper (80 g ≈ 0.10 mm, 100 g ≈ 0.125 mm). */
+const MM_PER_GSM = 0.00125;
+const spineFor = (innerPages, gIn, gCover) => Math.round((innerPages / 2 * gIn + +gCover) * MM_PER_GSM * 10) / 10;
+
+async function makeCoverPDF(D, sizeKey, paperKey, spine, gCover) {
+ if (!window.PDFLib) await loadScript('assets/vendor/pdf-lib.min.js');
+ if (!window.fontkit) await loadScript('assets/vendor/fontkit.umd.min.js');
+ const { PDFDocument, rgb, degrees } = window.PDFLib, X = D.EXPORT, SZ = SIZES[sizeKey], V = D.VOLUME;
+ const [src, font] = await Promise.all([
+  fetch(`pdf/${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}.pdf?v=${X.v}`, { cache: 'no-cache' }).then((r) => r.arrayBuffer()),
+  fetch('assets/fonts/ocr-b.ttf', { cache: 'no-cache' }).then((r) => r.arrayBuffer())
+ ]);
+ const doc = await PDFDocument.create(); doc.registerFontkit(window.fontkit);
+ const ocr = await doc.embedFont(font), srcDoc = await PDFDocument.load(src), last = srcDoc.getPageCount() - 1;
+ const [front, back] = await doc.embedPdf(srcDoc, [0, last]);
+ const P = PAPERS[paperKey], cw = 2 * SZ.w + spine, ch = SZ.h;
+ const land = !(cw <= P.w - 20 && ch <= P.h - 20); // portrait when it fits with room for marks
+ const W = land ? P.h : P.w, H = land ? P.w : P.h, x0 = (W - cw) / 2, y0 = (H - ch) / 2;
+ const k = 72 / 25.4, ink = rgb(0.067, 0.067, 0.067), T = 0.3, fs = 5.25;
+ const page = doc.addPage([W * k, H * k]);
+ const line = (x1, y1, x2, y2, dash) => page.drawLine({ start: { x: x1 * k, y: (H - y1) * k }, end: { x: x2 * k, y: (H - y2) * k }, thickness: T, color: ink, dashArray: dash ? [1.5, 1.5] : undefined });
+ const text = (t, x, y, right) => page.drawText(t, { x: (right ? x - ocr.widthOfTextAtSize(t, fs) / k : x) * k, y: (H - y) * k, size: fs, font: ocr, color: ink });
+ page.drawPage(back, { x: x0 * k, y: (H - y0 - ch) * k, width: SZ.w * k, height: ch * k });
+ page.drawPage(front, { x: (x0 + SZ.w + spine) * k, y: (H - y0 - ch) * k, width: SZ.w * k, height: ch * k });
+ // the spine: title read from the top down, as on a shelf, when there is room for it
+ const st = `COMPOSER FIELD GUIDE · ${V.title.toUpperCase()} · VOL. ${V.number}`;
+ const sz = Math.min(7, spine * k * 0.55);
+ if (spine >= 3) page.drawText(st, { x: (x0 + SZ.w + spine / 2) * k - sz * 0.36, y: (H - y0 - 8) * k, size: sz, font: ocr, color: ink, rotate: degrees(-90) });
+ // crop marks at the corners, fold marks (dashed) at both edges of the spine
+ const R = x0 + cw, B = y0 + ch, g = 1.5, len = 4;
+ for (const cx of [x0, R]) for (const cy of [y0, B]) {
+  const dx = cx === x0 ? -1 : 1, dy = cy === y0 ? -1 : 1;
+  line(cx + dx * g, cy, cx + dx * (g + len), cy); line(cx, cy + dy * g, cx, cy + dy * (g + len));
+ }
+ for (const fx of [x0 + SZ.w, x0 + SZ.w + spine]) { line(fx, y0 - g, fx, y0 - g - len, true); line(fx, B + g, fx, B + g + len, true); }
+ text(`Cover · ${SZ.label} · spine ${spine} mm`, x0, y0 - 9);
+ text('back | spine | front', R, y0 - 9, true);
+ text(`One side only, on the cover paper (${gCover} g/m²), 100 %. Cut at the corners, fold at the dashes, wrap around the signatures.`, x0, B + 12);
+ doc.setTitle(`${V.title} · ${SZ.label} · cover with a ${spine} mm spine`); doc.setAuthor('zuccarelli'); doc.setCreator('Composer Field Guide');
+ const bytes = await doc.save();
+ return { bytes, name: `${X.slug}-${sizeKey === 'a6' ? 'a6' : 'passport'}-cover-spine-${String(spine).replace('.', '_')}mm-${paperKey}.pdf` };
+}
+
 function exportPanel(D) {
- const X = D.EXPORT, st = { kind: 'plain', size: 'b7', sheets: 4, paper: 'a4', gutter: 3 };
+ const X = D.EXPORT, st = { kind: 'plain', size: 'b7', sheets: 4, paper: 'a4', gutter: 3, cover: 'in', gIn: 100, gCover: 208, spine: null };
  const dlg = document.createElement('dialog'); dlg.className = 'xp'; dlg.id = 'export'; dlg.setAttribute('aria-labelledby', 'xp-t');
  const opt = (k, v, a, b) => `<button type="button" class="xo" data-k="${k}" data-v="${v}"><b>${a}</b><span class="meta">${b}</span></button>`;
  dlg.innerHTML = `<form method="dialog">
@@ -606,6 +655,12 @@ function exportPanel(D) {
   <div class="xr xsig"><span class="k">Sheets</span><div class="xn"><button type="button" class="btn" data-step="-1" aria-label="Fewer sheets">−</button><output class="m" id="xp-n"></output><button type="button" class="btn" data-step="1" aria-label="More sheets">+</button><span class="meta" id="xp-nn"></span></div></div>
   <div class="xr xsig"><span class="k">Paper</span><div class="xg">${opt('paper', 'a4', 'A4', '210 × 297 mm')}${opt('paper', 'a3', 'A3', '297 × 420 mm')}</div></div>
   <div class="xr xsig"><span class="k">Fold</span><div class="xg x3">${opt('gutter', '0', 'None', 'Pages as printed.')}${opt('gutter', '3', '+3 mm', 'Clear of the fold.')}${opt('gutter', '5', '+5 mm', 'Thick signatures.')}</div></div>
+  <div class="xr xsig"><span class="k">Cover</span><div class="xg">${opt('cover', 'in', 'In the booklet', 'Same paper as the pages.')}${opt('cover', 'sep', 'Separate sheet', 'Thicker paper, with a spine.')}</div></div>
+  <div class="xr xcov"><span class="k">Spine</span><div class="xw">
+   <label><span class="meta">Inside</span><input type="number" class="m" id="xp-gi" min="40" max="400" step="1"><span class="meta">g/m²</span></label>
+   <label><span class="meta">Cover</span><input type="number" class="m" id="xp-gc" min="80" max="600" step="1"><span class="meta">g/m²</span></label>
+   <label><span class="meta">Spine</span><input type="number" class="m" id="xp-sp" min="0" max="40" step="0.1"><span class="meta">mm</span></label>
+   <p class="meta" id="xp-spn"></p></div></div>
   <div class="xr"><span class="k">You get</span><div class="xs" id="xp-s"></div></div>
   <div class="xa"><a class="btn on" id="xp-go" href="#">Export PDF</a><span class="meta" id="xp-msg" role="status"></span></div>
  </form>`;
@@ -614,6 +669,8 @@ function exportPanel(D) {
  const upd = () => {
   dlg.querySelectorAll('.xo').forEach((b) => b.setAttribute('aria-pressed', String(String(st[b.dataset.k]) === b.dataset.v)));
   dlg.querySelectorAll('.xsig').forEach((r) => { r.hidden = st.kind !== 'sig'; });
+  const sep = st.kind === 'sig' && st.cover === 'sep';
+  dlg.querySelectorAll('.xcov').forEach((r) => { r.hidden = !sep; });
   const SZ = SIZES[st.size], N = pages(), go = $('#xp-go', dlg);
   $('#xp-n', dlg).textContent = st.sheets;
   $('#xp-nn', dlg).textContent = `sheets per signature, folded together: ${4 * st.sheets} pages`;
@@ -624,14 +681,21 @@ function exportPanel(D) {
    return;
   }
   go.href = '#'; go.removeAttribute('download');
-  const { L, sigs, sheets, blanks } = exportPlan(N, SZ, st.sheets, st.paper);
+  const { L, sigs, sheets, blanks, full, inner } = exportPlan(N, SZ, st.sheets, st.paper, sep);
   const P = PAPERS[st.paper].label;
-  $('#xp-s', dlg).innerHTML = `<p><span class="m">${N}</span> pages in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${blanks ? `, with <span class="m">${blanks}</span> blank page${blanks > 1 ? 's' : ''} before the back cover so the last signature is full too` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.${+st.gutter ? ` Every page sits <span class="m">${st.gutter}</span> mm further from the fold, so no word disappears into it; the outer margin is that much narrower.` : ''}</p>
+  const auto = spineFor(full, st.gIn, st.gCover), spine = st.spine ?? auto;
+  if (sep) {
+   const set = (id, v) => { const el = $(id, dlg); if (document.activeElement !== el) el.value = v; };
+   set('#xp-gi', st.gIn); set('#xp-gc', st.gCover); set('#xp-sp', spine);
+   $('#xp-spn', dlg).textContent = `${full / 2} sheets of ${st.gIn} g/m² (≈ ${(st.gIn * MM_PER_GSM).toFixed(3)} mm each) plus the cover: ${auto} mm. ${st.spine !== null ? 'Your measure is used instead. ' : ''}Measure a stack of your paper and type the spine in mm for the exact figure.`;
+  }
+  $('#xp-s', dlg).innerHTML = `<p><span class="m">${inner}</span> pages${sep ? ` (the ${N} without the cover)` : ''} in <span class="m">${sigs.length}</span> signature${sigs.length > 1 ? 's' : ''} of ${st.sheets} sheet${st.sheets > 1 ? 's' : ''}${blanks ? `, with <span class="m">${blanks}</span> blank page${blanks > 1 ? 's' : ''} ${sep ? 'at the end' : 'before the back cover'} so the last signature is full too` : ''}. <span class="m">${L.per}</span> leaves on each ${P} side, so <span class="m">${sheets}</span> ${P} sheet${sheets > 1 ? 's' : ''}, printed on both sides.${+st.gutter ? ` Every page sits <span class="m">${st.gutter}</span> mm further from the fold, so no word disappears into it; the outer margin is that much narrower.` : ''}</p>
    <ol class="steps">
     <li><b>Print</b> double-sided, <em>${L.land ? 'flip on the short edge' : 'flip on the long edge'}</em>, at 100 % (actual size).</li>
     <li><b>Cut</b> ${L.marks ? 'on the corner marks' : `the sheet into ${L.per === 2 ? 'halves' : L.per === 4 ? 'quarters' : L.per + ' pieces'}`}. Each piece is one leaf, two pages wide.</li>
-    <li><b>Nest</b> the leaves of each signature, one inside the other: the leaf with page 1 outside, the leaf with the middle pages inside.</li>
+    <li><b>Nest</b> the leaves of each signature, one inside the other: the leaf with the first page outside, the leaf with the middle pages inside.</li>
     <li><b>Fold</b> the signature in half, all its sheets together. Stack the signatures in order and sew or staple along the folds.</li>
+    ${sep ? `<li><b>Cover</b>: a second PDF, one ${P} sheet printed on one side of the cover paper. Back, a <span class="m">${spine}</span> mm spine and front. Fold at the two dashed marks and wrap it around the signatures.</li>` : ''}
    </ol>`;
  };
  dlg.addEventListener('click', async (e) => {
@@ -642,22 +706,37 @@ function exportPanel(D) {
    e.preventDefault();
    const msg = $('#xp-msg', dlg); msg.textContent = 'Making the PDF…';
    try {
-    const { bytes, name } = await makeSignaturePDF(D, st.size, st.sheets, st.paper, +st.gutter);
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    msg.textContent = 'Done: ' + name;
+    const sep = st.cover === 'sep', out = [await makeSignaturePDF(D, st.size, st.sheets, st.paper, +st.gutter, sep)];
+    if (sep) {
+     const { full } = exportPlan(pages(), SIZES[st.size], st.sheets, st.paper, true);
+     out.push(await makeCoverPDF(D, st.size, st.paper, st.spine ?? spineFor(full, st.gIn, st.gCover), st.gCover));
+    }
+    out.forEach(({ bytes, name }) => {
+     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+     setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+    msg.textContent = 'Done: ' + out.map((o) => o.name).join(', ');
    } catch (err) { msg.textContent = 'Could not make the PDF. ' + err.message; }
    return;
   }
   if (e.target === dlg) dlg.close();
+ });
+ dlg.addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  if (e.target.id === 'xp-sp') st.spine = Number.isFinite(v) ? v : null;
+  else if (e.target.id === 'xp-gi' || e.target.id === 'xp-gc') { if (!(v > 0)) return; st[e.target.id === 'xp-gi' ? 'gIn' : 'gCover'] = v; st.spine = null; }
+  else return;
+  upd();
  });
  const open = () => { upd(); if (!dlg.open) dlg.showModal(); };
  document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); }));
  dlg.addEventListener('close', () => { if (location.hash === '#export') history.replaceState(null, '', location.pathname + location.search); });
  if (location.hash === '#export') open();
  window.addEventListener('hashchange', () => { if (location.hash === '#export') open(); });
- C.exportPlan = exportPlan; C.makeSignaturePDF = (s, n, p, g) => makeSignaturePDF(D, s, n, p, g);
+ C.exportPlan = exportPlan; C.spineFor = spineFor;
+ C.makeSignaturePDF = (s, n, p, g, sep) => makeSignaturePDF(D, s, n, p, g, sep);
+ C.makeCoverPDF = (s, p, sp, gc) => makeCoverPDF(D, s, p, sp, gc);
 }
 
 const SIZES = {
