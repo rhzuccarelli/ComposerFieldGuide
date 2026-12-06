@@ -68,6 +68,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .xr .k{color:var(--muted)}
 .xg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .xg.x3{grid-template-columns:1fr 1fr 1fr}
+.xw{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}.xw label{display:flex;gap:6px;align-items:baseline}
+.xw input{width:64px;font-size:14px;line-height:20px;padding:6px 8px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+.xw p{flex-basis:100%;margin:0}
 .xo{font:14px/20px var(--sans);text-align:left;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:0;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column}
 .xo b{font-weight:500}
 .xo .meta{font-family:var(--sans)}
