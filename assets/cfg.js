@@ -998,7 +998,8 @@ function booklet(D, all, byId, asWritten) {
  });
  // cover
  const cover = mkPage('cover'); pages.push(cover);
- cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${{ a: esc(V.mood), b: `${esc(V.mood)}<br>${NEAR.map((x) => `<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}`, c: `${esc(V.mood).replace(/, /g, '<br>').replace(/\.$/, '')}` }[IK]}</p>`;
+ // the cover foot is left empty (chosen 2026-12-18)
+ cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf"></p>`;
  let st = { body: null };
  items.forEach((it) => {
   const out = []; flow([it], st, out); pages.push(...out);
