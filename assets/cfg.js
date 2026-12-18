@@ -937,8 +937,12 @@ function booklet(D, all, byId, asWritten) {
  // paginate. pages[0] is the cover, a recto; odd pages are versos (left), even pages rectos (right)
  const pages = [];
  const mkPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); return pg; };
- const staves = '<p class="m meta">Notes</p>' + Array.from({ length: 6 }, () => '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>').join('');
- const notesPage = () => { const pg = mkPage('notes'); pg.querySelector('.pb').innerHTML = staves; return pg; };
+ // blank staves at the book's staff size (a 4 px space), one every 3 modules, as many as the page holds
+ const notesPage = () => {
+  const pg = mkPage('notes'), pb = pg.querySelector('.pb'), n = Math.max(1, Math.floor((pb.clientHeight - 12) / 36));
+  pb.innerHTML = '<p class="m meta">Notes</p>' + '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>'.repeat(n);
+  return pg;
+ };
  // two columns that fill a page: entries are placed until the space left on the page is used, the rest continues on the next page
  const used = (body) => { const l = body.lastElementChild; return l ? l.offsetTop + l.offsetHeight + 12 : 0; };
  // build the block for these entries inside body (attached, so it can be measured)

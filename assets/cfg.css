@@ -158,7 +158,7 @@ body.booklet .sheet{display:none}
 .pg .cf{border-top:.5px solid var(--hair);padding-top:5.5px;color:var(--muted)}
 .pg .solf{display:grid;grid-template-columns:36px repeat(7,1fr);text-align:center;margin:12px 0}
 .pg .solf span:nth-child(8n+1){text-align:left}
-.pg .bs{display:flex;flex-direction:column;gap:5.5px;margin-bottom:24px}
+.pg .bs{display:flex;flex-direction:column;gap:3.5px;height:36px;padding-top:10px;box-sizing:border-box}
 .pg .bs i{display:block;border-top:.5px solid var(--ink)}
 .pg .lmr{display:grid;grid-template-columns:36px 1fr;margin-bottom:12px}
 .pg .lmr .y{font-family:var(--mono)}
