@@ -746,14 +746,20 @@ const SIZES = {
  b7: { w: 88, h: 125, m: 5, label: 'Passport', name: 'B7 passport, 88 × 125 mm' },
  a6: { w: 105, h: 148, m: 6, label: 'A6', name: 'A6, 105 × 148 mm' }
 };
-// Page layouts, to compare grids. ?layout= picks one; the default is the one the booklet has always used.
-// Margins in 12 px modules: inner (at the fold), outer, top, bottom. Pages are mirrored: a verso has its inner margin on the right.
+// Page layouts. ?layout=cols is the two-column grid under study; the default is the one the booklet has always used.
+// Pages are mirrored: a verso (left page) has its inner margin on the right.
 const LAYOUTS = {
  base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
- hang: { name: 'Hanging labels', note: 'Mirrored margins. Field labels hang in a 4-module column beside the text; music starts at the text edge.', mi: 24, mo: 36, mt: 48, mb: 48 },
- cols: { name: 'Two columns', note: 'Text block in the proportion of the page (20 × 28 modules), margins in the classic ratio inner 2 : top 3 : outer 4 : bottom 6. The staff starts with the text: clef 2 modules, bars 4½. Column A 10 modules, gutter 1, column B 9; the middle barline is column B\'s edge, the last the margin.', measure: 240, lines: 28, canon: true, bar: 135, mt: 48, mb: 48 },
- plate: { name: 'Plate and text', note: 'Every progression opens on a spread: music on the left page, words on the right, as in a field guide. Spare pages become staff paper.', mi: 24, mo: 36, mt: 48, mb: 48 },
- canon: { name: 'Book canon', note: 'Classic proportions: narrow inner and top margins, wide outer and bottom. Justified text, small-caps heads, numbers in the outer margin.', mi: 24, mo: 48, mt: 36, mb: 72 }
+ cols: { name: 'Two columns', note: 'Text block in the proportion of the page (20 × 28 modules), margins in the classic ratio inner 2 : top 3 : outer 4 : bottom 6. The staff starts with the text: clef 2 modules, bars 4½. Column A 10 modules, gutter 1, column B 9; the middle barline is column B\'s edge, the last the margin.', measure: 240, lines: 28, canon: true, bar: 135 }
+};
+// Folios: what the margins carry besides the text. ?folio= picks one.
+const FOLIOS = {
+ rule: { name: 'Rule', note: 'A hairline over the footer: series, volume, code and revision; the page number at the outer edge.' },
+ num: { name: 'Number', note: 'Only the page number, at the outer corner of the foot. Nothing else.' },
+ series: { name: 'Series', note: 'Page number and Composer Field Guide at the foot, no line.' },
+ chapter: { name: 'Chapter', note: 'Page number and the chapter at the foot, no line.' },
+ head: { name: 'Running head', note: 'The chapter at the top outer corner; the page number alone at the foot.' },
+ book: { name: 'Book', note: 'As in a book: the volume on the left page, the chapter on the right, both at the top outer corner; the page number alone at the foot.' }
 };
 C.LAYOUTS = LAYOUTS;
 function booklet(D, all, byId, asWritten) {
@@ -762,7 +768,8 @@ function booklet(D, all, byId, asWritten) {
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
  const SZ = SIZES[sizeKey];
  const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'base', LY = LAYOUTS[LK];
- document.body.classList.add('L-' + LK);
+ const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'rule';
+ document.body.classList.add('L-' + LK, 'F-' + FK);
  const showGrid = q.has('grid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
@@ -777,8 +784,8 @@ function booklet(D, all, byId, asWritten) {
  document.body.style.setProperty('--mt', LY.mt + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
- toolbar(D, sizeKey, LK);
- const items = []; // {html, brk (start new page), cls} or {spread: [verso blocks, recto blocks]}
+ toolbar(D, sizeKey, LK, FK);
+ const items = []; // {html, brk (start new page), cls}
  const blk = (html, brk = false, cls = '') => ({ html, brk, cls });
  const B = (html, brk = false, cls = '') => items.push(blk(html, brk, cls));
  const bh = (n, t, sub) => `<div class="bh"><span class="n">${n}</span><span>${esc(t)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></div>`;
@@ -794,15 +801,15 @@ function booklet(D, all, byId, asWritten) {
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  // a field: its label and its words, set the way the layout sets them
- const label = (l) => LK === 'canon' ? `<p class="sc">${l}</p>` : row('', `<b>${l}</b>`);
- const field = (l, v) => LK === 'hang' ? `<div class="row hl"><span class="k">${l}</span><span>${list(v)}</span></div>` : label(l) + row('', list(v));
+ const label = (l) => row('', `<b>${l}</b>`);
+ const field = (l, v) => label(l) + row('', list(v));
  const NO = LY.bar ? { pocket: true, bar: LY.bar } : { pocket: true }; // notation options: the bar width follows the grid
  const musicField = (s, k, l, out) => {
   const svgs = FIGS[k] ? FIGS[k].get(s, NO) : [];
   if (!svgs.length) return false;
-  out.push(blk((LK === 'hang' || LK === 'cols' ? `<p class="hk">${l}</p>` : label(l)) + svgs[0], false, 'mus'));
+  out.push(blk((LK === 'cols' ? `<p class="hk">${l}</p>` : label(l)) + svgs[0], false, 'mus'));
   svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
-  out.push(blk(LK === 'hang' ? row('', list(s[k])) : row('', list(s[k]))));
+  out.push(blk(row('', list(s[k]))));
   return true;
  };
  const has = (s, k) => s[k] && s[k] !== '—';
@@ -816,18 +823,9 @@ function booklet(D, all, byId, asWritten) {
  const LABEL = Object.fromEntries(FIELDS);
 
  D.CHAPTERS.forEach((ch) => {
-  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true, LK === 'plate' ? 'recto' : '');
+  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
   ch.species.forEach((s) => {
    const staves = progression(s);
-   if (LK === 'plate') {
-    // left page: the music. Right page: the words.
-    const mus = [blk(head(s) + staves[0])]; staves.slice(1).forEach((x) => mus.push(blk(x)));
-    ['scales', 'bass', 'lead', 'voice'].forEach((k) => has(s, k) && musicField(s, k, LABEL[k], mus));
-    const wd = [blk(`<p class="rh"><span class="m">${s.n}</span> ${esc(s.name)}</p>`)];
-    WORDS.forEach((k) => has(s, k) && wd.push(blk(field(LABEL[k], s[k]))));
-    items.push({ spread: [mus, wd] });
-    return;
-   }
    B(head(s) + staves[0], true);
    staves.slice(1).forEach((x) => B(x));
    if (LK === 'cols') {
@@ -865,8 +863,6 @@ function booklet(D, all, byId, asWritten) {
   const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
   if (!st.body || (b.brk && st.body.children.length)) {
    fresh();
-   // a chapter opens on a recto, so its first progression faces it on the next spread
-   if (b.cls.includes('recto') && (pages.length + out.length - 1) % 2 === 1) { out.splice(out.length - 1, 0, notesPage()); }
   }
   st.body.appendChild(el);
   if (st.body.scrollHeight > st.body.clientHeight + 1 && st.body.children.length > 1) { st.body.removeChild(el); fresh(); st.body.appendChild(el); }
@@ -876,19 +872,17 @@ function booklet(D, all, byId, asWritten) {
  cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
  let st = { body: null };
  items.forEach((it) => {
-  if (!it.spread) { const out = []; flow([it], st, out); pages.push(...out); return; }
-  // a spread: start on a verso, music on the left pages, words on the right
-  if (pages.length % 2 === 0) pages.push(notesPage());
-  const vp = [], rp = [];
-  flow(it.spread[0], { body: null }, vp); flow(it.spread[1], { body: null }, rp);
-  for (let i = 0; i < Math.max(vp.length, rp.length); i++) pages.push(vp[i] || notesPage(), rp[i] || notesPage());
-  st = { body: null };
+  const out = []; flow([it], st, out); pages.push(...out);
  });
  while ((pages.length + 1) % 4) pages.push(notesPage());
  const back = mkPage('back'); pages.push(back);
  back.querySelector('.pb').innerHTML = `<span></span><div><p class="series">Composer Field Guide</p><p class="meta">${V.code} · Rev. ${V.rev}</p><p class="meta">rhzuccarelli.github.io/ComposerFieldGuide</p></div>`;
  pages.forEach((pg) => root.appendChild(pg)); // document order = page order
  const total = pages.length;
+ // the section each page belongs to, for running heads: a chapter, or a back-matter part; none before the first chapter
+ let sect = '';
+ pages.forEach((pg) => { const ch = pg.querySelector('.chap'), bh = pg.querySelector('.bh'); if (ch) sect = [ch.querySelector('.n').textContent, ch.querySelector('.big').textContent]; else if (bh && sect) sect = [bh.querySelector('.n').textContent, bh.querySelector('span:last-child').firstChild.textContent]; pg.dataset.sect = sect ? sect.join('\t') : ''; pg.dataset.opens = ch || bh ? '1' : ''; });
+ const m = (x) => `<span class="m">${x}</span>`;
  pages.forEach((pg, i) => {
   const verso = i % 2 === 1;
   pg.classList.add(verso ? 'verso' : 'recto');
@@ -896,20 +890,21 @@ function booklet(D, all, byId, asWritten) {
   pg.style.setProperty('--mr', (verso ? LY.mi : LY.mo) + 'px');
   if (showGrid) pg.insertAdjacentHTML('afterbegin', gridOverlay(LK, LY, verso, PW, lines));
   if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
-  // the top stays free; name, revision and page number sit in the footer, the number at the outer edge
-  pg.querySelector('.ph').innerHTML = '';
-  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)} · <span class="m">${V.code} · Rev. ${V.rev}</span></span><span class="m">${i + 1}</span>`;
+  // the page number always sits at the outer edge of the foot; the folio decides what goes with it
+  const [sn, st] = pg.dataset.sect.split('\t'), sec = st ? `${m(sn)}&ensp;${esc(st)}` : '', quiet = pg.classList.contains('notes') || pg.dataset.opens; // no running head over an opening page
+  const foot = { rule: `Composer Field Guide · ${esc(V.title)} · ${m(V.code + ' · Rev. ' + V.rev)}`, series: 'Composer Field Guide', chapter: quiet ? '' : sec }[FK] || '';
+  const top = FK === 'head' ? (quiet ? '' : sec) : FK === 'book' ? (quiet ? '' : verso ? esc(V.title) : sec) : '';
+  pg.querySelector('.ph').innerHTML = top ? `<span>${top}</span>` : '';
+  pg.querySelector('.pf').innerHTML = `<span>${foot}</span>${m(i + 1)}`;
  });
  document.body.dataset.pages = total;
- document.title = `${V.title} · ${SZ.label} · ${LY.name}`;
+ document.title = `${V.title} · ${SZ.label} · ${LY.name} · ${FOLIOS[FK].name}`;
 }
 // ?grid: margins and columns in red, the 12 px lines in blue
 function gridOverlay(LK, LY, verso, PW, lines) {
  const l = verso ? LY.mo : LY.mi, r = PW - (verso ? LY.mi : LY.mo), meas = r - l;
  const xs = [l, r];
- if (LK === 'hang') xs.push(l + 48);
- else if (LK === 'cols') xs.push(l + 24, l + 120, l + 132); // clef, column A, column B (= the middle barline)
- else if (LK === 'canon') xs.push(verso ? l - 12 : r + 12);
+ if (LK === 'cols') xs.push(l + 24, l + 120, l + 132); // clef, column A, column B (= the middle barline)
  else xs.push(l + 36);
  const H = LY.mt + lines * 12;
  let s = '';
@@ -919,16 +914,17 @@ function gridOverlay(LK, LY, verso, PW, lines) {
  return `<div class="gov">${s}</div>`;
 }
 
-function toolbar(D, sizeKey, LK) {
+function toolbar(D, sizeKey, LK, FK) {
  const bar = document.createElement('div'); bar.className = 'pbar';
  const cur = (k) => k === sizeKey ? ' aria-current="page"' : '';
  const keep = (k, v) => { const p = new URLSearchParams(location.search); p.set(k, v); return '?' + p.toString(); };
  bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
   <span class="grp"><span class="meta">Page</span><a href="${keep('booklet', 'b7')}"${cur('b7')}>Passport</a><a href="${keep('booklet', 'a6')}"${cur('a6')}>A6</a></span>
   <span class="grp"><span class="meta">Grid</span>${Object.entries(LAYOUTS).map(([k, v]) => `<a href="${keep('layout', k)}"${k === LK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
+  <span class="grp"><span class="meta">Folio</span>${Object.entries(FOLIOS).map(([k, v]) => `<a href="${keep('folio', k)}"${k === FK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
   <a class="btn on" href="?#export">Export to PDF</a>
   <button class="btn" onclick="window.print()">Print</button>
-  <p class="meta how">${LAYOUTS[LK].note} Add <span class="m">&amp;grid</span> to the address to see the grid.</p>`;
+  <p class="meta how">${LAYOUTS[LK].note} ${FOLIOS[FK].note} Add <span class="m">&amp;grid</span> to the address to see the grid.</p>`;
  document.body.insertBefore(bar, document.body.firstChild);
 }
 })();

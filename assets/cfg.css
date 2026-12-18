@@ -170,17 +170,6 @@ body.booklet .sheet{display:none}
 .pg .gov{position:absolute;inset:0;pointer-events:none;z-index:3}.pg .gov i{position:absolute;display:block}
 /* mirrored pages: the page number sits at the outer edge */
 body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
-/* hanging labels: a 4-module key column */
-.L-hang .pg .row.hl{grid-template-columns:48px 1fr}
-.L-hang .pg .row.hl>.k,.L-hang .pg .hk{font-size:7px;line-height:12px;color:var(--ink);font-weight:500;padding-right:6px}
-.L-hang .pg .hk{position:absolute;left:0;width:48px;margin:0}
-.L-hang .pg .blk.mus{position:relative}
-.L-hang .pg .hk+svg{margin-left:48px}
-.L-hang .pg svg.notation.pocket{margin-left:48px}
-.L-hang .pg .blk.mus+.blk .row,.L-hang .pg .blk.mus+.blk:not(.mus) .row{grid-template-columns:48px 1fr}
-.L-hang .pg .sp-h,.L-hang .pg .bh{grid-template-columns:48px 1fr}
-.L-hang .pg .fm{margin-left:48px}
-.L-hang .pg .row{grid-template-columns:48px 1fr}
 /* two columns: a text block of 20 × 28 modules, the proportion of the page; margins inner 2 : top 3 : outer 4 : bottom 6.
    The staff starts with the text: clef 2 modules, bars 4½, so column A is 10 modules, the gutter 1, column B 9.
    The middle barline is column B's edge, the last barline the margin. */
@@ -196,27 +185,11 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 .L-cols .pg .fm{margin-left:0}
 .L-cols .pg .hk{margin:0;font-weight:500}
 .L-cols .pg .row>.k .m,.L-cols .pg .bh .n{font-size:7px}
-/* plate and text */
-.L-plate .pg .rh{border-top:.5px solid var(--ink);padding-top:5.5px;margin-bottom:12px;font-weight:500}
-.L-plate .pg .rh .m{font-weight:400;margin-right:12px}
-.L-plate .pg.verso .blk:first-child .sp-h{border-top:1.5px solid var(--ink);padding-top:4.5px}
-/* book canon: justified, small-caps heads, numbers in the outer margin */
-.L-canon .pg .pb{overflow:visible}
-.L-canon .pg{overflow:hidden}
-.L-canon .pg .sc{font-variant:small-caps;letter-spacing:.04em;font-weight:500;margin:0}
-.L-canon .pg .row:has(>.k:empty){grid-template-columns:0 1fr}
-.L-canon .pg .row:has(>.k:empty)>span:last-child{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-.L-canon .pg .sp-h{display:block;position:relative}
-.L-canon .pg .sp-h .n{position:absolute;top:0;padding-top:7px;width:48px}
-.L-canon .pg.recto .sp-h .n{left:calc(100% + 12px)}
-.L-canon .pg.verso .sp-h .n{right:calc(100% + 12px);text-align:right}
-.L-canon .pg .fm{margin-left:0}
-.L-canon .pg svg.notation.pocket{margin-left:0}
-.L-canon .pg .ct{font-size:14px;font-style:normal}
-.L-canon .pg .sp-h i{font-style:italic}
-.L-canon .pg .pf{border-top:0;justify-content:center;gap:12px}
-.L-canon .pg.verso .pf,.L-canon .pg.recto .pf{flex-direction:column;align-items:center;text-align:center;row-gap:0}
-.L-canon .pg .pf>span:first-child{order:2}
+/* folios: ?folio=num|series|chapter|head|book drop the hairline; the running head sits one line above the text, at the outer corner */
+body:not(.F-rule) .pg .pf{border-top:0;padding-top:6px}
+.pg.recto .ph{justify-content:flex-end}
+.pg .ph span{font-family:var(--sans);color:var(--muted)}
+.pg .ph .m{font-family:var(--mono);font-size:7px}
 
 /* print: the paper is the paper */
 @media print{.pg{background:#fff}.pbar{display:none !important}}
