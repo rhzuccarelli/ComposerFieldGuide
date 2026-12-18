@@ -781,6 +781,14 @@ const PICTO = {
 };
 const picto = (k, label) => PICTO[k] ? `<svg class="pic" viewBox="0 0 12 12" width="8" height="8" role="img" aria-label="${label}"><g fill="none" stroke="#111" stroke-width="1" stroke-linecap="square">${PICTO[k]}</g></svg>` : '';
 C.PICTO = PICTO;
+// Fills: how the words of a progression fill the two columns. ?fill= picks one.
+const FILLS = {
+ pairs: { name: 'Pairs', note: 'Fields side by side in fixed pairs; each pair is as tall as its longer field.' },
+ balance: { name: 'Balanced', note: 'Fields in reading order down column A, then column B, split where the two columns come out most even; continues on the next page.' },
+ shortest: { name: 'Shortest first', note: 'Each field goes to whichever column is shorter, as in a masonry grid; continues on the next page.' },
+ span: { name: 'Long across', note: 'Long fields run across both columns; short ones sit side by side.' },
+ flow: { name: 'Dictionary flow', note: 'One continuous text: it runs down the first column and carries on at the top of the second, as in a dictionary. Columns 9½ modules each.' }
+};
 // Folios: what the margins carry besides the text. ?folio= picks one.
 const FOLIOS = {
  rule: { name: 'Rule', note: 'A hairline over the footer: series, volume, code and revision; the page number at the outer edge.' },
@@ -801,7 +809,8 @@ function booklet(D, all, byId, asWritten) {
  const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'cols', LY = { ...LAYOUTS[LK] };
  const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'centre';
  const XK = MARKS[q.get('marks')] ? q.get('marks') : 'plain';
- document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK);
+ const WK = FILLS[q.get('fill')] ? q.get('fill') : 'pairs';
+ document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK, 'W-' + WK);
  const showGrid = q.has('grid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
@@ -865,6 +874,8 @@ function booklet(D, all, byId, asWritten) {
   const line = (c, i) => C.staff(c, { ...NO, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
   return chunks.map(line);
  };
+ // height of some html in a body of the booklet's page, before the pages exist
+ const measure = (html) => { const pg = document.createElement('div'); pg.className = 'pg'; pg.innerHTML = `<div class="pb"><div class="blk">${html}</div></div>`; root.appendChild(pg); const h = pg.querySelector('.blk').offsetHeight; pg.remove(); return h; };
  const WORDS = ['recognise', 'why', 'yes', 'no', 'drums', 'try', 'alike', 'habitat', 'mine'];
 
  D.CHAPTERS.forEach((ch) => {
@@ -876,7 +887,19 @@ function booklet(D, all, byId, asWritten) {
    if (LK === 'cols') {
     // words first, in pairs side by side; then the music, across the measure
     const ws = WORDS.filter((k) => has(s, k));
-    for (let i = 0; i < ws.length; i += 2) B(`<div class="pair">${ws.slice(i, i + 2).map((k) => `<div>${field(k, s[k])}</div>`).join('')}</div>`);
+    const ents = ws.map((k) => `<div class="ent">${field(k, s[k])}</div>`);
+    if (WK === 'pairs') for (let i = 0; i < ws.length; i += 2) B(`<div class="pair">${ws.slice(i, i + 2).map((k) => `<div>${field(k, s[k])}</div>`).join('')}</div>`);
+    else if (WK === 'span') {
+     // a field longer than six lines at column width runs across; the short ones pair up in order
+     let held = null;
+     ws.forEach((k, i) => {
+      const long = measure(`<div class="pair"><div>${field(k, s[k])}</div><div></div></div>`) > 72;
+      if (long) { if (held !== null) { B(`<div class="pair">${held}<div></div></div>`); held = null; } B(`<div class="ent wide">${field(k, s[k])}</div>`); return; }
+      if (held === null) { held = ents[i]; return; }
+      B(`<div class="pair">${held}${ents[i]}</div>`); held = null;
+     });
+     if (held !== null) B(`<div class="pair">${held}<div></div></div>`);
+    } else items.push({ ents, cls: '' });
     ['scales', 'bass', 'lead', 'voice'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(k, s[k]))); out.forEach((b) => items.push(b)); } });
     return;
    }
@@ -903,7 +926,42 @@ function booklet(D, all, byId, asWritten) {
  const mkPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); return pg; };
  const staves = '<p class="m meta">Notes</p>' + Array.from({ length: 6 }, () => '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>').join('');
  const notesPage = () => { const pg = mkPage('notes'); pg.querySelector('.pb').innerHTML = staves; return pg; };
+ // two columns that fill a page: entries are placed until the space left on the page is used, the rest continues on the next page
+ const used = (body) => { const l = body.lastElementChild; return l ? l.offsetTop + l.offsetHeight + 12 : 0; };
+ // build the block for these entries inside body (attached, so it can be measured)
+ const build = (body, ents) => {
+  const el = document.createElement('div'); el.className = 'blk'; body.appendChild(el);
+  if (WK === 'flow') { el.innerHTML = `<div class="flow">${ents.join('')}</div>`; return el; }
+  if (WK === 'shortest') {
+   el.innerHTML = '<div class="pair"><div></div><div></div></div>';
+   const [A, Bc] = el.firstChild.children;
+   ents.forEach((h) => (A.offsetHeight <= Bc.offsetHeight ? A : Bc).insertAdjacentHTML('beforeend', h));
+   return el;
+  }
+  // balanced: in reading order, split where the taller column is shortest
+  let best = null;
+  for (let k = 0; k <= ents.length; k++) {
+   el.innerHTML = `<div class="pair"><div>${ents.slice(0, k).join('')}</div><div>${ents.slice(k).join('')}</div></div>`;
+   const h = el.offsetHeight; if (!best || h < best.h) best = { h, html: el.innerHTML };
+  }
+  el.innerHTML = best.html; return el;
+ };
+ const fillCols = (b, st, out) => {
+  let rest = b.ents.slice();
+  const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
+  if (!st.body) fresh();
+  while (rest.length) {
+   const avail = st.body.clientHeight - used(st.body);
+   let n = 0;
+   for (let i = 1; i <= rest.length; i++) { const e = build(st.body, rest.slice(0, i)); const ok = e.offsetHeight <= avail + 1; e.remove(); if (!ok) break; n = i; }
+   if (!n) { if (st.body.children.length) { fresh(); continue; } n = 1; }
+   build(st.body, rest.slice(0, n));
+   rest = rest.slice(n);
+   if (rest.length) fresh();
+  }
+ };
  const flow = (list, st, out) => list.forEach((b) => {
+  if (b.ents) return fillCols(b, st, out);
   const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
   const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
   if (!st.body || (b.brk && st.body.children.length)) {
