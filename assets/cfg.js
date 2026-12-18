@@ -933,8 +933,11 @@ function booklet(D, all, byId, asWritten) {
   });
  });
  const n0 = +D.CHAPTERS[D.CHAPTERS.length - 1].n;
- B(bh(String(n0 + 1).padStart(2, '0'), 'Same dust', 'Listening list') + D.LISTEN.map((l) => `<div class="lmr"><span class="m">${esc(l.y)}</span><div><b>${esc(l.what)}</b><br>${md(l.why)}</div></div>`).join(''), true);
- B(bh(String(n0 + 2).padStart(2, '0'), 'Landmarks') + D.LM.map((l) => `<div class="lmr"><span class="y">${esc(l.y)}</span><div><b>${md(l.what)}</b>. ${esc(l.who)}.</div></div>`).join(''), true);
+ // one block per entry, so a long list runs on to the next page instead of being cut
+ const lis = D.LISTEN.map((l) => `<div class="lmr"><span class="m">${esc(l.y)}</span><div><b>${esc(l.what)}</b><br>${md(l.why)}</div></div>`);
+ B(bh(String(n0 + 1).padStart(2, '0'), 'Same dust', 'Listening list') + lis[0], true); lis.slice(1).forEach((h) => B(h));
+ const lms = D.LM.map((l) => `<div class="lmr"><span class="y">${esc(l.y)}</span><div><b>${md(l.what)}</b>. ${esc(l.who)}.</div></div>`);
+ B(bh(String(n0 + 2).padStart(2, '0'), 'Landmarks') + lms[0], true); lms.slice(1).forEach((h) => B(h));
  B(bh(String(n0 + 3).padStart(2, '0'), 'Quick reference'), true);
  all.forEach((s) => B(row(`<span class="m">${s.n}</span>`, `${esc(s.name)}<br><span class="m">${esc(s.formula)}</span>`)));
  B(bh(String(n0 + 4).padStart(2, '0'), 'Sources'), true);
@@ -991,6 +994,8 @@ function booklet(D, all, byId, asWritten) {
   const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
   const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
   if (!st.body || (b.brk && st.body.children.length)) {
+   // a chapter always opens on a right page (recto, even index); a notes page fills the left page before it
+   if (b.html.includes('class="chap"') && (pages.length + out.length) % 2 === 1) out.push(notesPage());
    fresh();
   }
   st.body.appendChild(el);

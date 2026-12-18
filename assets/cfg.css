@@ -185,7 +185,7 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 .L-cols .pg svg.notation.pocket{margin-left:0}
 .L-cols .pg .fm{margin-left:0}
 .L-cols .pg .hk{margin:0;font-weight:500}
-.L-cols .pg .row>.k .m,.L-cols .pg .bh .n{font-size:7px}
+.L-cols .pg .row>.k .m,.L-cols .pg .bh .n,.L-cols .pg .lmr>.m{font-size:7px}
 /* folios: ?folio=num|series|chapter|head|book drop the hairline; the running head sits one line above the text, at the outer corner */
 body:not(.F-rule) .pg .pf{border-top:0;padding-top:6px}
 .pg.recto .ph{justify-content:flex-end}
