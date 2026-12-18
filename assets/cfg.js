@@ -853,7 +853,14 @@ function booklet(D, all, byId, asWritten) {
  const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
 
  // front matter
- B(`<p>${esc(D.VOLUME.mood)}</p><p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
+ // intro study (2026-12-18): a = the three bands only; b = the three, then the bands around them; c = one name a line
+ const IK = ['a', 'b', 'c'].includes(q.get('intro')) ? q.get('intro') : 'b', NEAR = D.VOLUME.near || [];
+ const moodBlock = {
+  a: `<p>${esc(D.VOLUME.mood)}</p>`,
+  b: `<p>${esc(D.VOLUME.mood)}</p><p class="meta" style="margin-top:12px">And around them: ${esc(NEAR.join(', '))}.</p>`,
+  c: `<p>${esc(D.VOLUME.mood).replace(/, /g, '<br>').replace(/\.$/, '')}</p><p class="meta" style="margin-top:12px">${NEAR.map(esc).join('<br>')}</p>`
+ }[IK];
+ B(`${moodBlock}<p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
  B(bh('', 'Contents'), true);
  D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
  B(bh('', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
@@ -991,7 +998,7 @@ function booklet(D, all, byId, asWritten) {
  });
  // cover
  const cover = mkPage('cover'); pages.push(cover);
- cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
+ cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${{ a: esc(V.mood), b: `${esc(V.mood)}<br>${NEAR.map((x) => `<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}`, c: `${esc(V.mood).replace(/, /g, '<br>').replace(/\.$/, '')}` }[IK]}</p>`;
  let st = { body: null };
  items.forEach((it) => {
   const out = []; flow([it], st, out); pages.push(...out);

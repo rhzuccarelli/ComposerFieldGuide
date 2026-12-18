@@ -6,7 +6,7 @@
 <title>Dust &amp; Groove — Composer Field Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/cfg.css?v=85a89762">
+<link rel="stylesheet" href="assets/cfg.css?v=34493f4a">
 </head>
 <body>
 <div class="sheet" id="screen">
@@ -15,7 +15,7 @@
 
 <div class="title">
   <span class="m meta">I</span>
-  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p><a class="btn on export" href="#export" data-export>Export to PDF</a></div>
+  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk.</p><a class="btn on export" href="#export" data-export>Export to PDF</a></div>
 </div>
 
 <section id="read">
@@ -100,16 +100,18 @@
 
 <div class="print" id="print" hidden></div>
 
-<script src="assets/cfg.js?v=85a89762"></script>
+<script src="assets/cfg.js?v=34493f4a"></script>
 <script>
 const VOLUME = {
  number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'E',
- sub: 'Chord progressions for desert funk. Bring your own drums.',
- mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez. Over Tony Allen-style Afrobeat drums.'
+ sub: 'Chord progressions for desert funk.',
+ mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez.',
+ // the bands around the three, for listening (see Same dust)
+ near: ['Glass Beams', 'Yin Yin', 'Altın Gün', 'Vieux Farka Touré', 'Ry Cooder']
 };
 
 // page counts are written by npm run booklet
-const EXPORT = { slug: 'dust-and-groove', v: 'f90b7744', b7: { pages: 68 }, a6: { pages: 64 } };
+const EXPORT = { slug: 'dust-and-groove', v: '91da0bb2', b7: { pages: 68 }, a6: { pages: 64 } };
 
 const CHAPTERS = [
  {
@@ -567,6 +569,11 @@ const LISTEN = [
  { y: 'Band', what: 'Khruangbin', why: '"White Gloves" (2015), "Maria También" (2017), *Con Todo el Mundo* (2018). Thai funk, surf and dub. Listen for the vamps and the half steps.' },
  { y: 'Guitar', what: 'Tommy Guerrero', why: '*Soul Food Taqueria* (2003), *Road to Knowhere* (2018). Loose grooves, few chords.' },
  { y: 'Duo', what: 'Hermanos Gutiérrez', why: '*Hijos del Sol* (2020), *El Bueno y el Malo* (2022). Two guitars, a desert, a western.' },
+ { y: 'Band', what: 'Glass Beams', why: '*Mirage* (2024). Melbourne, masked, Indian-tinged psychedelic funk.' },
+ { y: 'Band', what: 'Yin Yin', why: '*The Rabbit That Hunts Tigers* (2019). Maastricht, Thai and Cambodian sixties records, disco and dub.' },
+ { y: 'Band', what: 'Altın Gün', why: '*Gece* (2019). Turkish folk songs played as psychedelic funk.' },
+ { y: 'Guitar', what: 'Vieux Farka Touré', why: '*Ali* (2022), with Khruangbin. Malian desert blues: songs of his father, Ali Farka Touré.' },
+ { y: 'Guitar', what: 'Ry Cooder', why: '*Paris, Texas* (1985). Slide guitar and empty space: the desert western before Hermanos Gutiérrez.' },
  { y: 'Drums', what: 'Tony Allen', why: 'With Fela Kuti and Africa \'70 (1968–1979). The drums under all of the above.' }
 ];
 
