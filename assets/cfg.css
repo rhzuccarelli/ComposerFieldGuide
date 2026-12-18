@@ -177,7 +177,7 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 .L-cols .pg .row:has(>.k:empty){grid-template-columns:0 1fr}
 .L-cols .pg .solf{grid-template-columns:24px repeat(7,1fr)}
 .L-cols .pg .sp-h{grid-template-columns:1fr}
-.L-cols .pg .bh{grid-template-columns:24px 1fr}
+.L-cols .pg .bh{grid-template-columns:36px 1fr}
 .L-cols .pg .pair{display:grid;grid-template-columns:120px 108px;column-gap:12px}
 .L-cols .pg .pair .row{grid-template-columns:0 1fr}
 .L-cols .pg ul{padding-left:12px}

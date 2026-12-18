@@ -854,13 +854,13 @@ function booklet(D, all, byId, asWritten) {
 
  // front matter
  B(`<p>${esc(D.VOLUME.mood)}</p><p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
- B(bh('00', 'Contents'), true);
+ B(bh('', 'Contents'), true);
  D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
- B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
+ B(bh('', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
   `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
- if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('02', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
- B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
+ if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
+ B(bh('', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  // a field: its label and its words, set the way the layout sets them
  const LABEL = Object.fromEntries(FIELDS);
