@@ -752,6 +752,34 @@ const LAYOUTS = {
  base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
  cols: { name: 'Two columns', note: 'Text block in the proportion of the page (20 × 28 modules), margins in the classic ratio inner 2 : top 3 : outer 4 : bottom 6. The staff starts with the text: clef 2 modules, bars 4½. Column A 10 modules, gutter 1, column B 9; the middle barline is column B\'s edge, the last the margin.', measure: 240, lines: 28, canon: true, bar: 135 }
 };
+// Marks: how a field is labelled and its points listed. ?marks= picks one.
+const MARKS = {
+ plain: { name: 'Plain', note: 'Label above, round bullets.' },
+ dash: { name: 'Dash', note: 'Label above, an en dash hanging before each point.' },
+ square: { name: 'Square', note: 'Label above, a small ink square hanging before each point.' },
+ icon: { name: 'Pictogram + label', note: 'A pictogram before each label; points marked with a dash.' },
+ iconly: { name: 'Pictogram only', note: 'No label: the pictogram hangs at the column edge like a bullet and the text starts beside it.' },
+ runin: { name: 'Dictionary', note: 'Run in, as in a dictionary: the label in bold and the text starts beside it, in the same paragraph; points numbered 1, 2, 3.' },
+ dict: { name: 'Dictionary + pictogram', note: 'Run in, as in a dictionary: pictogram, label in bold, then the text in the same paragraph, points numbered 1, 2, 3.' }
+};
+// Pictograms for the fields: 12-unit line drawings, 1 unit of ink, square ends, drawn to sit on the 12 px line.
+const PICTO = {
+ recognise: '<path d="M1 6C3 2.6 9 2.6 11 6C9 9.4 3 9.4 1 6Z"/><circle cx="6" cy="6" r="1.6" class="f"/>',
+ why: '<circle cx="6" cy="2.8" r="1.2" class="f"/><circle cx="2.8" cy="9" r="1.2" class="f"/><circle cx="9.2" cy="9" r="1.2" class="f"/>',
+ yes: '<path d="M6 1.5V10.5M1.5 6H10.5"/>',
+ no: '<path d="M1.5 6H10.5"/>',
+ drums: '<ellipse cx="6" cy="4.5" rx="4.5" ry="1.6"/><path d="M1.5 4.5V8.5C1.5 10.6 10.5 10.6 10.5 8.5V4.5"/>',
+ scales: '<path d="M1 10.5H4V7.5H7V4.5H10V1.5"/>',
+ bass: '<path d="M2.5 4.5A3.5 3.5 0 1 1 3.5 10.5"/><circle cx="2.8" cy="4.6" r="1.1" class="f"/><circle cx="10.6" cy="3.6" r=".8" class="f"/><circle cx="10.6" cy="6.4" r=".8" class="f"/>',
+ lead: '<path d="M1.8 3C1.8 1.2 10.2 1.2 10.2 3C10.2 6.2 7.4 9.8 6 11C4.6 9.8 1.8 6.2 1.8 3Z"/>',
+ voice: '<path d="M4.5 1.5H7.5V7H4.5Z"/><path d="M2.5 5.5V6.5A3.5 3.5 0 0 0 9.5 6.5V5.5M6 10V11.5"/>',
+ try: '<path d="M1 6H10M7 3L10 6L7 9"/>',
+ alike: '<circle cx="4.3" cy="6" r="3.2"/><circle cx="7.7" cy="6" r="3.2"/>',
+ habitat: '<circle cx="6" cy="6" r="4.8"/><circle cx="6" cy="6" r="1.2" class="f"/>',
+ mine: '<path d="M1.8 10.2L2.4 7.6L8.4 1.6L10.4 3.6L4.4 9.6Z"/>'
+};
+const picto = (k, label) => PICTO[k] ? `<svg class="pic" viewBox="0 0 12 12" width="8" height="8" role="img" aria-label="${label}"><g fill="none" stroke="#111" stroke-width="1" stroke-linecap="square">${PICTO[k]}</g></svg>` : '';
+C.PICTO = PICTO;
 // Folios: what the margins carry besides the text. ?folio= picks one.
 const FOLIOS = {
  rule: { name: 'Rule', note: 'A hairline over the footer: series, volume, code and revision; the page number at the outer edge.' },
@@ -768,9 +796,11 @@ function booklet(D, all, byId, asWritten) {
  const q = new URLSearchParams(location.search);
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
  const SZ = SIZES[sizeKey];
- const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'base', LY = LAYOUTS[LK];
- const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'rule';
- document.body.classList.add('L-' + LK, 'F-' + FK);
+ // the booklet: two columns, equal margins, the page number centred (chosen 2026-12-18). ?layout=base, ?folio=, ?margins= and ?marks= keep the studies
+ const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'cols', LY = { ...LAYOUTS[LK] };
+ const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'centre';
+ const XK = MARKS[q.get('marks')] ? q.get('marks') : 'plain';
+ document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK);
  const showGrid = q.has('grid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
@@ -780,7 +810,7 @@ function booklet(D, all, byId, asWritten) {
  if (LY.measure) LY.mo = PW - LY.mi - LY.measure;
  // canon: a text block of whole modules, the rest of the page shared inner 2 : outer 4 and top 3 : bottom 6
  // ?margins=: canon (above); a1, the same sides with a taller text block and the bottom a little less than the top; eq, all four margins equal
- const MK = LY.canon && ['a1', 'eq'].includes(q.get('margins')) ? q.get('margins') : 'canon';
+ const MK = LY.canon ? (['a1', 'canon'].includes(q.get('margins')) ? q.get('margins') : 'eq') : '';
  if (LY.canon) {
   const PH = SZ.h * pxmm;
   if (MK === 'eq') { const e = (PW - LY.measure) / 2; LY.lines = Math.floor((PH - 2 * e) / 12); const v = (PH - LY.lines * 12) / 2; Object.assign(LY, { mi: e, mo: e, mt: v, mb: v }); }
@@ -792,7 +822,7 @@ function booklet(D, all, byId, asWritten) {
  document.body.style.setProperty('--mt', LY.mt + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
- toolbar(D, sizeKey, LK, FK);
+ toolbar(D, sizeKey, LK, FK, XK);
  const items = []; // {html, brk (start new page), cls}
  const blk = (html, brk = false, cls = '') => ({ html, brk, cls });
  const B = (html, brk = false, cls = '') => items.push(blk(html, brk, cls));
@@ -806,18 +836,25 @@ function booklet(D, all, byId, asWritten) {
  B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
   `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
+ if (['icon', 'iconly', 'dict'].includes(XK)) B(bh('02', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  // a field: its label and its words, set the way the layout sets them
- const label = (l) => row('', `<b>${l}</b>`);
- const field = (l, v) => label(l) + row('', list(v));
+ const LABEL = Object.fromEntries(FIELDS);
+ // run-in points for the dictionary: 1 … 2 … 3 …, numbers in OCR B
+ const inline = (v) => Array.isArray(v) ? v.map((x, i) => `<span class="m">${i + 1}</span>&nbsp;${md(x)}`).join(' ') : md(v);
+ const label = (k) => row('', XK === 'icon' ? `<b>${picto(k, LABEL[k])}${LABEL[k]}</b>` : `<b>${LABEL[k]}</b>`);
+ const field = (k, v) => XK === 'dict' || XK === 'runin' ? row('', `<p class="dict">${XK === 'dict' ? picto(k, LABEL[k]) : ''}<b>${LABEL[k]}.</b> ${inline(v)}</p>`)
+  : XK === 'iconly' ? `<div class="icr">${picto(k, LABEL[k])}<div>${list(v)}</div></div>`
+  : label(k) + row('', list(v));
  const NO = LY.bar ? { pocket: true, bar: LY.bar } : { pocket: true }; // notation options: the bar width follows the grid
  const musicField = (s, k, l, out) => {
   const svgs = FIGS[k] ? FIGS[k].get(s, NO) : [];
   if (!svgs.length) return false;
-  out.push(blk((LK === 'cols' ? `<p class="hk">${l}</p>` : label(l)) + svgs[0], false, 'mus'));
+  const pic = XK === 'icon' || XK === 'iconly' || XK === 'dict' ? picto(k, l) : '';
+  out.push(blk((LK === 'cols' ? `<p class="hk">${pic}${l}</p>` : label(k)) + svgs[0], false, 'mus'));
   svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
-  out.push(blk(row('', list(s[k]))));
+  out.push(blk(XK === 'dict' || XK === 'runin' ? row('', `<p class="dict">${inline(s[k])}</p>`) : XK === 'iconly' ? `<div class="icr"><span></span><div>${list(s[k])}</div></div>` : row('', list(s[k]))));
   return true;
  };
  const has = (s, k) => s[k] && s[k] !== '—';
@@ -828,7 +865,6 @@ function booklet(D, all, byId, asWritten) {
   return chunks.map(line);
  };
  const WORDS = ['recognise', 'why', 'yes', 'no', 'drums', 'try', 'alike', 'habitat', 'mine'];
- const LABEL = Object.fromEntries(FIELDS);
 
  D.CHAPTERS.forEach((ch) => {
   B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
@@ -839,15 +875,15 @@ function booklet(D, all, byId, asWritten) {
    if (LK === 'cols') {
     // words first, in pairs side by side; then the music, across the measure
     const ws = WORDS.filter((k) => has(s, k));
-    for (let i = 0; i < ws.length; i += 2) B(`<div class="pair">${ws.slice(i, i + 2).map((k) => `<div>${label(LABEL[k])}${row('', list(s[k]))}</div>`).join('')}</div>`);
-    ['scales', 'bass', 'lead', 'voice'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(LABEL[k], s[k]))); out.forEach((b) => items.push(b)); } });
+    for (let i = 0; i < ws.length; i += 2) B(`<div class="pair">${ws.slice(i, i + 2).map((k) => `<div>${field(k, s[k])}</div>`).join('')}</div>`);
+    ['scales', 'bass', 'lead', 'voice'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(k, s[k]))); out.forEach((b) => items.push(b)); } });
     return;
    }
    // music first, then the words; each line of music is its own block, so pages break between lines
    FIELDS.forEach(([k, l]) => {
     if (!has(s, k)) return;
     const out = [];
-    if (!musicField(s, k, l, out)) out.push(blk(field(l, s[k])));
+    if (!musicField(s, k, l, out)) out.push(blk(field(k, s[k])));
     out.forEach((b) => items.push(b));
    });
   });
@@ -922,17 +958,18 @@ function gridOverlay(LK, LY, verso, PW, lines) {
  return `<div class="gov">${s}</div>`;
 }
 
-function toolbar(D, sizeKey, LK, FK) {
+function toolbar(D, sizeKey, LK, FK, XK) {
  const bar = document.createElement('div'); bar.className = 'pbar';
  const cur = (k) => k === sizeKey ? ' aria-current="page"' : '';
  const keep = (k, v) => { const p = new URLSearchParams(location.search); p.set(k, v); return '?' + p.toString(); };
  bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
   <span class="grp"><span class="meta">Page</span><a href="${keep('booklet', 'b7')}"${cur('b7')}>Passport</a><a href="${keep('booklet', 'a6')}"${cur('a6')}>A6</a></span>
   <span class="grp"><span class="meta">Grid</span>${Object.entries(LAYOUTS).map(([k, v]) => `<a href="${keep('layout', k)}"${k === LK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
+  <span class="grp"><span class="meta">Marks</span>${Object.entries(MARKS).map(([k, v]) => `<a href="${keep('marks', k)}"${k === XK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
   <span class="grp"><span class="meta">Folio</span>${Object.entries(FOLIOS).map(([k, v]) => `<a href="${keep('folio', k)}"${k === FK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
   <a class="btn on" href="?#export">Export to PDF</a>
   <button class="btn" onclick="window.print()">Print</button>
-  <p class="meta how">${LAYOUTS[LK].note} ${FOLIOS[FK].note} Add <span class="m">&amp;grid</span> to the address to see the grid.</p>`;
+  <p class="meta how">${LAYOUTS[LK].note} ${FOLIOS[FK].note} ${MARKS[XK].note} Add <span class="m">&amp;grid</span> to the address to see the grid.</p>`;
  document.body.insertBefore(bar, document.body.firstChild);
 }
 })();

@@ -173,7 +173,7 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 /* two columns: a text block of 20 × 28 modules, the proportion of the page; margins inner 2 : top 3 : outer 4 : bottom 6.
    The staff starts with the text: clef 2 modules, bars 4½, so column A is 10 modules, the gutter 1, column B 9.
    The middle barline is column B's edge, the last barline the margin. */
-.L-cols .pg .row,.L-cols .pg .lmr{grid-template-columns:24px 1fr}
+.L-cols .pg .row,.L-cols .pg .lmr{grid-template-columns:36px 1fr}
 .L-cols .pg .row:has(>.k:empty){grid-template-columns:0 1fr}
 .L-cols .pg .solf{grid-template-columns:24px repeat(7,1fr)}
 .L-cols .pg .sp-h{grid-template-columns:1fr}
@@ -191,6 +191,22 @@ body:not(.F-rule) .pg .pf{border-top:0;padding-top:6px}
 .F-centre .pg .pf{justify-content:center}.F-centre .pg .pf>span:first-child{display:none}
 .pg .ph span{font-family:var(--sans);color:var(--muted)}
 .pg .ph .m{font-family:var(--mono);font-size:7px}
+
+/* marks: ?marks=dash|square|icon|iconly|dict */
+.pg svg.pic{display:inline-block;width:8px;height:8px;vertical-align:-.5px;margin-right:4px;overflow:visible}
+.pg svg.pic .f{fill:#111;stroke:none}
+.X-dash .pg ul,.X-square .pg ul,.X-icon .pg ul,.X-iconly .pg ul{list-style:none;padding-left:12px}
+.X-dash .pg li,.X-square .pg li,.X-icon .pg li,.X-iconly .pg li{position:relative}
+.X-dash .pg li::before,.X-icon .pg li::before{content:'–';position:absolute;left:-12px}
+.X-iconly .pg .icr ul{padding-left:0}
+.X-square .pg li::before{content:'';position:absolute;left:-11px;top:4.5px;width:3px;height:3px;background:#111}
+.pg .icr{display:grid;grid-template-columns:12px 1fr}
+.pg .icr ul{margin:0}
+.pg .icr>svg.pic{margin:2px 0 0}
+.pg .dict{margin:0}
+.pg .dict svg.pic{margin-right:3px}
+.pg .dict .m{font-size:7px}
+.pg .row>.k>svg.pic{margin-top:2px}
 
 /* print: the paper is the paper */
 @media print{.pg{background:#fff}.pbar{display:none !important}}
