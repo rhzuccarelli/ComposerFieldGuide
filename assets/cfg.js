@@ -743,22 +743,36 @@ const SIZES = {
  b7: { w: 88, h: 125, m: 5, label: 'Passport', name: 'B7 passport, 88 × 125 mm' },
  a6: { w: 105, h: 148, m: 6, label: 'A6', name: 'A6, 105 × 148 mm' }
 };
+// Page layouts, to compare grids. ?layout= picks one; the default is the one the booklet has always used.
+// Margins in 12 px modules: inner (at the fold), outer, top, bottom. Pages are mirrored: a verso has its inner margin on the right.
+const LAYOUTS = {
+ base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
+ hang: { name: 'Hanging labels', note: 'Mirrored margins. Field labels hang in a 4-module column beside the text; music starts at the text edge.', mi: 24, mo: 36, mt: 48, mb: 48 },
+ cols: { name: 'Two columns', note: 'Mirrored margins. Music spans the measure; the words sit in two columns of 10 modules with a 1-module gutter, paired side by side.', mi: 24, mo: 36, mt: 48, mb: 48 },
+ plate: { name: 'Plate and text', note: 'Every progression opens on a spread: music on the left page, words on the right, as in a field guide. Spare pages become staff paper.', mi: 24, mo: 36, mt: 48, mb: 48 },
+ canon: { name: 'Book canon', note: 'Classic proportions: narrow inner and top margins, wide outer and bottom. Justified text, small-caps heads, numbers in the outer margin.', mi: 24, mo: 48, mt: 36, mb: 72 }
+};
+C.LAYOUTS = LAYOUTS;
 function booklet(D, all, byId, asWritten) {
  document.body.classList.add('booklet');
  const q = new URLSearchParams(location.search);
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
  const SZ = SIZES[sizeKey];
- if (q.has('grid')) document.body.classList.add('showgrid');
+ const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'base', LY = LAYOUTS[LK];
+ document.body.classList.add('L-' + LK);
+ const showGrid = q.has('grid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
- // the page grid: a 12 px module, the line of pocket-body. Margins 3 modules at the sides, 4 above and below; the body is a whole number of lines
- const pxmm = 96 / 25.4, lines = Math.floor((SZ.h * pxmm - 96) / 12);
+ // the page grid: a 12 px module, the line of pocket-body. The body is a whole number of lines between the top and bottom margins
+ const pxmm = 96 / 25.4, PW = SZ.w * pxmm, lines = Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
  document.body.style.setProperty('--pb', lines * 12 + 'px');
+ document.body.style.setProperty('--mt', LY.mt + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
- toolbar(D, sizeKey);
- const blocks = []; // {html, brk (start new page), cls}
- const B = (html, brk = false, cls = '') => blocks.push({ html, brk, cls });
+ toolbar(D, sizeKey, LK);
+ const items = []; // {html, brk (start new page), cls} or {spread: [verso blocks, recto blocks]}
+ const blk = (html, brk = false, cls = '') => ({ html, brk, cls });
+ const B = (html, brk = false, cls = '') => items.push(blk(html, brk, cls));
  const bh = (n, t, sub) => `<div class="bh"><span class="n">${n}</span><span>${esc(t)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></div>`;
  const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
 
@@ -771,22 +785,55 @@ function booklet(D, all, byId, asWritten) {
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
+ // a field: its label and its words, set the way the layout sets them
+ const label = (l) => LK === 'canon' ? `<p class="sc">${l}</p>` : row('', `<b>${l}</b>`);
+ const field = (l, v) => LK === 'hang' ? `<div class="row hl"><span class="k">${l}</span><span>${list(v)}</span></div>` : label(l) + row('', list(v));
+ const musicField = (s, k, l, out) => {
+  const svgs = FIGS[k] ? FIGS[k].get(s, { pocket: true }) : [];
+  if (!svgs.length) return false;
+  out.push(blk((LK === 'hang' ? `<p class="hk">${l}</p>` : label(l)) + svgs[0], false, 'mus'));
+  svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
+  out.push(blk(LK === 'hang' ? row('', list(s[k])) : row('', list(s[k]))));
+  return true;
+ };
+ const has = (s, k) => s[k] && s[k] !== '—';
+ const head = (s) => `<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>`;
+ const progression = (s) => {
+  const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
+  const line = (c, i) => C.staff(c, { pocket: true, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
+  return chunks.map(line);
+ };
+ const WORDS = ['recognise', 'why', 'yes', 'no', 'drums', 'try', 'alike', 'habitat', 'mine'];
+ const LABEL = Object.fromEntries(FIELDS);
+
  D.CHAPTERS.forEach((ch) => {
-  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
+  B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true, LK === 'plate' ? 'recto' : '');
   ch.species.forEach((s) => {
-   const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
-   // each line of staff is its own block, so a 12-bar form can continue on the next page
-   const line = (c, i) => C.staff(c, { pocket: true, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
-   B(`<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>${line(chunks[0], 0)}`, true);
-   chunks.slice(1).forEach((c, i) => B(line(c, i + 1)));
+   const staves = progression(s);
+   if (LK === 'plate') {
+    // left page: the music. Right page: the words.
+    const mus = [blk(head(s) + staves[0])]; staves.slice(1).forEach((x) => mus.push(blk(x)));
+    ['scales', 'bass', 'lead', 'voice'].forEach((k) => has(s, k) && musicField(s, k, LABEL[k], mus));
+    const wd = [blk(`<p class="rh"><span class="m">${s.n}</span> ${esc(s.name)}</p>`)];
+    WORDS.forEach((k) => has(s, k) && wd.push(blk(field(LABEL[k], s[k]))));
+    items.push({ spread: [mus, wd] });
+    return;
+   }
+   B(head(s) + staves[0], true);
+   staves.slice(1).forEach((x) => B(x));
+   if (LK === 'cols') {
+    // words first, in pairs side by side; then the music, across the measure
+    const ws = WORDS.filter((k) => has(s, k));
+    for (let i = 0; i < ws.length; i += 2) B(`<div class="pair">${ws.slice(i, i + 2).map((k) => `<div>${label(LABEL[k])}${row('', list(s[k]))}</div>`).join('')}</div>`);
+    ['scales', 'bass', 'lead', 'voice'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(LABEL[k], s[k]))); out.forEach((b) => items.push(b)); } });
+    return;
+   }
    // music first, then the words; each line of music is its own block, so pages break between lines
    FIELDS.forEach(([k, l]) => {
-    if (!s[k] || s[k] === '—') return;
-    const svgs = FIGS[k] ? FIGS[k].get(s, { pocket: true }) : [];
-    if (!svgs.length) return B(row('', `<b>${l}</b>`) + row('', list(s[k])));
-    B(row('', `<b>${l}</b>`) + svgs[0], false, 'mus');
-    svgs.slice(1).forEach((x) => B(x, false, 'mus'));
-    B(row('', list(s[k])));
+    if (!has(s, k)) return;
+    const out = [];
+    if (!musicField(s, k, l, out)) out.push(blk(field(l, s[k])));
+    out.forEach((b) => items.push(b));
    });
   });
  });
@@ -797,44 +844,82 @@ function booklet(D, all, byId, asWritten) {
  all.forEach((s) => B(row(`<span class="m">${s.n}</span>`, `${esc(s.name)}<br><span class="m">${esc(s.formula)}</span>`)));
  B(bh(String(n0 + 4).padStart(2, '0'), 'Sources'), true);
  Object.values(D.SOURCES).forEach(([t, , p]) => B(`<p>${esc(t)}. ${esc(p)}.</p>`));
- B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format ${SZ.name}. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
+ B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format ${SZ.name}. Layout ${LY.name}. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
 
- // paginate
+ // paginate. pages[0] is the cover, a recto; odd pages are versos (left), even pages rectos (right)
  const pages = [];
- const newPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); pages.push(pg); return pg.querySelector('.pb'); };
- // cover
- const cover = newPage('cover');
- cover.innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
- let body = null;
- blocks.forEach((b) => {
-  const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
-  if (!body || (b.brk && body.children.length)) body = newPage();
-  body.appendChild(el);
-  if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) { body.removeChild(el); body = newPage(); body.appendChild(el); }
- });
+ const mkPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); return pg; };
  const staves = '<p class="m meta">Notes</p>' + Array.from({ length: 6 }, () => '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>').join('');
- while ((pages.length + 1) % 4) newPage('notes').innerHTML = staves;
- const back = newPage('back');
- back.innerHTML = `<span></span><div><p class="series">Composer Field Guide</p><p class="meta">${V.code} · Rev. ${V.rev}</p><p class="meta">rhzuccarelli.github.io/ComposerFieldGuide</p></div>`;
+ const notesPage = () => { const pg = mkPage('notes'); pg.querySelector('.pb').innerHTML = staves; return pg; };
+ const flow = (list, st, out) => list.forEach((b) => {
+  const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
+  const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
+  if (!st.body || (b.brk && st.body.children.length)) {
+   fresh();
+   // a chapter opens on a recto, so its first progression faces it on the next spread
+   if (b.cls.includes('recto') && (pages.length + out.length - 1) % 2 === 1) { out.splice(out.length - 1, 0, notesPage()); }
+  }
+  st.body.appendChild(el);
+  if (st.body.scrollHeight > st.body.clientHeight + 1 && st.body.children.length > 1) { st.body.removeChild(el); fresh(); st.body.appendChild(el); }
+ });
+ // cover
+ const cover = mkPage('cover'); pages.push(cover);
+ cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
+ let st = { body: null };
+ items.forEach((it) => {
+  if (!it.spread) { const out = []; flow([it], st, out); pages.push(...out); return; }
+  // a spread: start on a verso, music on the left pages, words on the right
+  if (pages.length % 2 === 0) pages.push(notesPage());
+  const vp = [], rp = [];
+  flow(it.spread[0], { body: null }, vp); flow(it.spread[1], { body: null }, rp);
+  for (let i = 0; i < Math.max(vp.length, rp.length); i++) pages.push(vp[i] || notesPage(), rp[i] || notesPage());
+  st = { body: null };
+ });
+ while ((pages.length + 1) % 4) pages.push(notesPage());
+ const back = mkPage('back'); pages.push(back);
+ back.querySelector('.pb').innerHTML = `<span></span><div><p class="series">Composer Field Guide</p><p class="meta">${V.code} · Rev. ${V.rev}</p><p class="meta">rhzuccarelli.github.io/ComposerFieldGuide</p></div>`;
+ pages.forEach((pg) => root.appendChild(pg)); // document order = page order
  const total = pages.length;
  pages.forEach((pg, i) => {
+  const verso = i % 2 === 1;
+  pg.classList.add(verso ? 'verso' : 'recto');
+  pg.style.setProperty('--ml', (verso ? LY.mo : LY.mi) + 'px');
+  pg.style.setProperty('--mr', (verso ? LY.mi : LY.mo) + 'px');
+  if (showGrid) pg.insertAdjacentHTML('afterbegin', gridOverlay(LK, LY, verso, PW, lines));
   if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
-  // the top stays free; name, revision and page number sit in the footer
+  // the top stays free; name, revision and page number sit in the footer, the number at the outer edge
   pg.querySelector('.ph').innerHTML = '';
   pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)} · <span class="m">${V.code} · Rev. ${V.rev}</span></span><span class="m">${String(i + 1).padStart(2, '0')}/${total}</span>`;
  });
  document.body.dataset.pages = total;
- document.title = `${V.title} · ${SZ.label}`;
+ document.title = `${V.title} · ${SZ.label} · ${LY.name}`;
+}
+// ?grid: margins and columns in red, the 12 px lines in blue
+function gridOverlay(LK, LY, verso, PW, lines) {
+ const l = verso ? LY.mo : LY.mi, r = PW - (verso ? LY.mi : LY.mo), meas = r - l;
+ const xs = [l, r];
+ if (LK === 'hang') xs.push(l + 48);
+ else if (LK === 'cols') xs.push(l + (meas - 12) / 2, l + (meas + 12) / 2);
+ else if (LK === 'canon') xs.push(verso ? l - 12 : r + 12);
+ else xs.push(l + 36);
+ const H = LY.mt + lines * 12;
+ let s = '';
+ for (let y = LY.mt; y <= H + 0.1; y += 12) s += `<i style="left:${l}px;width:${meas}px;top:${y}px;height:0;border-top:.5px solid rgba(40,90,200,.35)"></i>`;
+ xs.forEach((x, k) => { s += `<i style="left:${x}px;top:0;bottom:0;width:0;border-left:.5px solid rgba(200,40,40,${k < 2 ? .7 : .4})"></i>`; });
+ s += `<i style="left:${l}px;width:${meas}px;top:${LY.mt}px;height:${lines * 12}px;background:rgba(200,40,40,.04)"></i>`;
+ return `<div class="gov">${s}</div>`;
 }
 
-function toolbar(D, sizeKey) {
+function toolbar(D, sizeKey, LK) {
  const bar = document.createElement('div'); bar.className = 'pbar';
  const cur = (k) => k === sizeKey ? ' aria-current="page"' : '';
+ const keep = (k, v) => { const p = new URLSearchParams(location.search); p.set(k, v); return '?' + p.toString(); };
  bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
-  <span class="grp"><span class="meta">Page</span><a href="?booklet=b7"${cur('b7')}>Passport</a><a href="?booklet=a6"${cur('a6')}>A6</a></span>
+  <span class="grp"><span class="meta">Page</span><a href="${keep('booklet', 'b7')}"${cur('b7')}>Passport</a><a href="${keep('booklet', 'a6')}"${cur('a6')}>A6</a></span>
+  <span class="grp"><span class="meta">Grid</span>${Object.entries(LAYOUTS).map(([k, v]) => `<a href="${keep('layout', k)}"${k === LK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
   <a class="btn on" href="?#export">Export to PDF</a>
   <button class="btn" onclick="window.print()">Print</button>
-  <p class="meta how">One booklet page per sheet. For signatures to fold, use Export to PDF.</p>`;
+  <p class="meta how">${LAYOUTS[LK].note} Add <span class="m">&amp;grid</span> to the address to see the grid.</p>`;
  document.body.insertBefore(bar, document.body.firstChild);
 }
 })();

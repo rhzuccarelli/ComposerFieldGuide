@@ -122,10 +122,10 @@ body.booklet .sheet{display:none}
    Header on the third line from the top, footer one line under the body. Type 28/36, 14/24, 8.5/12, 7/12. */
 .pg{width:var(--pw,88mm);height:var(--ph,125mm);background:var(--paper);position:relative;overflow:hidden;font-size:8.5px;line-height:12px;break-after:page}
 .pg:last-child{break-after:auto}
-.pg .ph,.pg .pb,.pg .pf{position:absolute;left:36px;right:36px}
-.pg .ph{top:24px;font:7px/12px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
-.pg .pb{top:48px;height:var(--pb,372px);overflow:hidden}
-.pg .pf{top:calc(48px + var(--pb,372px) + 6px);border-top:.5px solid var(--hair);padding-top:5.5px;font-size:7px;line-height:12px;color:var(--muted);display:flex;justify-content:space-between}
+.pg .ph,.pg .pb,.pg .pf{position:absolute;left:var(--ml,36px);right:var(--mr,36px)}
+.pg .ph{top:calc(var(--mt,48px) - 24px);font:7px/12px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
+.pg .pb{top:var(--mt,48px);height:var(--pb,372px);overflow:hidden}
+.pg .pf{top:calc(var(--mt,48px) + var(--pb,372px) + 6px);border-top:.5px solid var(--hair);padding-top:5.5px;font-size:7px;line-height:12px;color:var(--muted);display:flex;justify-content:space-between}
 .pg .blk{margin-bottom:12px}
 .pg p{margin:0}
 .pg .m{font-size:8.5px}
@@ -164,6 +164,54 @@ body.booklet .sheet{display:none}
 .pg .lmr .y{font-family:var(--mono)}
 /* ?grid shows the module grid, to check the layout */
 .showgrid .pg{background-image:linear-gradient(90deg,transparent 35.5px,rgba(200,40,40,.5) 35.5px,rgba(200,40,40,.5) 36px,transparent 36px,transparent 71.5px,rgba(200,40,40,.3) 71.5px,rgba(200,40,40,.3) 72px,transparent 72px,transparent calc(100% - 36px),rgba(200,40,40,.5) calc(100% - 36px),rgba(200,40,40,.5) calc(100% - 35.5px),transparent calc(100% - 35.5px)),repeating-linear-gradient(180deg,transparent 0,transparent 11.5px,rgba(40,90,200,.25) 11.5px,rgba(40,90,200,.25) 12px)}
+
+
+/* ---------- grid prototypes: ?layout=hang|cols|plate|canon ---------- */
+.pg .gov{position:absolute;inset:0;pointer-events:none;z-index:3}.pg .gov i{position:absolute;display:block}
+/* mirrored pages: the page number sits at the outer edge */
+body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
+/* hanging labels: a 4-module key column */
+.L-hang .pg .row.hl{grid-template-columns:48px 1fr}
+.L-hang .pg .row.hl>.k,.L-hang .pg .hk{font-size:7px;line-height:12px;color:var(--ink);font-weight:500;padding-right:6px}
+.L-hang .pg .hk{position:absolute;left:0;width:48px;margin:0}
+.L-hang .pg .blk.mus{position:relative}
+.L-hang .pg .hk+svg{margin-left:48px}
+.L-hang .pg svg.notation.pocket{margin-left:48px}
+.L-hang .pg .blk.mus+.blk .row,.L-hang .pg .blk.mus+.blk:not(.mus) .row{grid-template-columns:48px 1fr}
+.L-hang .pg .sp-h,.L-hang .pg .bh{grid-template-columns:48px 1fr}
+.L-hang .pg .fm{margin-left:48px}
+.L-hang .pg .row{grid-template-columns:48px 1fr}
+/* two columns: 1-module gutter; music across the measure */
+.L-cols .pg .pair{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.L-cols .pg .pair .row{grid-template-columns:0 1fr}
+.L-cols .pg ul,.L-canon .pg ul{padding-left:12px}
+.L-cols .pg svg.notation.pocket{margin-left:0}
+.L-cols .pg .fm{margin-left:0}
+.L-cols .pg .sp-h{grid-template-columns:1fr}.L-cols .pg .sp-h .n{padding:0 0 0;display:block}
+.L-cols .pg .blk:not(.pair-wrap) > .row:only-child{grid-template-columns:36px 1fr}
+.L-cols .pg .mus .row,.L-cols .pg .mus+.blk .row{grid-template-columns:0 1fr}
+.L-cols .pg .blk>.row:first-child:has(>.k:empty){grid-template-columns:0 1fr}
+/* plate and text */
+.L-plate .pg .rh{border-top:.5px solid var(--ink);padding-top:5.5px;margin-bottom:12px;font-weight:500}
+.L-plate .pg .rh .m{font-weight:400;margin-right:12px}
+.L-plate .pg.verso .blk:first-child .sp-h{border-top:1.5px solid var(--ink);padding-top:4.5px}
+/* book canon: justified, small-caps heads, numbers in the outer margin */
+.L-canon .pg .pb{overflow:visible}
+.L-canon .pg{overflow:hidden}
+.L-canon .pg .sc{font-variant:small-caps;letter-spacing:.04em;font-weight:500;margin:0}
+.L-canon .pg .row:has(>.k:empty){grid-template-columns:0 1fr}
+.L-canon .pg .row:has(>.k:empty)>span:last-child{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.L-canon .pg .sp-h{display:block;position:relative}
+.L-canon .pg .sp-h .n{position:absolute;top:0;padding-top:7px;width:48px}
+.L-canon .pg.recto .sp-h .n{left:calc(100% + 12px)}
+.L-canon .pg.verso .sp-h .n{right:calc(100% + 12px);text-align:right}
+.L-canon .pg .fm{margin-left:0}
+.L-canon .pg svg.notation.pocket{margin-left:0}
+.L-canon .pg .ct{font-size:14px;font-style:normal}
+.L-canon .pg .sp-h i{font-style:italic}
+.L-canon .pg .pf{border-top:0;justify-content:center;gap:12px}
+.L-canon .pg.verso .pf,.L-canon .pg.recto .pf{flex-direction:column;align-items:center;text-align:center;row-gap:0}
+.L-canon .pg .pf>span:first-child{order:2}
 
 /* print: the paper is the paper */
 @media print{.pg{background:#fff}.pbar{display:none !important}}
