@@ -171,7 +171,7 @@ function scaleStaff(spec, opt = {}) {
   const [name, ns] = spec.split('|');
   const notes = ns.trim().split(/\s+/).map((t) => Object.assign(parseNote(t.replace('*', '')), { mark: t.endsWith('*') }));
   const FW = figW(opt), root = notes[0], gap = Math.min(opt.bar ? opt.bar / 2 : 60, (FW - 122) / Math.max(1, notes.length - 1));
-  let st = staffLines(FW - 2), txt = `<text class="n-sym l" x="${opt.bar ? CLEF : 0}" y="22">${esc(pretty(name))}</text>`;
+  let st = staffLines(FW - 2), txt = `<text class="n-sym l" x="0" y="22">${esc(pretty(name))}</text>`;
   notes.forEach((n, i) => {
     const x = CLEF + 24 + i * gap;
     st += blackNote(n, x);
@@ -751,7 +751,7 @@ const SIZES = {
 const LAYOUTS = {
  base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
  hang: { name: 'Hanging labels', note: 'Mirrored margins. Field labels hang in a 4-module column beside the text; music starts at the text edge.', mi: 24, mo: 36, mt: 48, mb: 48 },
- cols: { name: 'Two columns', note: 'Built from the staff: a 2-module key for the clef, two 10-module columns and a 1-module gutter. Bars of 5¼ modules, so the middle barline sits on the axis of the gutter and the staff closes on the margin.', mi: 24, measure: 276, bar: 157.5, mt: 48, mb: 48 },
+ cols: { name: 'Two columns', note: 'Built from the staff, which starts with the text at the margin: clef 2 modules, bars 5. Column A 11 modules, gutter 1, column B 10. The middle barline is column B\'s edge; the last barline is the margin.', mi: 24, measure: 264, bar: 150, mt: 48, mb: 48 },
  plate: { name: 'Plate and text', note: 'Every progression opens on a spread: music on the left page, words on the right, as in a field guide. Spare pages become staff paper.', mi: 24, mo: 36, mt: 48, mb: 48 },
  canon: { name: 'Book canon', note: 'Classic proportions: narrow inner and top margins, wide outer and bottom. Justified text, small-caps heads, numbers in the outer margin.', mi: 24, mo: 48, mt: 36, mb: 72 }
 };
@@ -906,7 +906,7 @@ function gridOverlay(LK, LY, verso, PW, lines) {
  const l = verso ? LY.mo : LY.mi, r = PW - (verso ? LY.mi : LY.mo), meas = r - l;
  const xs = [l, r];
  if (LK === 'hang') xs.push(l + 48);
- else if (LK === 'cols') xs.push(l + 24, l + 144, l + 150, l + 156); // key, column A, gutter axis, column B
+ else if (LK === 'cols') xs.push(l + 24, l + 84, l + 132, l + 144, l + 204); // clef, barlines and the gutter
  else if (LK === 'canon') xs.push(verso ? l - 12 : r + 12);
  else xs.push(l + 36);
  const H = LY.mt + lines * 12;
