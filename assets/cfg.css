@@ -181,16 +181,17 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 .L-hang .pg .sp-h,.L-hang .pg .bh{grid-template-columns:48px 1fr}
 .L-hang .pg .fm{margin-left:48px}
 .L-hang .pg .row{grid-template-columns:48px 1fr}
-/* two columns: 1-module gutter; music across the measure */
-.L-cols .pg .pair{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+/* two columns, built from the staff: a 2-module key for the clef and numbers, two 10-module columns, a 1-module gutter.
+   The staff runs from the margin to the margin: clef in the key, bar 1 starts with column A, the middle barline sits on the axis of the gutter. */
+.L-cols .pg .row,.L-cols .pg .sp-h,.L-cols .pg .bh,.L-cols .pg .lmr{grid-template-columns:24px 1fr}
+.L-cols .pg .solf{grid-template-columns:24px repeat(7,1fr)}
+.L-cols .pg .pair{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding-left:24px}
 .L-cols .pg .pair .row{grid-template-columns:0 1fr}
-.L-cols .pg ul,.L-canon .pg ul{padding-left:12px}
+.L-cols .pg ul{padding-left:12px}
 .L-cols .pg svg.notation.pocket{margin-left:0}
-.L-cols .pg .fm{margin-left:0}
-.L-cols .pg .sp-h{grid-template-columns:1fr}.L-cols .pg .sp-h .n{padding:0 0 0;display:block}
-.L-cols .pg .blk:not(.pair-wrap) > .row:only-child{grid-template-columns:36px 1fr}
-.L-cols .pg .mus .row,.L-cols .pg .mus+.blk .row{grid-template-columns:0 1fr}
-.L-cols .pg .blk>.row:first-child:has(>.k:empty){grid-template-columns:0 1fr}
+.L-cols .pg .fm{margin-left:24px}
+.L-cols .pg .hk{margin:0 0 0 24px;font-weight:500}
+.L-cols .pg .sp-h .n,.L-cols .pg .row>.k .m,.L-cols .pg .bh .n,.L-cols .pg .chap>.n{font-size:7px}
 /* plate and text */
 .L-plate .pg .rh{border-top:.5px solid var(--ink);padding-top:5.5px;margin-bottom:12px;font-weight:500}
 .L-plate .pg .rh .m{font-weight:400;margin-right:12px}

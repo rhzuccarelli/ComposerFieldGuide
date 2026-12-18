@@ -101,7 +101,8 @@ function staff(bars, opt = {}) {
   const clefW = P ? 60 : 40, lines = [];
   for (let i = 0; i < bars.length; i += per) lines.push(bars.slice(i, i + per));
   const lineH = P ? 180 : 116, dy = P ? 29 : 0;
-  const width = P ? clefW + per * 120 + 2 : (opt.width || 560);
+  // opt.bar: bar width in units, so a page grid can stretch the staff to its measure (the clef stays 60)
+  const width = P ? clefW + per * (opt.bar || 120) + (opt.bar ? 0 : 2) : (opt.width || 560);
   const ySym = P ? 22 : 12, yRom = P ? 142 : BOT + 34, ySol = P ? 172 : BOT + 48;
   let svg = '';
   lines.forEach((line, li) => {
@@ -135,7 +136,7 @@ function staff(bars, opt = {}) {
    Same 542-unit width and 30-unit module as the pocket staff (12 px at 0.4 px a unit), so they sit on the booklet grid.
    Each function returns one SVG per line of music, so the booklet can break between lines. */
 const BLACK = 'M4.023 5.185C7.715 5.185,12.237 1.784,12.237 -1.742C12.237 -3.858,10.578 -5.185,8.213 -5.185C3.651 -5.185,0 -1.825,0 1.742C0 3.899,1.784 5.185,4.023 5.185Z';
-const W = 542, CLEF = 60, BAR = 120, DY = 29;
+const W = 542, CLEF = 60, BAR0 = 120, DY = 29;
 // degree of a note above a root: "1", "♭3", "♯4"…
 function degree(root, n) {
   const d = ((n.step - root.step) % 7 + 7) % 7;
@@ -144,9 +145,11 @@ function degree(root, n) {
   const off = ((semis - MAJ + 18) % 12) - 6;
   return (off < 0 ? '♭'.repeat(-off) : '♯'.repeat(off)) + (d + 1);
 }
-const svgWrap = (inner, h, label, pocket) => {
-  const size = pocket ? ` width="${(W * 0.4).toFixed(1)}" height="${(h * 0.4).toFixed(1)}"` : '';
-  return `<svg class="notation fig${pocket ? ' pocket' : ''}" viewBox="0 0 ${W} ${h}"${size} role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1.25">${inner}</g></svg>`;
+// opt.bar stretches a figure the same way as the staff: width = clef + 4 bars
+const figW = (o) => o && o.bar ? CLEF + 4 * o.bar : W;
+const svgWrap = (inner, h, label, pocket, w = W) => {
+  const size = pocket ? ` width="${(w * 0.4).toFixed(1)}" height="${(h * 0.4).toFixed(1)}"` : '';
+  return `<svg class="notation fig${pocket ? ' pocket' : ''}" viewBox="0 0 ${w} ${h}"${size} role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1.25">${inner}</g></svg>`;
 };
 const staffLines = (end) => {
   let s = '';
@@ -167,8 +170,8 @@ const finalBar = (x) => `<path d="M${x - 5} ${TOP}V${BOT}"/><rect class="g" x="$
 function scaleStaff(spec, opt = {}) {
   const [name, ns] = spec.split('|');
   const notes = ns.trim().split(/\s+/).map((t) => Object.assign(parseNote(t.replace('*', '')), { mark: t.endsWith('*') }));
-  const root = notes[0], gap = Math.min(60, 420 / Math.max(1, notes.length - 1));
-  let st = staffLines(W - 2), txt = `<text class="n-sym l" x="0" y="22">${esc(pretty(name))}</text>`;
+  const FW = figW(opt), root = notes[0], gap = Math.min(opt.bar ? opt.bar / 2 : 60, (FW - 122) / Math.max(1, notes.length - 1));
+  let st = staffLines(FW - 2), txt = `<text class="n-sym l" x="${opt.bar ? CLEF : 0}" y="22">${esc(pretty(name))}</text>`;
   notes.forEach((n, i) => {
     const x = CLEF + 24 + i * gap;
     st += blackNote(n, x);
@@ -176,8 +179,8 @@ function scaleStaff(spec, opt = {}) {
     txt += `<text class="n-rom" x="${cx}" y="136">${dg}</text>`;
     if (n.mark) txt += `<rect x="${cx - 15}" y="119" width="30" height="24"/>`;
   });
-  st += finalBar(W - 2);
-  return [svgWrap(`${txt}<g transform="translate(0 ${DY})">${st}</g>`, 150, `${pretty(name)}: ${notes.map((n) => pretty(n.letter + n.acc)).join(' ')}`, opt.pocket)];
+  st += finalBar(FW - 2);
+  return [svgWrap(`${txt}<g transform="translate(0 ${DY})">${st}</g>`, 150, `${pretty(name)}: ${notes.map((n) => pretty(n.letter + n.acc)).join(' ')}`, opt.pocket, FW)];
 }
 
 // "Am7: A4 C5 E5 . | D7: F#5 . . ." → bars of {sym, toks}
@@ -188,7 +191,7 @@ const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) 
 
 // A sung line: stemless notes in time slots (a dot is a rest), chord symbol over each bar, solfège under each note.
 function voiceLine(spec, opt = {}) {
-  const bars = parseBars(spec);
+  const bars = parseBars(spec), BAR = opt.bar || BAR0, FW = figW(opt);
   return chunk(bars, 4).map((line, li, lines) => {
     let st = '', txt = '';
     const end = CLEF + line.length * BAR;
@@ -204,7 +207,7 @@ function voiceLine(spec, opt = {}) {
       const last = li === lines.length - 1 && j === line.length - 1;
       st += last ? finalBar(x0 + BAR) : `<path d="M${x0 + BAR} ${TOP}V${BOT}"/>`;
     });
-    return svgWrap(`${txt}<g transform="translate(0 ${DY})">${staffLines(end)}${st}</g>`, 150, 'Voice: ' + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => pretty(t.replace(/\d/, ''))).join(' ')).join(' | '), opt.pocket);
+    return svgWrap(`${txt}<g transform="translate(0 ${DY})">${staffLines(end)}${st}</g>`, 150, 'Voice: ' + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => pretty(t.replace(/\d/, ''))).join(' ')).join(' | '), opt.pocket, FW);
   });
 }
 
@@ -221,7 +224,7 @@ function parseTab(tok, kind) {
 }
 function tab(spec, kind, opt = {}) {
   const T = TUNING[kind], G = 18, top = 45, nS = T.names.length, bot = top + (nS - 1) * G;
-  const H = opt.pocket ? (kind === 'bass' ? 120 : 150) : bot + 15, bars = parseBars(spec);
+  const H = opt.pocket ? (kind === 'bass' ? 120 : 150) : bot + 15, bars = parseBars(spec), BAR = opt.bar || BAR0, FW = figW(opt);
   // flatten to find where each slide goes
   const ev = [];
   bars.forEach((b, bi) => b.toks.forEach((t, i) => { if (t !== '.') ev.push({ bi, i, n: b.toks.length, notes: parseTab(t, kind) }); }));
@@ -256,7 +259,7 @@ function tab(spec, kind, opt = {}) {
       });
     });
     const label = (kind === 'bass' ? 'Bass tab: ' : 'Guitar tab: ') + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => parseTab(t, kind).map((n) => midiName(n.midi)).join('+')).join(' ')).join(' | ');
-    return svgWrap(`${g}${txt}`, H, label, opt.pocket);
+    return svgWrap(`${g}${txt}`, H, label, opt.pocket, FW);
   });
 }
 const midiName = (m) => pretty(SHARP_NAMES[m % 12]) + (Math.floor(m / 12) - 1);
@@ -748,7 +751,7 @@ const SIZES = {
 const LAYOUTS = {
  base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
  hang: { name: 'Hanging labels', note: 'Mirrored margins. Field labels hang in a 4-module column beside the text; music starts at the text edge.', mi: 24, mo: 36, mt: 48, mb: 48 },
- cols: { name: 'Two columns', note: 'Mirrored margins. Music spans the measure; the words sit in two columns of 10 modules with a 1-module gutter, paired side by side.', mi: 24, mo: 36, mt: 48, mb: 48 },
+ cols: { name: 'Two columns', note: 'Built from the staff: a 2-module key for the clef, two 10-module columns and a 1-module gutter. Bars of 5¼ modules, so the middle barline sits on the axis of the gutter and the staff closes on the margin.', mi: 24, measure: 276, bar: 157.5, mt: 48, mb: 48 },
  plate: { name: 'Plate and text', note: 'Every progression opens on a spread: music on the left page, words on the right, as in a field guide. Spare pages become staff paper.', mi: 24, mo: 36, mt: 48, mb: 48 },
  canon: { name: 'Book canon', note: 'Classic proportions: narrow inner and top margins, wide outer and bottom. Justified text, small-caps heads, numbers in the outer margin.', mi: 24, mo: 48, mt: 36, mb: 72 }
 };
@@ -764,7 +767,10 @@ function booklet(D, all, byId, asWritten) {
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
  // the page grid: a 12 px module, the line of pocket-body. The body is a whole number of lines between the top and bottom margins
- const pxmm = 96 / 25.4, PW = SZ.w * pxmm, lines = Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
+ const pxmm = 96 / 25.4, PW = SZ.w * pxmm;
+ // a layout with a fixed measure gives the rest of the width to the outer margin
+ if (LY.measure) LY.mo = PW - LY.mi - LY.measure;
+ const lines = Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
  document.body.style.setProperty('--pb', lines * 12 + 'px');
  document.body.style.setProperty('--mt', LY.mt + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
@@ -788,10 +794,11 @@ function booklet(D, all, byId, asWritten) {
  // a field: its label and its words, set the way the layout sets them
  const label = (l) => LK === 'canon' ? `<p class="sc">${l}</p>` : row('', `<b>${l}</b>`);
  const field = (l, v) => LK === 'hang' ? `<div class="row hl"><span class="k">${l}</span><span>${list(v)}</span></div>` : label(l) + row('', list(v));
+ const NO = LY.bar ? { pocket: true, bar: LY.bar } : { pocket: true }; // notation options: the bar width follows the grid
  const musicField = (s, k, l, out) => {
-  const svgs = FIGS[k] ? FIGS[k].get(s, { pocket: true }) : [];
+  const svgs = FIGS[k] ? FIGS[k].get(s, NO) : [];
   if (!svgs.length) return false;
-  out.push(blk((LK === 'hang' ? `<p class="hk">${l}</p>` : label(l)) + svgs[0], false, 'mus'));
+  out.push(blk((LK === 'hang' || LK === 'cols' ? `<p class="hk">${l}</p>` : label(l)) + svgs[0], false, 'mus'));
   svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
   out.push(blk(LK === 'hang' ? row('', list(s[k])) : row('', list(s[k]))));
   return true;
@@ -800,7 +807,7 @@ function booklet(D, all, byId, asWritten) {
  const head = (s) => `<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>`;
  const progression = (s) => {
   const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
-  const line = (c, i) => C.staff(c, { pocket: true, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
+  const line = (c, i) => C.staff(c, { ...NO, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
   return chunks.map(line);
  };
  const WORDS = ['recognise', 'why', 'yes', 'no', 'drums', 'try', 'alike', 'habitat', 'mine'];
@@ -899,7 +906,7 @@ function gridOverlay(LK, LY, verso, PW, lines) {
  const l = verso ? LY.mo : LY.mi, r = PW - (verso ? LY.mi : LY.mo), meas = r - l;
  const xs = [l, r];
  if (LK === 'hang') xs.push(l + 48);
- else if (LK === 'cols') xs.push(l + (meas - 12) / 2, l + (meas + 12) / 2);
+ else if (LK === 'cols') xs.push(l + 24, l + 144, l + 150, l + 156); // key, column A, gutter axis, column B
  else if (LK === 'canon') xs.push(verso ? l - 12 : r + 12);
  else xs.push(l + 36);
  const H = LY.mt + lines * 12;
