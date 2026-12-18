@@ -756,6 +756,7 @@ const LAYOUTS = {
 const FOLIOS = {
  rule: { name: 'Rule', note: 'A hairline over the footer: series, volume, code and revision; the page number at the outer edge.' },
  num: { name: 'Number', note: 'Only the page number, at the outer corner of the foot. Nothing else.' },
+ centre: { name: 'Centred', note: 'Only the page number, centred under the text block. Nothing else.' },
  series: { name: 'Series', note: 'Page number and Composer Field Guide at the foot, no line.' },
  chapter: { name: 'Chapter', note: 'Page number and the chapter at the foot, no line.' },
  head: { name: 'Running head', note: 'The chapter at the top outer corner; the page number alone at the foot.' },

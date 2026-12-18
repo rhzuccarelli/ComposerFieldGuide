@@ -188,6 +188,7 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 /* folios: ?folio=num|series|chapter|head|book drop the hairline; the running head sits one line above the text, at the outer corner */
 body:not(.F-rule) .pg .pf{border-top:0;padding-top:6px}
 .pg.recto .ph{justify-content:flex-end}
+.F-centre .pg .pf{justify-content:center}.F-centre .pg .pf>span:first-child{display:none}
 .pg .ph span{font-family:var(--sans);color:var(--muted)}
 .pg .ph .m{font-family:var(--mono);font-size:7px}
 
