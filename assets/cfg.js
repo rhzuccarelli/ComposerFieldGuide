@@ -760,6 +760,7 @@ const MARKS = {
  icon: { name: 'Pictogram + label', note: 'A pictogram before each label; points marked with a dash.' },
  iconly: { name: 'Pictogram only', note: 'No label: the pictogram hangs at the column edge like a bullet and the text starts beside it.' },
  runin: { name: 'Dictionary', note: 'Run in, as in a dictionary: the label in bold and the text starts beside it, in the same paragraph; points numbered 1, 2, 3.' },
+ margin: { name: 'Dictionary, pictogram in the margin', note: 'The dictionary run-in, with the pictogram hanging outside the text: in the page margin beside the first column, in the gutter beside the second.' },
  dict: { name: 'Dictionary + pictogram', note: 'Run in, as in a dictionary: pictogram, label in bold, then the text in the same paragraph, points numbered 1, 2, 3.' }
 };
 // Pictograms for the fields: 12-unit line drawings, 1 unit of ink, square ends, drawn to sit on the 12 px line.
@@ -836,7 +837,7 @@ function booklet(D, all, byId, asWritten) {
  B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
   `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
- if (['icon', 'iconly', 'dict'].includes(XK)) B(bh('02', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
+ if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('02', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  // a field: its label and its words, set the way the layout sets them
@@ -844,17 +845,17 @@ function booklet(D, all, byId, asWritten) {
  // run-in points for the dictionary: 1 … 2 … 3 …, numbers in OCR B
  const inline = (v) => Array.isArray(v) ? v.map((x, i) => `<span class="m">${i + 1}</span>&nbsp;${md(x)}`).join(' ') : md(v);
  const label = (k) => row('', XK === 'icon' ? `<b>${picto(k, LABEL[k])}${LABEL[k]}</b>` : `<b>${LABEL[k]}</b>`);
- const field = (k, v) => XK === 'dict' || XK === 'runin' ? row('', `<p class="dict">${XK === 'dict' ? picto(k, LABEL[k]) : ''}<b>${LABEL[k]}.</b> ${inline(v)}</p>`)
+ const field = (k, v) => XK === 'dict' || XK === 'runin' || XK === 'margin' ? row('', `<p class="dict">${XK !== 'runin' ? picto(k, LABEL[k]) : ''}<b>${LABEL[k]}.</b> ${inline(v)}</p>`)
   : XK === 'iconly' ? `<div class="icr">${picto(k, LABEL[k])}<div>${list(v)}</div></div>`
   : label(k) + row('', list(v));
  const NO = LY.bar ? { pocket: true, bar: LY.bar } : { pocket: true }; // notation options: the bar width follows the grid
  const musicField = (s, k, l, out) => {
   const svgs = FIGS[k] ? FIGS[k].get(s, NO) : [];
   if (!svgs.length) return false;
-  const pic = XK === 'icon' || XK === 'iconly' || XK === 'dict' ? picto(k, l) : '';
+  const pic = ['icon', 'iconly', 'dict', 'margin'].includes(XK) ? picto(k, l) : '';
   out.push(blk((LK === 'cols' ? `<p class="hk">${pic}${l}</p>` : label(k)) + svgs[0], false, 'mus'));
   svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
-  out.push(blk(XK === 'dict' || XK === 'runin' ? row('', `<p class="dict">${inline(s[k])}</p>`) : XK === 'iconly' ? `<div class="icr"><span></span><div>${list(s[k])}</div></div>` : row('', list(s[k]))));
+  out.push(blk(XK === 'dict' || XK === 'runin' || XK === 'margin' ? row('', `<p class="dict">${inline(s[k])}</p>`) : XK === 'iconly' ? `<div class="icr"><span></span><div>${list(s[k])}</div></div>` : row('', list(s[k]))));
   return true;
  };
  const has = (s, k) => s[k] && s[k] !== '—';
