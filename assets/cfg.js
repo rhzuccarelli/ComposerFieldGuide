@@ -778,7 +778,14 @@ function booklet(D, all, byId, asWritten) {
  // a layout with a fixed measure gives the rest of the width to the outer margin
  if (LY.measure) LY.mo = PW - LY.mi - LY.measure;
  // canon: a text block of whole modules, the rest of the page shared inner 2 : outer 4 and top 3 : bottom 6
- if (LY.canon) { const PH = SZ.h * pxmm, sx = (PW - LY.measure) / 6, sy = (PH - LY.lines * 12) / 9; Object.assign(LY, { mi: 2 * sx, mo: 4 * sx, mt: 3 * sy, mb: 6 * sy }); }
+ // ?margins=: canon (above); a1, the same sides with a taller text block and the bottom a little less than the top; eq, all four margins equal
+ const MK = LY.canon && ['a1', 'eq'].includes(q.get('margins')) ? q.get('margins') : 'canon';
+ if (LY.canon) {
+  const PH = SZ.h * pxmm;
+  if (MK === 'eq') { const e = (PW - LY.measure) / 2; LY.lines = Math.floor((PH - 2 * e) / 12); const v = (PH - LY.lines * 12) / 2; Object.assign(LY, { mi: e, mo: e, mt: v, mb: v }); }
+  else if (MK === 'a1') { const sx = (PW - LY.measure) / 6; LY.lines = 30; const v = PH - LY.lines * 12; Object.assign(LY, { mi: 2 * sx, mo: 4 * sx, mt: v * 0.54, mb: v * 0.46 }); }
+  else { const sx = (PW - LY.measure) / 6, sy = (PH - LY.lines * 12) / 9; Object.assign(LY, { mi: 2 * sx, mo: 4 * sx, mt: 3 * sy, mb: 6 * sy }); }
+ }
  const lines = LY.lines || Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
  document.body.style.setProperty('--pb', lines * 12 + 'px');
  document.body.style.setProperty('--mt', LY.mt + 'px');
