@@ -101,7 +101,8 @@ function staff(bars, opt = {}) {
   const clefW = P ? 60 : 40, lines = [];
   for (let i = 0; i < bars.length; i += per) lines.push(bars.slice(i, i + per));
   const lineH = P ? 180 : 116, dy = P ? 29 : 0;
-  const width = P ? clefW + per * 120 + 2 : (opt.width || 560);
+  // opt.bar: bar width in units, so a page grid can stretch the staff to its measure (the clef stays 60)
+  const width = P ? clefW + per * (opt.bar || 120) + (opt.bar ? 0 : 2) : (opt.width || 560);
   const ySym = P ? 22 : 12, yRom = P ? 142 : BOT + 34, ySol = P ? 172 : BOT + 48;
   let svg = '';
   lines.forEach((line, li) => {
@@ -135,7 +136,7 @@ function staff(bars, opt = {}) {
    Same 542-unit width and 30-unit module as the pocket staff (12 px at 0.4 px a unit), so they sit on the booklet grid.
    Each function returns one SVG per line of music, so the booklet can break between lines. */
 const BLACK = 'M4.023 5.185C7.715 5.185,12.237 1.784,12.237 -1.742C12.237 -3.858,10.578 -5.185,8.213 -5.185C3.651 -5.185,0 -1.825,0 1.742C0 3.899,1.784 5.185,4.023 5.185Z';
-const W = 542, CLEF = 60, BAR = 120, DY = 29;
+const W = 542, CLEF = 60, BAR0 = 120, DY = 29;
 // degree of a note above a root: "1", "♭3", "♯4"…
 function degree(root, n) {
   const d = ((n.step - root.step) % 7 + 7) % 7;
@@ -144,9 +145,11 @@ function degree(root, n) {
   const off = ((semis - MAJ + 18) % 12) - 6;
   return (off < 0 ? '♭'.repeat(-off) : '♯'.repeat(off)) + (d + 1);
 }
-const svgWrap = (inner, h, label, pocket) => {
-  const size = pocket ? ` width="${(W * 0.4).toFixed(1)}" height="${(h * 0.4).toFixed(1)}"` : '';
-  return `<svg class="notation fig${pocket ? ' pocket' : ''}" viewBox="0 0 ${W} ${h}"${size} role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1.25">${inner}</g></svg>`;
+// opt.bar stretches a figure the same way as the staff: width = clef + 4 bars
+const figW = (o) => o && o.bar ? CLEF + 4 * o.bar : W;
+const svgWrap = (inner, h, label, pocket, w = W) => {
+  const size = pocket ? ` width="${(w * 0.4).toFixed(1)}" height="${(h * 0.4).toFixed(1)}"` : '';
+  return `<svg class="notation fig${pocket ? ' pocket' : ''}" viewBox="0 0 ${w} ${h}"${size} role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#111" stroke-width="1.25">${inner}</g></svg>`;
 };
 const staffLines = (end) => {
   let s = '';
@@ -167,8 +170,8 @@ const finalBar = (x) => `<path d="M${x - 5} ${TOP}V${BOT}"/><rect class="g" x="$
 function scaleStaff(spec, opt = {}) {
   const [name, ns] = spec.split('|');
   const notes = ns.trim().split(/\s+/).map((t) => Object.assign(parseNote(t.replace('*', '')), { mark: t.endsWith('*') }));
-  const root = notes[0], gap = Math.min(60, 420 / Math.max(1, notes.length - 1));
-  let st = staffLines(W - 2), txt = `<text class="n-sym l" x="0" y="22">${esc(pretty(name))}</text>`;
+  const FW = figW(opt), root = notes[0], gap = Math.min(opt.bar ? opt.bar / 2 : 60, (FW - 122) / Math.max(1, notes.length - 1));
+  let st = staffLines(FW - 2), txt = `<text class="n-sym l" x="0" y="22">${esc(pretty(name))}</text>`;
   notes.forEach((n, i) => {
     const x = CLEF + 24 + i * gap;
     st += blackNote(n, x);
@@ -176,8 +179,8 @@ function scaleStaff(spec, opt = {}) {
     txt += `<text class="n-rom" x="${cx}" y="136">${dg}</text>`;
     if (n.mark) txt += `<rect x="${cx - 15}" y="119" width="30" height="24"/>`;
   });
-  st += finalBar(W - 2);
-  return [svgWrap(`${txt}<g transform="translate(0 ${DY})">${st}</g>`, 150, `${pretty(name)}: ${notes.map((n) => pretty(n.letter + n.acc)).join(' ')}`, opt.pocket)];
+  st += finalBar(FW - 2);
+  return [svgWrap(`${txt}<g transform="translate(0 ${DY})">${st}</g>`, 150, `${pretty(name)}: ${notes.map((n) => pretty(n.letter + n.acc)).join(' ')}`, opt.pocket, FW)];
 }
 
 // "Am7: A4 C5 E5 . | D7: F#5 . . ." → bars of {sym, toks}
@@ -188,7 +191,7 @@ const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) 
 
 // A sung line: stemless notes in time slots (a dot is a rest), chord symbol over each bar, solfège under each note.
 function voiceLine(spec, opt = {}) {
-  const bars = parseBars(spec);
+  const bars = parseBars(spec), BAR = opt.bar || BAR0, FW = figW(opt);
   return chunk(bars, 4).map((line, li, lines) => {
     let st = '', txt = '';
     const end = CLEF + line.length * BAR;
@@ -204,7 +207,7 @@ function voiceLine(spec, opt = {}) {
       const last = li === lines.length - 1 && j === line.length - 1;
       st += last ? finalBar(x0 + BAR) : `<path d="M${x0 + BAR} ${TOP}V${BOT}"/>`;
     });
-    return svgWrap(`${txt}<g transform="translate(0 ${DY})">${staffLines(end)}${st}</g>`, 150, 'Voice: ' + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => pretty(t.replace(/\d/, ''))).join(' ')).join(' | '), opt.pocket);
+    return svgWrap(`${txt}<g transform="translate(0 ${DY})">${staffLines(end)}${st}</g>`, 150, 'Voice: ' + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => pretty(t.replace(/\d/, ''))).join(' ')).join(' | '), opt.pocket, FW);
   });
 }
 
@@ -221,7 +224,7 @@ function parseTab(tok, kind) {
 }
 function tab(spec, kind, opt = {}) {
   const T = TUNING[kind], G = 18, top = 45, nS = T.names.length, bot = top + (nS - 1) * G;
-  const H = opt.pocket ? (kind === 'bass' ? 120 : 150) : bot + 15, bars = parseBars(spec);
+  const H = opt.pocket ? (kind === 'bass' ? 120 : 150) : bot + 15, bars = parseBars(spec), BAR = opt.bar || BAR0, FW = figW(opt);
   // flatten to find where each slide goes
   const ev = [];
   bars.forEach((b, bi) => b.toks.forEach((t, i) => { if (t !== '.') ev.push({ bi, i, n: b.toks.length, notes: parseTab(t, kind) }); }));
@@ -256,7 +259,7 @@ function tab(spec, kind, opt = {}) {
       });
     });
     const label = (kind === 'bass' ? 'Bass tab: ' : 'Guitar tab: ') + line.map((b) => b.toks.filter((t) => t !== '.').map((t) => parseTab(t, kind).map((n) => midiName(n.midi)).join('+')).join(' ')).join(' | ');
-    return svgWrap(`${g}${txt}`, H, label, opt.pocket);
+    return svgWrap(`${g}${txt}`, H, label, opt.pocket, FW);
   });
 }
 const midiName = (m) => pretty(SHARP_NAMES[m % 12]) + (Math.floor(m / 12) - 1);
@@ -743,22 +746,109 @@ const SIZES = {
  b7: { w: 88, h: 125, m: 5, label: 'Passport', name: 'B7 passport, 88 × 125 mm' },
  a6: { w: 105, h: 148, m: 6, label: 'A6', name: 'A6, 105 × 148 mm' }
 };
+// Page layouts. ?layout=cols is the two-column grid under study; the default is the one the booklet has always used.
+// Pages are mirrored: a verso (left page) has its inner margin on the right.
+const LAYOUTS = {
+ base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
+ cols: { name: 'Two columns', note: 'Text block in the proportion of the page (20 × 28 modules), margins in the classic ratio inner 2 : top 3 : outer 4 : bottom 6. The staff starts with the text: clef 2 modules, bars 4½. Column A 10 modules, gutter 1, column B 9; the middle barline is column B\'s edge, the last the margin.', measure: 240, lines: 28, canon: true, bar: 135 }
+};
+// Marks: how a field is labelled and its points listed. ?marks= picks one.
+const MARKS = {
+ plain: { name: 'Plain', note: 'Label above, round bullets.' },
+ dash: { name: 'Dash', note: 'Label above, an en dash hanging before each point.' },
+ square: { name: 'Square', note: 'Label above, a small ink square hanging before each point.' },
+ icon: { name: 'Pictogram + label', note: 'A pictogram before each label; points marked with a dash.' },
+ iconly: { name: 'Pictogram only', note: 'No label: the pictogram hangs at the column edge like a bullet and the text starts beside it.' },
+ runin: { name: 'Dictionary', note: 'Run in, as in a dictionary: the label in bold and the text starts beside it, in the same paragraph; points numbered 1, 2, 3.' },
+ margin: { name: 'Dictionary, pictogram in the margin', note: 'The dictionary run-in, with the pictogram hanging outside the text: in the page margin beside the first column, in the gutter beside the second.' },
+ dict: { name: 'Dictionary + pictogram', note: 'Run in, as in a dictionary: pictogram, label in bold, then the text in the same paragraph, points numbered 1, 2, 3.' }
+};
+// Pictograms for the fields: 12-unit line drawings, 1 unit of ink, square ends, drawn to sit on the 12 px line.
+const PICTO = {
+ recognise: '<path d="M1 6C3 2.6 9 2.6 11 6C9 9.4 3 9.4 1 6Z"/><circle cx="6" cy="6" r="1.6" class="f"/>',
+ why: '<circle cx="6" cy="2.8" r="1.2" class="f"/><circle cx="2.8" cy="9" r="1.2" class="f"/><circle cx="9.2" cy="9" r="1.2" class="f"/>',
+ yes: '<path d="M6 1.5V10.5M1.5 6H10.5"/>',
+ no: '<path d="M1.5 6H10.5"/>',
+ drums: '<ellipse cx="6" cy="4.5" rx="4.5" ry="1.6"/><path d="M1.5 4.5V8.5C1.5 10.6 10.5 10.6 10.5 8.5V4.5"/>',
+ scales: '<path d="M1 10.5H4V7.5H7V4.5H10V1.5"/>',
+ bass: '<path d="M2.5 4.5A3.5 3.5 0 1 1 3.5 10.5"/><circle cx="2.8" cy="4.6" r="1.1" class="f"/><circle cx="10.6" cy="3.6" r=".8" class="f"/><circle cx="10.6" cy="6.4" r=".8" class="f"/>',
+ lead: '<path d="M1.8 3C1.8 1.2 10.2 1.2 10.2 3C10.2 6.2 7.4 9.8 6 11C4.6 9.8 1.8 6.2 1.8 3Z"/>',
+ voice: '<path d="M4.5 1.5H7.5V7H4.5Z"/><path d="M2.5 5.5V6.5A3.5 3.5 0 0 0 9.5 6.5V5.5M6 10V11.5"/>',
+ try: '<path d="M1 6H10M7 3L10 6L7 9"/>',
+ alike: '<circle cx="4.3" cy="6" r="3.2"/><circle cx="7.7" cy="6" r="3.2"/>',
+ habitat: '<circle cx="6" cy="6" r="4.8"/><circle cx="6" cy="6" r="1.2" class="f"/>',
+ mine: '<path d="M1.8 10.2L2.4 7.6L8.4 1.6L10.4 3.6L4.4 9.6Z"/>'
+};
+const picto = (k, label) => PICTO[k] ? `<svg class="pic" viewBox="0 0 12 12" width="8" height="8" role="img" aria-label="${label}"><g fill="none" stroke="#111" stroke-width="1" stroke-linecap="square">${PICTO[k]}</g></svg>` : '';
+C.PICTO = PICTO;
+// Fills: how the words of a progression fill the two columns. ?fill= picks one.
+const FILLS = {
+ pairs: { name: 'Pairs', note: 'Fields side by side in fixed pairs; each pair is as tall as its longer field.' },
+ balance: { name: 'Balanced', note: 'Fields in reading order down column A, then column B, split where the two columns come out most even; continues on the next page.' },
+ shortest: { name: 'Shortest first', note: 'Each field goes to whichever column is shorter, as in a masonry grid; continues on the next page.' },
+ span: { name: 'Long across', note: 'Long fields run across both columns; short ones sit side by side.' },
+ flow: { name: 'Dictionary flow', note: 'One continuous text: it runs down the first column and carries on at the top of the second, as in a dictionary. Columns 9½ modules each.' }
+};
+// Separators for the dictionary flow: ?sep= picks one.
+const SEPS = {
+ line: { name: 'Blank line', note: 'A blank line between entries.' },
+ tight: { name: 'Tight', note: 'No space between entries; the bold head starts each one.' },
+ half: { name: 'Half line + rule', note: 'Half a line between entries, a hairline in the middle of it.' },
+ rule: { name: 'Line + rule', note: 'A full line between entries, a hairline in the middle of it; stays on the baseline grid.' },
+ col: { name: 'Column rule', note: 'Tight entries and a hairline down the middle of the gutter.' },
+ both: { name: 'Rules both ways', note: 'Half line and hairline between entries, and a hairline down the gutter.' }
+};
+// Folios: what the margins carry besides the text. ?folio= picks one.
+const FOLIOS = {
+ rule: { name: 'Rule', note: 'A hairline over the footer: series, volume, code and revision; the page number at the outer edge.' },
+ num: { name: 'Number', note: 'Only the page number, at the outer corner of the foot. Nothing else.' },
+ centre: { name: 'Centred', note: 'Only the page number, centred under the text block. Nothing else.' },
+ series: { name: 'Series', note: 'Page number and Composer Field Guide at the foot, no line.' },
+ chapter: { name: 'Chapter', note: 'Page number and the chapter at the foot, no line.' },
+ head: { name: 'Running head', note: 'The chapter at the top outer corner; the page number alone at the foot.' },
+ book: { name: 'Book', note: 'As in a book: the volume on the left page, the chapter on the right, both at the top outer corner; the page number alone at the foot.' }
+};
+C.LAYOUTS = LAYOUTS;
 function booklet(D, all, byId, asWritten) {
  document.body.classList.add('booklet');
  const q = new URLSearchParams(location.search);
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
  const SZ = SIZES[sizeKey];
- if (q.has('grid')) document.body.classList.add('showgrid');
+ // the booklet: two columns, equal margins, the page number centred (chosen 2026-12-18). ?layout=base, ?folio=, ?margins= and ?marks= keep the studies
+ const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'cols', LY = { ...LAYOUTS[LK] };
+ const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'centre';
+ // chosen 2026-12-18: the words run as a dictionary flow, run-in heads, a blank line between entries
+ const XK = MARKS[q.get('marks')] ? q.get('marks') : 'runin';
+ const WK = FILLS[q.get('fill')] ? q.get('fill') : 'flow';
+ const SK = SEPS[q.get('sep')] ? q.get('sep') : 'line';
+ document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK, 'W-' + WK, 'S-' + SK);
+ const showGrid = q.has('grid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
- // the page grid: a 12 px module, the line of pocket-body. Margins 3 modules at the sides, 4 above and below; the body is a whole number of lines
- const pxmm = 96 / 25.4, lines = Math.floor((SZ.h * pxmm - 96) / 12);
+ // the page grid: a 12 px module, the line of pocket-body. The body is a whole number of lines between the top and bottom margins
+ const pxmm = 96 / 25.4, PW = SZ.w * pxmm;
+ // a layout with a fixed measure gives the rest of the width to the outer margin
+ if (LY.measure) LY.mo = PW - LY.mi - LY.measure;
+ // canon: a text block of whole modules, the rest of the page shared inner 2 : outer 4 and top 3 : bottom 6
+ // ?margins=: canon (above); a1, the same sides with a taller text block and the bottom a little less than the top; eq, all four margins equal
+ const MK = LY.canon ? (['a1', 'canon'].includes(q.get('margins')) ? q.get('margins') : 'eq') : '';
+ if (LY.canon) {
+  const PH = SZ.h * pxmm;
+  if (MK === 'eq') { const e = (PW - LY.measure) / 2; LY.lines = Math.floor((PH - 2 * e) / 12); const v = (PH - LY.lines * 12) / 2; Object.assign(LY, { mi: e, mo: e, mt: v, mb: v }); }
+  else if (MK === 'a1') { const sx = (PW - LY.measure) / 6; LY.lines = 30; const v = PH - LY.lines * 12; Object.assign(LY, { mi: 2 * sx, mo: 4 * sx, mt: v * 0.54, mb: v * 0.46 }); }
+  else { const sx = (PW - LY.measure) / 6, sy = (PH - LY.lines * 12) / 9; Object.assign(LY, { mi: 2 * sx, mo: 4 * sx, mt: 3 * sy, mb: 6 * sy }); }
+ }
+ const lines = LY.lines || Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
  document.body.style.setProperty('--pb', lines * 12 + 'px');
+ document.body.style.setProperty('--mt', LY.mt + 'px');
+ // the text block's width while paginating (pages are mirrored later, which keeps the width)
+ document.body.style.setProperty('--ml', LY.mi + 'px'); document.body.style.setProperty('--mr', LY.mo + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
- toolbar(D, sizeKey);
- const blocks = []; // {html, brk (start new page), cls}
- const B = (html, brk = false, cls = '') => blocks.push({ html, brk, cls });
+ toolbar(D, sizeKey, LK, FK, XK);
+ const items = []; // {html, brk (start new page), cls}
+ const blk = (html, brk = false, cls = '') => ({ html, brk, cls });
+ const B = (html, brk = false, cls = '') => items.push(blk(html, brk, cls));
  const bh = (n, t, sub) => `<div class="bh"><span class="n">${n}</span><span>${esc(t)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></div>`;
  const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
 
@@ -769,24 +859,69 @@ function booklet(D, all, byId, asWritten) {
  B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
   `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
+ if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('02', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
  B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
+
+ // a field: its label and its words, set the way the layout sets them
+ const LABEL = Object.fromEntries(FIELDS);
+ // run-in points for the dictionary: 1 … 2 … 3 …, numbers in OCR B
+ const inline = (v) => Array.isArray(v) ? v.map((x, i) => `<span class="m">${i + 1}</span>&nbsp;${md(x)}`).join(' ') : md(v);
+ const label = (k) => row('', XK === 'icon' ? `<b>${picto(k, LABEL[k])}${LABEL[k]}</b>` : `<b>${LABEL[k]}</b>`);
+ const field = (k, v) => XK === 'dict' || XK === 'runin' || XK === 'margin' ? row('', `<p class="dict">${XK !== 'runin' ? picto(k, LABEL[k]) : ''}<b>${LABEL[k]}.</b> ${inline(v)}</p>`)
+  : XK === 'iconly' ? `<div class="icr">${picto(k, LABEL[k])}<div>${list(v)}</div></div>`
+  : label(k) + row('', list(v));
+ const NO = LY.bar ? { pocket: true, bar: LY.bar } : { pocket: true }; // notation options: the bar width follows the grid
+ const musicField = (s, k, l, out) => {
+  const svgs = FIGS[k] ? FIGS[k].get(s, NO) : [];
+  if (!svgs.length) return false;
+  const pic = ['icon', 'iconly', 'dict', 'margin'].includes(XK) ? picto(k, l) : '';
+  out.push(blk((LK === 'cols' ? `<p class="hk">${pic}${l}</p>` : label(k)) + svgs[0], false, 'mus'));
+  svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
+  out.push(blk(XK === 'dict' || XK === 'runin' || XK === 'margin' ? row('', `<p class="dict">${inline(s[k])}</p>`) : XK === 'iconly' ? `<div class="icr"><span></span><div>${list(s[k])}</div></div>` : row('', list(s[k]))));
+  return true;
+ };
+ const has = (s, k) => s[k] && s[k] !== '—';
+ const head = (s) => `<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>`;
+ const progression = (s) => {
+  const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
+  const line = (c, i) => C.staff(c, { ...NO, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
+  return chunks.map(line);
+ };
+ // height of some html in a body of the booklet's page, before the pages exist
+ const measure = (html) => { const pg = document.createElement('div'); pg.className = 'pg'; pg.innerHTML = `<div class="pb"><div class="blk">${html}</div></div>`; root.appendChild(pg); const h = pg.querySelector('.blk').offsetHeight; pg.remove(); return h; };
+ const WORDS = ['recognise', 'why', 'yes', 'no', 'drums', 'try', 'alike', 'habitat', 'mine'];
 
  D.CHAPTERS.forEach((ch) => {
   B(`<div class="chap"><span class="n">${ch.n}</span><p class="big">${esc(ch.name)}</p><p><em>${esc(ch.sub)}</em></p><p class="in">${md(ch.intro)}</p>${ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')}</div>`, true);
   ch.species.forEach((s) => {
-   const chunks = []; for (let i = 0; i < s.bars.length; i += 4) chunks.push(s.bars.slice(i, i + 4));
-   // each line of staff is its own block, so a 12-bar form can continue on the next page
-   const line = (c, i) => C.staff(c, { pocket: true, perLine: 4 }).replace(/data-bar="(\d+)"/g, (m, d) => `data-bar="${+d + i * 4}"`);
-   B(`<div class="sp-h"><span class="n">${s.n}</span><div><p class="ct">${esc(s.name)}</p><i>${esc(s.latin)}</i></div></div><p class="fm">${esc(s.formula)} · ${esc(s.key)}</p>${line(chunks[0], 0)}`, true);
-   chunks.slice(1).forEach((c, i) => B(line(c, i + 1)));
+   const staves = progression(s);
+   B(head(s) + staves[0], true);
+   staves.slice(1).forEach((x) => B(x));
+   if (LK === 'cols') {
+    // words first, in pairs side by side; then the music, across the measure
+    const ws = WORDS.filter((k) => has(s, k));
+    const ents = ws.map((k) => `<div class="ent">${field(k, s[k])}</div>`);
+    if (WK === 'pairs') for (let i = 0; i < ws.length; i += 2) B(`<div class="pair">${ws.slice(i, i + 2).map((k) => `<div>${field(k, s[k])}</div>`).join('')}</div>`);
+    else if (WK === 'span') {
+     // a field longer than six lines at column width runs across; the short ones pair up in order
+     let held = null;
+     ws.forEach((k, i) => {
+      const long = measure(`<div class="pair"><div>${field(k, s[k])}</div><div></div></div>`) > 72;
+      if (long) { if (held !== null) { B(`<div class="pair">${held}<div></div></div>`); held = null; } B(`<div class="ent wide">${field(k, s[k])}</div>`); return; }
+      if (held === null) { held = ents[i]; return; }
+      B(`<div class="pair">${held}${ents[i]}</div>`); held = null;
+     });
+     if (held !== null) B(`<div class="pair">${held}<div></div></div>`);
+    } else items.push({ ents, cls: '' });
+    ['scales', 'bass', 'lead', 'voice'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(k, s[k]))); out.forEach((b) => items.push(b)); } });
+    return;
+   }
    // music first, then the words; each line of music is its own block, so pages break between lines
    FIELDS.forEach(([k, l]) => {
-    if (!s[k] || s[k] === '—') return;
-    const svgs = FIGS[k] ? FIGS[k].get(s, { pocket: true }) : [];
-    if (!svgs.length) return B(row('', `<b>${l}</b>`) + row('', list(s[k])));
-    B(row('', `<b>${l}</b>`) + svgs[0], false, 'mus');
-    svgs.slice(1).forEach((x) => B(x, false, 'mus'));
-    B(row('', list(s[k])));
+    if (!has(s, k)) return;
+    const out = [];
+    if (!musicField(s, k, l, out)) out.push(blk(field(k, s[k])));
+    out.forEach((b) => items.push(b));
    });
   });
  });
@@ -797,44 +932,118 @@ function booklet(D, all, byId, asWritten) {
  all.forEach((s) => B(row(`<span class="m">${s.n}</span>`, `${esc(s.name)}<br><span class="m">${esc(s.formula)}</span>`)));
  B(bh(String(n0 + 4).padStart(2, '0'), 'Sources'), true);
  Object.values(D.SOURCES).forEach(([t, , p]) => B(`<p>${esc(t)}. ${esc(p)}.</p>`));
- B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format ${SZ.name}. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
+ B(`<p class="meta">Mood artists are for listening, not chord claims. Voicings are suggestions. Composer Field Guide, Vol. ${V.number}. ${V.code} · Rev. ${V.rev}. Format ${SZ.name}. Layout ${LY.name}. Set in Schibsted Grotesk and OCR B; notation glyphs from Bravura.</p>`);
 
- // paginate
+ // paginate. pages[0] is the cover, a recto; odd pages are versos (left), even pages rectos (right)
  const pages = [];
- const newPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); pages.push(pg); return pg.querySelector('.pb'); };
- // cover
- const cover = newPage('cover');
- cover.innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
- let body = null;
- blocks.forEach((b) => {
-  const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
-  if (!body || (b.brk && body.children.length)) body = newPage();
-  body.appendChild(el);
-  if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) { body.removeChild(el); body = newPage(); body.appendChild(el); }
- });
+ const mkPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); return pg; };
  const staves = '<p class="m meta">Notes</p>' + Array.from({ length: 6 }, () => '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>').join('');
- while ((pages.length + 1) % 4) newPage('notes').innerHTML = staves;
- const back = newPage('back');
- back.innerHTML = `<span></span><div><p class="series">Composer Field Guide</p><p class="meta">${V.code} · Rev. ${V.rev}</p><p class="meta">rhzuccarelli.github.io/ComposerFieldGuide</p></div>`;
+ const notesPage = () => { const pg = mkPage('notes'); pg.querySelector('.pb').innerHTML = staves; return pg; };
+ // two columns that fill a page: entries are placed until the space left on the page is used, the rest continues on the next page
+ const used = (body) => { const l = body.lastElementChild; return l ? l.offsetTop + l.offsetHeight + 12 : 0; };
+ // build the block for these entries inside body (attached, so it can be measured)
+ const build = (body, ents) => {
+  const el = document.createElement('div'); el.className = 'blk'; body.appendChild(el);
+  if (WK === 'flow') { el.innerHTML = `<div class="flow">${ents.join('')}</div>`; return el; }
+  if (WK === 'shortest') {
+   el.innerHTML = '<div class="pair"><div></div><div></div></div>';
+   const [A, Bc] = el.firstChild.children;
+   ents.forEach((h) => (A.offsetHeight <= Bc.offsetHeight ? A : Bc).insertAdjacentHTML('beforeend', h));
+   return el;
+  }
+  // balanced: in reading order, split where the taller column is shortest
+  let best = null;
+  for (let k = 0; k <= ents.length; k++) {
+   el.innerHTML = `<div class="pair"><div>${ents.slice(0, k).join('')}</div><div>${ents.slice(k).join('')}</div></div>`;
+   const h = el.offsetHeight; if (!best || h < best.h) best = { h, html: el.innerHTML };
+  }
+  el.innerHTML = best.html; return el;
+ };
+ const fillCols = (b, st, out) => {
+  let rest = b.ents.slice();
+  const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
+  if (!st.body) fresh();
+  while (rest.length) {
+   const avail = st.body.clientHeight - used(st.body);
+   let n = 0;
+   for (let i = 1; i <= rest.length; i++) { const e = build(st.body, rest.slice(0, i)); const ok = e.offsetHeight <= avail + 1; e.remove(); if (!ok) break; n = i; }
+   if (!n) { if (st.body.children.length) { fresh(); continue; } n = 1; }
+   let fin = build(st.body, rest.slice(0, n));
+   // columns can balance differently once placed: if the block now runs past the page, give back an entry
+   while (n > 1 && fin.offsetHeight > avail + 1) { fin.remove(); n--; fin = build(st.body, rest.slice(0, n)); }
+   rest = rest.slice(n);
+   if (rest.length) fresh();
+  }
+ };
+ const flow = (list, st, out) => list.forEach((b) => {
+  if (b.ents) return fillCols(b, st, out);
+  const el = document.createElement('div'); el.className = 'blk ' + b.cls; el.innerHTML = b.html;
+  const fresh = () => { const pg = mkPage(); out.push(pg); st.body = pg.querySelector('.pb'); };
+  if (!st.body || (b.brk && st.body.children.length)) {
+   fresh();
+  }
+  st.body.appendChild(el);
+  if (st.body.scrollHeight > st.body.clientHeight + 1 && st.body.children.length > 1) { st.body.removeChild(el); fresh(); st.body.appendChild(el); }
+ });
+ // cover
+ const cover = mkPage('cover'); pages.push(cover);
+ cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
+ let st = { body: null };
+ items.forEach((it) => {
+  const out = []; flow([it], st, out); pages.push(...out);
+ });
+ while ((pages.length + 1) % 4) pages.push(notesPage());
+ const back = mkPage('back'); pages.push(back);
+ back.querySelector('.pb').innerHTML = `<span></span><div><p class="series">Composer Field Guide</p><p class="meta">${V.code} · Rev. ${V.rev}</p><p class="meta">rhzuccarelli.github.io/ComposerFieldGuide</p></div>`;
+ pages.forEach((pg) => root.appendChild(pg)); // document order = page order
  const total = pages.length;
+ // the section each page belongs to, for running heads: a chapter, or a back-matter part; none before the first chapter
+ let sect = '';
+ pages.forEach((pg) => { const ch = pg.querySelector('.chap'), bh = pg.querySelector('.bh'); if (ch) sect = [ch.querySelector('.n').textContent, ch.querySelector('.big').textContent]; else if (bh && sect) sect = [bh.querySelector('.n').textContent, bh.querySelector('span:last-child').firstChild.textContent]; pg.dataset.sect = sect ? sect.join('\t') : ''; pg.dataset.opens = ch || bh ? '1' : ''; });
+ const m = (x) => `<span class="m">${x}</span>`;
  pages.forEach((pg, i) => {
+  const verso = i % 2 === 1;
+  pg.classList.add(verso ? 'verso' : 'recto');
+  pg.style.setProperty('--ml', (verso ? LY.mo : LY.mi) + 'px');
+  pg.style.setProperty('--mr', (verso ? LY.mi : LY.mo) + 'px');
+  if (showGrid) pg.insertAdjacentHTML('afterbegin', gridOverlay(LK, LY, verso, PW, lines));
   if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
-  // the top stays free; name, revision and page number sit in the footer
-  pg.querySelector('.ph').innerHTML = '';
-  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)} · <span class="m">${V.code} · Rev. ${V.rev}</span></span><span class="m">${String(i + 1).padStart(2, '0')}/${total}</span>`;
+  // the page number always sits at the outer edge of the foot; the folio decides what goes with it
+  const [sn, st] = pg.dataset.sect.split('\t'), sec = st ? `${m(sn)}&ensp;${esc(st)}` : '', quiet = pg.classList.contains('notes') || pg.dataset.opens; // no running head over an opening page
+  const foot = { rule: `Composer Field Guide · ${esc(V.title)} · ${m(V.code + ' · Rev. ' + V.rev)}`, series: 'Composer Field Guide', chapter: quiet ? '' : sec }[FK] || '';
+  const top = FK === 'head' ? (quiet ? '' : sec) : FK === 'book' ? (quiet ? '' : verso ? esc(V.title) : sec) : '';
+  pg.querySelector('.ph').innerHTML = top ? `<span>${top}</span>` : '';
+  pg.querySelector('.pf').innerHTML = `<span>${foot}</span>${m(i + 1)}`;
  });
  document.body.dataset.pages = total;
- document.title = `${V.title} · ${SZ.label}`;
+ document.title = `${V.title} · ${SZ.label} · ${LY.name} · ${FOLIOS[FK].name}`;
+}
+// ?grid: margins and columns in red, the 12 px lines in blue
+function gridOverlay(LK, LY, verso, PW, lines) {
+ const l = verso ? LY.mo : LY.mi, r = PW - (verso ? LY.mi : LY.mo), meas = r - l;
+ const xs = [l, r];
+ if (LK === 'cols') xs.push(l + 24, l + 120, l + 132); // clef, column A, column B (= the middle barline)
+ else xs.push(l + 36);
+ const H = LY.mt + lines * 12;
+ let s = '';
+ for (let y = LY.mt; y <= H + 0.1; y += 12) s += `<i style="left:${l}px;width:${meas}px;top:${y}px;height:0;border-top:.5px solid rgba(40,90,200,.35)"></i>`;
+ xs.forEach((x, k) => { s += `<i style="left:${x}px;top:0;bottom:0;width:0;border-left:.5px solid rgba(200,40,40,${k < 2 ? .7 : .4})"></i>`; });
+ s += `<i style="left:${l}px;width:${meas}px;top:${LY.mt}px;height:${lines * 12}px;background:rgba(200,40,40,.04)"></i>`;
+ return `<div class="gov">${s}</div>`;
 }
 
-function toolbar(D, sizeKey) {
+function toolbar(D, sizeKey, LK, FK, XK) {
  const bar = document.createElement('div'); bar.className = 'pbar';
  const cur = (k) => k === sizeKey ? ' aria-current="page"' : '';
+ const keep = (k, v) => { const p = new URLSearchParams(location.search); p.set(k, v); return '?' + p.toString(); };
  bar.innerHTML = `<a href="?">← ${esc(D.VOLUME.title)}</a>
-  <span class="grp"><span class="meta">Page</span><a href="?booklet=b7"${cur('b7')}>Passport</a><a href="?booklet=a6"${cur('a6')}>A6</a></span>
+  <span class="grp"><span class="meta">Page</span><a href="${keep('booklet', 'b7')}"${cur('b7')}>Passport</a><a href="${keep('booklet', 'a6')}"${cur('a6')}>A6</a></span>
+  <span class="grp"><span class="meta">Grid</span>${Object.entries(LAYOUTS).map(([k, v]) => `<a href="${keep('layout', k)}"${k === LK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
+  <span class="grp"><span class="meta">Marks</span>${Object.entries(MARKS).map(([k, v]) => `<a href="${keep('marks', k)}"${k === XK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
+  <span class="grp"><span class="meta">Folio</span>${Object.entries(FOLIOS).map(([k, v]) => `<a href="${keep('folio', k)}"${k === FK ? ' aria-current="page"' : ''}>${v.name}</a>`).join('')}</span>
   <a class="btn on" href="?#export">Export to PDF</a>
   <button class="btn" onclick="window.print()">Print</button>
-  <p class="meta how">One booklet page per sheet. For signatures to fold, use Export to PDF.</p>`;
+  <p class="meta how">${LAYOUTS[LK].note} ${FOLIOS[FK].note} ${MARKS[XK].note} Add <span class="m">&amp;grid</span> to the address to see the grid.</p>`;
  document.body.insertBefore(bar, document.body.firstChild);
 }
 })();

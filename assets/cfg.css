@@ -122,10 +122,10 @@ body.booklet .sheet{display:none}
    Header on the third line from the top, footer one line under the body. Type 28/36, 14/24, 8.5/12, 7/12. */
 .pg{width:var(--pw,88mm);height:var(--ph,125mm);background:var(--paper);position:relative;overflow:hidden;font-size:8.5px;line-height:12px;break-after:page}
 .pg:last-child{break-after:auto}
-.pg .ph,.pg .pb,.pg .pf{position:absolute;left:36px;right:36px}
-.pg .ph{top:24px;font:7px/12px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
-.pg .pb{top:48px;height:var(--pb,372px);overflow:hidden}
-.pg .pf{top:calc(48px + var(--pb,372px) + 6px);border-top:.5px solid var(--hair);padding-top:5.5px;font-size:7px;line-height:12px;color:var(--muted);display:flex;justify-content:space-between}
+.pg .ph,.pg .pb,.pg .pf{position:absolute;left:var(--ml,36px);right:var(--mr,36px)}
+.pg .ph{top:calc(var(--mt,48px) - 24px);font:7px/12px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
+.pg .pb{top:var(--mt,48px);height:var(--pb,372px);overflow:hidden}
+.pg .pf{top:calc(var(--mt,48px) + var(--pb,372px) + 6px);border-top:.5px solid var(--hair);padding-top:5.5px;font-size:7px;line-height:12px;color:var(--muted);display:flex;justify-content:space-between}
 .pg .blk{margin-bottom:12px}
 .pg p{margin:0}
 .pg .m{font-size:8.5px}
@@ -164,6 +164,70 @@ body.booklet .sheet{display:none}
 .pg .lmr .y{font-family:var(--mono)}
 /* ?grid shows the module grid, to check the layout */
 .showgrid .pg{background-image:linear-gradient(90deg,transparent 35.5px,rgba(200,40,40,.5) 35.5px,rgba(200,40,40,.5) 36px,transparent 36px,transparent 71.5px,rgba(200,40,40,.3) 71.5px,rgba(200,40,40,.3) 72px,transparent 72px,transparent calc(100% - 36px),rgba(200,40,40,.5) calc(100% - 36px),rgba(200,40,40,.5) calc(100% - 35.5px),transparent calc(100% - 35.5px)),repeating-linear-gradient(180deg,transparent 0,transparent 11.5px,rgba(40,90,200,.25) 11.5px,rgba(40,90,200,.25) 12px)}
+
+
+/* ---------- grid prototypes: ?layout=hang|cols|plate|canon ---------- */
+.pg .gov{position:absolute;inset:0;pointer-events:none;z-index:3}.pg .gov i{position:absolute;display:block}
+/* mirrored pages: the page number sits at the outer edge */
+body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
+/* two columns: a text block of 20 × 28 modules, the proportion of the page; margins inner 2 : top 3 : outer 4 : bottom 6.
+   The staff starts with the text: clef 2 modules, bars 4½, so column A is 10 modules, the gutter 1, column B 9.
+   The middle barline is column B's edge, the last barline the margin. */
+.L-cols .pg .row,.L-cols .pg .lmr{grid-template-columns:36px 1fr}
+.L-cols .pg .row:has(>.k:empty){grid-template-columns:0 1fr}
+.L-cols .pg .solf{grid-template-columns:24px repeat(7,1fr)}
+.L-cols .pg .sp-h{grid-template-columns:1fr}
+.L-cols .pg .bh{grid-template-columns:24px 1fr}
+.L-cols .pg .pair{display:grid;grid-template-columns:120px 108px;column-gap:12px}
+.L-cols .pg .pair .row{grid-template-columns:0 1fr}
+.L-cols .pg ul{padding-left:12px}
+.L-cols .pg svg.notation.pocket{margin-left:0}
+.L-cols .pg .fm{margin-left:0}
+.L-cols .pg .hk{margin:0;font-weight:500}
+.L-cols .pg .row>.k .m,.L-cols .pg .bh .n{font-size:7px}
+/* folios: ?folio=num|series|chapter|head|book drop the hairline; the running head sits one line above the text, at the outer corner */
+body:not(.F-rule) .pg .pf{border-top:0;padding-top:6px}
+.pg.recto .ph{justify-content:flex-end}
+.F-centre .pg .pf{justify-content:center}.F-centre .pg .pf>span:first-child{display:none}
+.pg .ph span{font-family:var(--sans);color:var(--muted)}
+.pg .ph .m{font-family:var(--mono);font-size:7px}
+
+/* marks: ?marks=dash|square|icon|iconly|dict */
+.pg svg.pic{display:inline-block;width:8px;height:8px;vertical-align:-.5px;margin-right:4px;overflow:visible}
+.pg svg.pic .f{fill:#111;stroke:none}
+.X-dash .pg ul,.X-square .pg ul,.X-icon .pg ul,.X-iconly .pg ul{list-style:none;padding-left:12px}
+.X-dash .pg li,.X-square .pg li,.X-icon .pg li,.X-iconly .pg li{position:relative}
+.X-dash .pg li::before,.X-icon .pg li::before{content:'–';position:absolute;left:-12px}
+.X-iconly .pg .icr ul{padding-left:0}
+.X-square .pg li::before{content:'';position:absolute;left:-11px;top:4.5px;width:3px;height:3px;background:#111}
+.pg .icr{display:grid;grid-template-columns:12px 1fr}
+.pg .icr ul{margin:0}
+.pg .icr>svg.pic{margin:2px 0 0}
+.pg .dict{margin:0}
+.pg .dict svg.pic{margin-right:3px}
+.pg .dict .m{font-size:7px}
+.pg .row>.k>svg.pic{margin-top:2px}
+
+/* marks=margin: the pictogram hangs outside the text, in the margin or the gutter */
+.X-margin .pg .pb{overflow:visible}
+.X-margin .pg .dict,.X-margin .pg .hk{position:relative}
+.X-margin .pg .dict>svg.pic,.X-margin .pg .hk>svg.pic{position:absolute;left:-10px;top:2px;margin:0}
+
+/* fills: ?fill=balance|shortest|span|flow */
+.pg .pair{align-items:start}
+.pg .pair>div>.ent+.ent{margin-top:12px}
+.pg .ent.wide .row{grid-template-columns:0 1fr}
+.L-cols .pg .flow{column-count:2;column-gap:12px;column-fill:balance}
+.L-cols .pg .flow .ent{margin-bottom:12px}.L-cols .pg .flow .ent:last-child{margin-bottom:0}
+.L-cols .pg .flow .row{grid-template-columns:0 1fr}
+.L-cols .pg .pair .ent .row{grid-template-columns:0 1fr}
+
+/* separators in the dictionary flow: ?sep=tight|half|rule|col|both */
+.S-tight .pg .flow .ent,.S-col .pg .flow .ent{margin-bottom:0}
+.S-half .pg .flow .ent,.S-both .pg .flow .ent{margin-bottom:0;padding-bottom:2.75px;border-bottom:.5px solid var(--hair);margin-bottom:2.75px}
+.S-rule .pg .flow .ent{margin-bottom:0;padding-bottom:5.75px;border-bottom:.5px solid var(--hair);margin-bottom:5.75px}
+.S-half .pg .flow .ent:last-child,.S-both .pg .flow .ent:last-child,.S-rule .pg .flow .ent:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.S-col .pg .flow,.S-both .pg .flow{column-rule:.5px solid var(--hair)}
 
 /* print: the paper is the paper */
 @media print{.pg{background:#fff}.pbar{display:none !important}}
