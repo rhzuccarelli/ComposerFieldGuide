@@ -853,13 +853,9 @@ function booklet(D, all, byId, asWritten) {
  const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
 
  // front matter
- // intro study (2026-12-18): a = the three bands only; b = the three, then the bands around them; c = one name a line
- const IK = ['a', 'b', 'c'].includes(q.get('intro')) ? q.get('intro') : 'b', NEAR = D.VOLUME.near || [];
- const moodBlock = {
-  a: `<p>${esc(D.VOLUME.mood)}</p>`,
-  b: `<p>${esc(D.VOLUME.mood)}</p><p class="meta" style="margin-top:12px">And around them: ${esc(NEAR.join(', '))}.</p>`,
-  c: `<p>${esc(D.VOLUME.mood).replace(/, /g, '<br>').replace(/\.$/, '')}</p><p class="meta" style="margin-top:12px">${NEAR.map(esc).join('<br>')}</p>`
- }[IK];
+ // the opening page names every band of the mood alike, in one list, alphabetical (2026-12-18)
+ const bands = [...D.VOLUME.mood.replace(/\.$/, '').split(', '), ...(D.VOLUME.near || [])].sort((a, b) => a.localeCompare(b));
+ const moodBlock = `<p>${bands.map((x) => `<span style="white-space:nowrap">${esc(x)}</span>`).join(', ')}.</p>`;
  B(`${moodBlock}<p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
  B(bh('', 'Contents'), true);
  D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
