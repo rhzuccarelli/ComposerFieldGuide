@@ -222,6 +222,13 @@ body:not(.F-rule) .pg .pf{border-top:0;padding-top:6px}
 .L-cols .pg .flow .row{grid-template-columns:0 1fr}
 .L-cols .pg .pair .ent .row{grid-template-columns:0 1fr}
 
+/* separators in the dictionary flow: ?sep=tight|half|rule|col|both */
+.S-tight .pg .flow .ent,.S-col .pg .flow .ent{margin-bottom:0}
+.S-half .pg .flow .ent,.S-both .pg .flow .ent{margin-bottom:0;padding-bottom:2.75px;border-bottom:.5px solid var(--hair);margin-bottom:2.75px}
+.S-rule .pg .flow .ent{margin-bottom:0;padding-bottom:5.75px;border-bottom:.5px solid var(--hair);margin-bottom:5.75px}
+.S-half .pg .flow .ent:last-child,.S-both .pg .flow .ent:last-child,.S-rule .pg .flow .ent:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.S-col .pg .flow,.S-both .pg .flow{column-rule:.5px solid var(--hair)}
+
 /* print: the paper is the paper */
 @media print{.pg{background:#fff}.pbar{display:none !important}}
 .pbar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--ink);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font:14px/20px var(--sans)}

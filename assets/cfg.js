@@ -789,6 +789,15 @@ const FILLS = {
  span: { name: 'Long across', note: 'Long fields run across both columns; short ones sit side by side.' },
  flow: { name: 'Dictionary flow', note: 'One continuous text: it runs down the first column and carries on at the top of the second, as in a dictionary. Columns 9½ modules each.' }
 };
+// Separators for the dictionary flow: ?sep= picks one.
+const SEPS = {
+ line: { name: 'Blank line', note: 'A blank line between entries.' },
+ tight: { name: 'Tight', note: 'No space between entries; the bold head starts each one.' },
+ half: { name: 'Half line + rule', note: 'Half a line between entries, a hairline in the middle of it.' },
+ rule: { name: 'Line + rule', note: 'A full line between entries, a hairline in the middle of it; stays on the baseline grid.' },
+ col: { name: 'Column rule', note: 'Tight entries and a hairline down the middle of the gutter.' },
+ both: { name: 'Rules both ways', note: 'Half line and hairline between entries, and a hairline down the gutter.' }
+};
 // Folios: what the margins carry besides the text. ?folio= picks one.
 const FOLIOS = {
  rule: { name: 'Rule', note: 'A hairline over the footer: series, volume, code and revision; the page number at the outer edge.' },
@@ -810,7 +819,8 @@ function booklet(D, all, byId, asWritten) {
  const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'centre';
  const XK = MARKS[q.get('marks')] ? q.get('marks') : 'plain';
  const WK = FILLS[q.get('fill')] ? q.get('fill') : 'pairs';
- document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK, 'W-' + WK);
+ const SK = SEPS[q.get('sep')] ? q.get('sep') : 'line';
+ document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK, 'W-' + WK, 'S-' + SK);
  const showGrid = q.has('grid');
  document.body.style.setProperty('--pw', SZ.w + 'mm');
  document.body.style.setProperty('--ph', SZ.h + 'mm');
@@ -830,6 +840,8 @@ function booklet(D, all, byId, asWritten) {
  const lines = LY.lines || Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
  document.body.style.setProperty('--pb', lines * 12 + 'px');
  document.body.style.setProperty('--mt', LY.mt + 'px');
+ // the text block's width while paginating (pages are mirrored later, which keeps the width)
+ document.body.style.setProperty('--ml', LY.mi + 'px'); document.body.style.setProperty('--mr', LY.mo + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
  const V = D.VOLUME, root = $('#print'); root.hidden = false;
  toolbar(D, sizeKey, LK, FK, XK);
@@ -955,7 +967,9 @@ function booklet(D, all, byId, asWritten) {
    let n = 0;
    for (let i = 1; i <= rest.length; i++) { const e = build(st.body, rest.slice(0, i)); const ok = e.offsetHeight <= avail + 1; e.remove(); if (!ok) break; n = i; }
    if (!n) { if (st.body.children.length) { fresh(); continue; } n = 1; }
-   build(st.body, rest.slice(0, n));
+   let fin = build(st.body, rest.slice(0, n));
+   // columns can balance differently once placed: if the block now runs past the page, give back an entry
+   while (n > 1 && fin.offsetHeight > avail + 1) { fin.remove(); n--; fin = build(st.body, rest.slice(0, n)); }
    rest = rest.slice(n);
    if (rest.length) fresh();
   }
