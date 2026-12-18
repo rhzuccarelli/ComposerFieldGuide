@@ -181,15 +181,15 @@ body:not(.L-base) .pg.verso .pf{flex-direction:row-reverse}
 .L-hang .pg .sp-h,.L-hang .pg .bh{grid-template-columns:48px 1fr}
 .L-hang .pg .fm{margin-left:48px}
 .L-hang .pg .row{grid-template-columns:48px 1fr}
-/* two columns, built from the staff: the staff starts with the text, at the margin. A clef of 2 modules and bars of 5,
-   so column A is 11 modules (clef and two bars, less the gutter), the gutter 1, column B 10 (two bars).
-   Every barline lands on a module line; the middle one on column B's edge, the last on the margin. */
+/* two columns: a text block of 20 × 28 modules, the proportion of the page; margins inner 2 : top 3 : outer 4 : bottom 6.
+   The staff starts with the text: clef 2 modules, bars 4½, so column A is 10 modules, the gutter 1, column B 9.
+   The middle barline is column B's edge, the last barline the margin. */
 .L-cols .pg .row,.L-cols .pg .lmr{grid-template-columns:24px 1fr}
 .L-cols .pg .row:has(>.k:empty){grid-template-columns:0 1fr}
 .L-cols .pg .solf{grid-template-columns:24px repeat(7,1fr)}
 .L-cols .pg .sp-h{grid-template-columns:1fr}
 .L-cols .pg .bh{grid-template-columns:24px 1fr}
-.L-cols .pg .pair{display:grid;grid-template-columns:132px 120px;column-gap:12px}
+.L-cols .pg .pair{display:grid;grid-template-columns:120px 108px;column-gap:12px}
 .L-cols .pg .pair .row{grid-template-columns:0 1fr}
 .L-cols .pg ul{padding-left:12px}
 .L-cols .pg svg.notation.pocket{margin-left:0}

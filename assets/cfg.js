@@ -751,7 +751,7 @@ const SIZES = {
 const LAYOUTS = {
  base: { name: 'Current', note: 'One column, the same margins on both sides, labels above the text.', mi: 36, mo: 36, mt: 48, mb: 48 },
  hang: { name: 'Hanging labels', note: 'Mirrored margins. Field labels hang in a 4-module column beside the text; music starts at the text edge.', mi: 24, mo: 36, mt: 48, mb: 48 },
- cols: { name: 'Two columns', note: 'Built from the staff, which starts with the text at the margin: clef 2 modules, bars 5. Column A 11 modules, gutter 1, column B 10. The middle barline is column B\'s edge; the last barline is the margin.', mi: 24, measure: 264, bar: 150, mt: 48, mb: 48 },
+ cols: { name: 'Two columns', note: 'Text block in the proportion of the page (20 × 28 modules), margins in the classic ratio inner 2 : top 3 : outer 4 : bottom 6. The staff starts with the text: clef 2 modules, bars 4½. Column A 10 modules, gutter 1, column B 9; the middle barline is column B\'s edge, the last the margin.', measure: 240, lines: 28, canon: true, bar: 135, mt: 48, mb: 48 },
  plate: { name: 'Plate and text', note: 'Every progression opens on a spread: music on the left page, words on the right, as in a field guide. Spare pages become staff paper.', mi: 24, mo: 36, mt: 48, mb: 48 },
  canon: { name: 'Book canon', note: 'Classic proportions: narrow inner and top margins, wide outer and bottom. Justified text, small-caps heads, numbers in the outer margin.', mi: 24, mo: 48, mt: 36, mb: 72 }
 };
@@ -770,7 +770,9 @@ function booklet(D, all, byId, asWritten) {
  const pxmm = 96 / 25.4, PW = SZ.w * pxmm;
  // a layout with a fixed measure gives the rest of the width to the outer margin
  if (LY.measure) LY.mo = PW - LY.mi - LY.measure;
- const lines = Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
+ // canon: a text block of whole modules, the rest of the page shared inner 2 : outer 4 and top 3 : bottom 6
+ if (LY.canon) { const PH = SZ.h * pxmm, sx = (PW - LY.measure) / 6, sy = (PH - LY.lines * 12) / 9; Object.assign(LY, { mi: 2 * sx, mo: 4 * sx, mt: 3 * sy, mb: 6 * sy }); }
+ const lines = LY.lines || Math.floor((SZ.h * pxmm - LY.mt - LY.mb) / 12);
  document.body.style.setProperty('--pb', lines * 12 + 'px');
  document.body.style.setProperty('--mt', LY.mt + 'px');
  document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${SZ.w}mm ${SZ.h}mm;margin:0}</style>`);
@@ -896,7 +898,7 @@ function booklet(D, all, byId, asWritten) {
   if (pg.classList.contains('cover') || pg.classList.contains('back')) return;
   // the top stays free; name, revision and page number sit in the footer, the number at the outer edge
   pg.querySelector('.ph').innerHTML = '';
-  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)} · <span class="m">${V.code} · Rev. ${V.rev}</span></span><span class="m">${String(i + 1).padStart(2, '0')}/${total}</span>`;
+  pg.querySelector('.pf').innerHTML = `<span>Composer Field Guide · ${esc(V.title)} · <span class="m">${V.code} · Rev. ${V.rev}</span></span><span class="m">${i + 1}</span>`;
  });
  document.body.dataset.pages = total;
  document.title = `${V.title} · ${SZ.label} · ${LY.name}`;
@@ -906,7 +908,7 @@ function gridOverlay(LK, LY, verso, PW, lines) {
  const l = verso ? LY.mo : LY.mi, r = PW - (verso ? LY.mi : LY.mo), meas = r - l;
  const xs = [l, r];
  if (LK === 'hang') xs.push(l + 48);
- else if (LK === 'cols') xs.push(l + 24, l + 84, l + 132, l + 144, l + 204); // clef, barlines and the gutter
+ else if (LK === 'cols') xs.push(l + 24, l + 120, l + 132); // clef, column A, column B (= the middle barline)
  else if (LK === 'canon') xs.push(verso ? l - 12 : r + 12);
  else xs.push(l + 36);
  const H = LY.mt + lines * 12;
