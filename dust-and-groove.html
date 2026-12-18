@@ -6,7 +6,7 @@
 <title>Dust &amp; Groove — Composer Field Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/cfg.css?v=141e7323">
+<link rel="stylesheet" href="assets/cfg.css?v=40926b08">
 </head>
 <body>
 <div class="sheet" id="screen">
@@ -15,11 +15,11 @@
 
 <div class="title">
   <span class="m meta">I</span>
-  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk. Bring your own drums.</p><a class="btn on export" href="#export" data-export>Export to PDF</a></div>
+  <div class="t"><h1>Dust &amp; Groove</h1><p class="sub">Chord progressions for desert funk.</p><a class="btn on export" href="#export" data-export>Export to PDF</a></div>
 </div>
 
 <section id="read">
-  <span class="n">01</span><span class="h">How to read this volume</span>
+  <span class="n"></span><span class="h">How to read this volume</span>
   <div class="body">
     <p>This volume is about one sound: Tommy Guerrero's loose grooves, Khruangbin's Thai funk and surf, the two guitars and the desert of Hermanos Gutiérrez. Under all of it sit a few harmonic habits. Each habit is a species here: a progression with a name, a formula, the marks to recognise it, the reasons it works and the songs where it lives.</p>
     <p>Every progression is written three ways: on the staff, in letters with Roman numerals, and in solfège (Do, Re, Mi). Press <span class="m">Play</span> on any card to hear it over an Afrobeat-style drum pattern, in any key and at any tempo.</p>
@@ -36,7 +36,7 @@
 </section>
 
 <section id="questions">
-  <span class="n">02</span><span class="h">Three questions<i>An identification key</i></span>
+  <span class="n"></span><span class="h">Three questions<i>An identification key</i></span>
   <div class="body">
     <p>Heard a progression you like? Answer what you can. The key names the species that fit.</p>
     <div id="key"></div>
@@ -45,7 +45,7 @@
 </section>
 
 <section id="band">
-  <span class="n">03</span><span class="h">The band<i>Settings for every Play button</i></span>
+  <span class="n"></span><span class="h">The band<i>Settings for every Play button</i></span>
   <div class="body">
     <div class="labs">
       <div class="lab"><h3>Tempo</h3><label class="meta" for="b-tempo">BPM</label><input id="b-tempo" type="range" min="70" max="130" value="100"><p class="out" id="b-tempo-out">100 BPM</p></div>
@@ -100,24 +100,26 @@
 
 <div class="print" id="print" hidden></div>
 
-<script src="assets/cfg.js?v=141e7323"></script>
+<script src="assets/cfg.js?v=40926b08"></script>
 <script>
 const VOLUME = {
  number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'E',
- sub: 'Chord progressions for desert funk. Bring your own drums.',
- mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez. Over Tony Allen-style Afrobeat drums.'
+ sub: 'Chord progressions for desert funk.',
+ mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez.',
+ // the bands around the three, for listening (see Same dust)
+ near: ['Glass Beams', 'Yin Yin', 'Altın Gün', 'Vieux Farka Touré', 'Ry Cooder']
 };
 
 // page counts are written by npm run booklet
-const EXPORT = { slug: 'dust-and-groove', v: 'b0419dc5', b7: { pages: 68 }, a6: { pages: 64 } };
+const EXPORT = { slug: 'dust-and-groove', v: '0ef0c6a0', b7: { pages: 68 }, a6: { pages: 64 } };
 
 const CHAPTERS = [
  {
-  n: '04', name: 'Vamps', sub: 'One or two chords. The drums do the rest.',
+  n: '01', name: 'Vamps', sub: 'One or two chords. The drums do the rest.',
   intro: 'A vamp is a short progression that repeats until somebody decides otherwise. In this music that is most of the song. Few chords leave room for the drums, the bass and a guitar line; the mode does the colouring.',
   species: [
    {
-    id: 'one-chord', n: '04.1', name: 'One-chord vamp', latin: 'Vamp solitarius',
+    id: 'one-chord', n: '01.1', name: 'One-chord vamp', latin: 'Vamp solitarius',
     formula: 'i7', key: 'A Dorian', says: 'Patience. Trance. A groove that refuses to go anywhere.',
     tags: { chords: '1', tonic: 'minor', walks: 'no' },
     bars: [
@@ -145,7 +147,7 @@ const CHAPTERS = [
     src: ['dorian'], mine: '—'
    },
    {
-    id: 'dorian', n: '04.2', name: 'Dorian shuttle', latin: 'Vamp doricus',
+    id: 'dorian', n: '01.2', name: 'Dorian shuttle', latin: 'Vamp doricus',
     formula: 'i7 – IV7', key: 'A Dorian', says: 'Minor, with the window open.',
     tags: { chords: '2', tonic: 'minor', walks: 'no' },
     bars: [
@@ -173,7 +175,7 @@ const CHAPTERS = [
     src: ['dorian', 'omt'], mine: '—'
    },
    {
-    id: 'aeolian', n: '04.3', name: 'Aeolian shuttle', latin: 'Pendulum aeolium',
+    id: 'aeolian', n: '01.3', name: 'Aeolian shuttle', latin: 'Pendulum aeolium',
     formula: 'i – ♭VII – ♭VI – ♭VII', key: 'A minor (Aeolian)', says: 'Dusk. Neither sad nor resolved.',
     tags: { chords: '3', tonic: 'minor', walks: 'no' },
     bars: [
@@ -201,7 +203,7 @@ const CHAPTERS = [
     src: ['omt', 'aeolian'], mine: '—'
    },
    {
-    id: 'mixolydian', n: '04.4', name: 'Mixolydian shuttle', latin: 'Pendulum mixolydium',
+    id: 'mixolydian', n: '01.4', name: 'Mixolydian shuttle', latin: 'Pendulum mixolydium',
     formula: 'I – ♭VII', key: 'E Mixolydian', says: 'Sun. Swagger. A major chord with dust on it.',
     tags: { chords: '2', tonic: 'major', walks: 'no' },
     bars: [
@@ -231,11 +233,11 @@ const CHAPTERS = [
   ]
  },
  {
-  n: '05', name: 'Half steps', sub: 'Surf, desert, flamenco.',
+  n: '02', name: 'Half steps', sub: 'Surf, desert, flamenco.',
   intro: 'The smallest interval in Western music, used as a hinge. One chord sits a half step above home and falls back onto it. This is the sound of surf guitar, flamenco and most spaghetti westerns.',
   species: [
    {
-    id: 'phrygian', n: '05.1', name: 'Phrygian half step', latin: 'Gradus phrygius',
+    id: 'phrygian', n: '02.1', name: 'Phrygian half step', latin: 'Gradus phrygius',
     formula: 'I – ♭II', key: 'E Phrygian dominant', says: 'Heat. Tension that refuses to leave.',
     tags: { chords: '2', tonic: 'major', walks: 'no' },
     bars: [
@@ -263,7 +265,7 @@ const CHAPTERS = [
     src: ['phrygdom', 'misirlou'], mine: '—'
    },
    {
-    id: 'andalusian', n: '05.2', name: 'Andalusian cadence', latin: 'Cadentia baetica',
+    id: 'andalusian', n: '02.2', name: 'Andalusian cadence', latin: 'Cadentia baetica',
     formula: 'i – ♭VII – ♭VI – V', key: 'A minor', says: 'Four steps down. No elevator.',
     tags: { chords: '3', tonic: 'minor', walks: 'yes' },
     bars: [
@@ -291,7 +293,7 @@ const CHAPTERS = [
     src: ['andalusian'], mine: '—'
    },
    {
-    id: 'lament', n: '05.3', name: 'Lament', latin: 'Lamentum minor',
+    id: 'lament', n: '02.3', name: 'Lament', latin: 'Lamentum minor',
     formula: 'i – ♭VII – ♭VI – v', key: 'A minor (Aeolian)', says: 'The Andalusian walk, without the sting.',
     tags: { chords: '3', tonic: 'minor', walks: 'yes' },
     bars: [
@@ -321,11 +323,11 @@ const CHAPTERS = [
   ]
  },
  {
-  n: '06', name: 'Lines that move', sub: 'One voice walks. The chord stays.',
+  n: '03', name: 'Lines that move', sub: 'One voice walks. The chord stays.',
   intro: 'Sometimes the progression is a single line moving inside a chord that barely changes. The ear follows the line and hears new chords. Cheap to play, expensive-sounding.',
   species: [
    {
-    id: 'minor-cliche', n: '06.1', name: 'Minor line cliché', latin: 'Linea descendens',
+    id: 'minor-cliche', n: '03.1', name: 'Minor line cliché', latin: 'Linea descendens',
     formula: 'i – i(maj7) – i7 – i6', key: 'A minor', says: 'A staircase in the dark. Bond films, Beatles, Led Zeppelin.',
     tags: { chords: '1', tonic: 'minor', walks: 'yes' },
     bars: [
@@ -353,7 +355,7 @@ const CHAPTERS = [
     src: ['stairway', 'jazzpiano'], mine: '—'
    },
    {
-    id: 'major-cliche', n: '06.2', name: 'Major line cliché', latin: 'Linea maior',
+    id: 'major-cliche', n: '03.2', name: 'Major line cliché', latin: 'Linea maior',
     formula: 'I – Imaj7 – I7 – IV', key: 'C major', says: 'A warm chord leaning forward.',
     tags: { chords: '3', tonic: 'major', walks: 'yes' },
     bars: [
@@ -381,7 +383,7 @@ const CHAPTERS = [
     src: ['stairway', 'jazzpiano'], mine: '—'
    },
    {
-    id: 'aeolian-cadence', n: '06.3', name: 'Aeolian cadence', latin: 'Ascensio aeolia',
+    id: 'aeolian-cadence', n: '03.3', name: 'Aeolian cadence', latin: 'Ascensio aeolia',
     formula: '♭VI – ♭VII – i', key: 'A minor (Aeolian)', says: 'Climbing out of the canyon.',
     tags: { chords: '3', tonic: 'minor', walks: 'no' },
     bars: [
@@ -411,11 +413,11 @@ const CHAPTERS = [
   ]
  },
  {
-  n: '07', name: 'Borrowed light', sub: 'Chords from the next key over.',
+  n: '04', name: 'Borrowed light', sub: 'Chords from the next key over.',
   intro: 'A major key can borrow a chord from its neighbours without changing home. The borrowed chord brings a light the key does not own: the ♭VII of Mixolydian, the II of Lydian. Westerns, surf and soul are full of them.',
   species: [
    {
-    id: 'western', n: '07.1', name: 'Western cadence', latin: 'Cadentia occidentalis',
+    id: 'western', n: '04.1', name: 'Western cadence', latin: 'Cadentia occidentalis',
     formula: '♭VII – V7 – I', key: 'C major', says: 'A horse at the end of the street.',
     tags: { chords: '3', tonic: 'major', walks: 'no' },
     bars: [
@@ -443,7 +445,7 @@ const CHAPTERS = [
     src: ['bvii'], mine: '—'
    },
    {
-    id: 'double-plagal', n: '07.2', name: 'Double plagal', latin: 'Plagalis duplex',
+    id: 'double-plagal', n: '04.2', name: 'Double plagal', latin: 'Plagalis duplex',
     formula: '♭VII – IV – I', key: 'D major', says: 'Coming home the long way, downhill.',
     tags: { chords: '3', tonic: 'major', walks: 'no' },
     bars: [
@@ -471,7 +473,7 @@ const CHAPTERS = [
     src: ['omt', 'pugetsound'], mine: '—'
    },
    {
-    id: 'lydian', n: '07.3', name: 'Lydian shuttle', latin: 'Pendulum lydium',
+    id: 'lydian', n: '04.3', name: 'Lydian shuttle', latin: 'Pendulum lydium',
     formula: 'I – II', key: 'C Lydian', says: 'Floating. A dream with the brakes off.',
     tags: { chords: '2', tonic: 'major', walks: 'no' },
     bars: [
@@ -501,11 +503,11 @@ const CHAPTERS = [
   ]
  },
  {
-  n: '08', name: 'Minor soul', sub: 'Slow. Late. Jazz-adjacent.',
+  n: '05', name: 'Minor soul', sub: 'Slow. Late. Jazz-adjacent.',
   intro: 'Two forms from blues and jazz, in minor. They give the loose grooves of this volume somewhere to go: a twelve-bar form, and the cadence that every jazz standard in minor uses to come home.',
   species: [
    {
-    id: 'minor-blues', n: '08.1', name: 'Minor blues', latin: 'Lamentum duodecim',
+    id: 'minor-blues', n: '05.1', name: 'Minor blues', latin: 'Lamentum duodecim',
     formula: 'i · iv · i · ♭VI – V7 – i', key: 'A minor, 12 bars', says: 'Twelve bars of patience, in minor.',
     tags: { chords: '3', tonic: 'minor', walks: 'no' },
     bars: [
@@ -532,7 +534,7 @@ const CHAPTERS = [
     src: ['thrill'], mine: '—'
    },
    {
-    id: 'minor-two-five', n: '08.2', name: 'Minor ii – V – i', latin: 'Cadentia nocturna',
+    id: 'minor-two-five', n: '05.2', name: 'Minor ii – V – i', latin: 'Cadentia nocturna',
     formula: 'iiø7 – V7 – i7', key: 'A minor', says: 'Coming home late, by taxi.',
     tags: { chords: '3', tonic: 'minor', walks: 'yes' },
     bars: [
@@ -567,6 +569,11 @@ const LISTEN = [
  { y: 'Band', what: 'Khruangbin', why: '"White Gloves" (2015), "Maria También" (2017), *Con Todo el Mundo* (2018). Thai funk, surf and dub. Listen for the vamps and the half steps.' },
  { y: 'Guitar', what: 'Tommy Guerrero', why: '*Soul Food Taqueria* (2003), *Road to Knowhere* (2018). Loose grooves, few chords.' },
  { y: 'Duo', what: 'Hermanos Gutiérrez', why: '*Hijos del Sol* (2020), *El Bueno y el Malo* (2022). Two guitars, a desert, a western.' },
+ { y: 'Band', what: 'Glass Beams', why: '*Mirage* (2024). Melbourne, masked, Indian-tinged psychedelic funk.' },
+ { y: 'Band', what: 'Yin Yin', why: '*The Rabbit That Hunts Tigers* (2019). Maastricht, Thai and Cambodian sixties records, disco and dub.' },
+ { y: 'Band', what: 'Altın Gün', why: '*Gece* (2019). Turkish folk songs played as psychedelic funk.' },
+ { y: 'Guitar', what: 'Vieux Farka Touré', why: '*Ali* (2022), with Khruangbin. Malian desert blues: songs of his father, Ali Farka Touré.' },
+ { y: 'Guitar', what: 'Ry Cooder', why: '*Paris, Texas* (1985). Slide guitar and empty space: the desert western before Hermanos Gutiérrez.' },
  { y: 'Drums', what: 'Tony Allen', why: 'With Fela Kuti and Africa \'70 (1968–1979). The drums under all of the above.' }
 ];
 

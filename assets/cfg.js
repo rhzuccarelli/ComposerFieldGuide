@@ -853,14 +853,21 @@ function booklet(D, all, byId, asWritten) {
  const row = (k, v) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`;
 
  // front matter
- B(`<p>${esc(D.VOLUME.mood)}</p><p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
- B(bh('00', 'Contents'), true);
+ // intro study (2026-12-18): a = the three bands only; b = the three, then the bands around them; c = one name a line
+ const IK = ['a', 'b', 'c'].includes(q.get('intro')) ? q.get('intro') : 'b', NEAR = D.VOLUME.near || [];
+ const moodBlock = {
+  a: `<p>${esc(D.VOLUME.mood)}</p>`,
+  b: `<p>${esc(D.VOLUME.mood)}</p><p class="meta" style="margin-top:12px">And around them: ${esc(NEAR.join(', '))}.</p>`,
+  c: `<p>${esc(D.VOLUME.mood).replace(/, /g, '<br>').replace(/\.$/, '')}</p><p class="meta" style="margin-top:12px">${NEAR.map(esc).join('<br>')}</p>`
+ }[IK];
+ B(`${moodBlock}<p style="margin-top:12px">Every progression on the staff, in letters with Roman numerals, and in solfège. Hear them all at <span class="m url">rhzuccarelli.github.io/ ComposerFieldGuide</span>.</p>`, true);
+ B(bh('', 'Contents'), true);
  D.CHAPTERS.forEach((ch) => B(row(`<span class="m">${ch.n}</span>`, `<b>${esc(ch.name)}</b>`) + ch.species.map((s) => row(`<span class="m">${s.n}</span>`, esc(s.name))).join('')));
- B(bh('01', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
+ B(bh('', 'How to read') + row('<span class="m">Am7</span>', 'Letters, as on a lead sheet.') + row('<span class="m">i7</span>', 'Roman: the degree in the key. Lower case is minor.') + row('<span class="m">La m7</span>', 'Solfège.') +
   `<div class="solf"><span class="k"></span>${'CDEFGAB'.split('').map((l) => `<span class="m">${l}</span>`).join('')}<span class="k"></span>${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map((s) => `<span>${s}</span>`).join('')}</div>${row('', '♯ sostenido, ♭ bemol. Fa♯ = F♯.')}`);
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
- if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('02', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
- B(bh('03', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
+ if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
+ B(bh('', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
 
  // a field: its label and its words, set the way the layout sets them
  const LABEL = Object.fromEntries(FIELDS);
@@ -937,8 +944,12 @@ function booklet(D, all, byId, asWritten) {
  // paginate. pages[0] is the cover, a recto; odd pages are versos (left), even pages rectos (right)
  const pages = [];
  const mkPage = (cls = '') => { const pg = document.createElement('div'); pg.className = 'pg ' + cls; pg.innerHTML = '<div class="ph"><span>&nbsp;</span></div><div class="pb"></div><div class="pf"><span>&nbsp;</span></div>'; root.appendChild(pg); return pg; };
- const staves = '<p class="m meta">Notes</p>' + Array.from({ length: 6 }, () => '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>').join('');
- const notesPage = () => { const pg = mkPage('notes'); pg.querySelector('.pb').innerHTML = staves; return pg; };
+ // blank staves at the book's staff size (a 4 px space), one every 3 modules, as many as the page holds
+ const notesPage = () => {
+  const pg = mkPage('notes'), pb = pg.querySelector('.pb'), n = Math.max(1, Math.floor((pb.clientHeight - 12) / 36));
+  pb.innerHTML = '<p class="m meta">Notes</p>' + '<div class="bs"><i></i><i></i><i></i><i></i><i></i></div>'.repeat(n);
+  return pg;
+ };
  // two columns that fill a page: entries are placed until the space left on the page is used, the rest continues on the next page
  const used = (body) => { const l = body.lastElementChild; return l ? l.offsetTop + l.offsetHeight + 12 : 0; };
  // build the block for these entries inside body (attached, so it can be measured)
@@ -987,7 +998,8 @@ function booklet(D, all, byId, asWritten) {
  });
  // cover
  const cover = mkPage('cover'); pages.push(cover);
- cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf">${esc(V.mood)}</p>`;
+ // the cover foot is left empty (chosen 2026-12-18)
+ cover.querySelector('.pb').innerHTML = `<p class="series">Composer Field Guide</p><div><p class="m">Vol. ${V.number}</p><p class="vt">${esc(V.title)}</p><p><em>${esc(V.sub)}</em></p></div><p class="cf"></p>`;
  let st = { body: null };
  items.forEach((it) => {
   const out = []; flow([it], st, out); pages.push(...out);
