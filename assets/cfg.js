@@ -817,8 +817,9 @@ function booklet(D, all, byId, asWritten) {
  // the booklet: two columns, equal margins, the page number centred (chosen 2026-12-18). ?layout=base, ?folio=, ?margins= and ?marks= keep the studies
  const LK = LAYOUTS[q.get('layout')] ? q.get('layout') : 'cols', LY = { ...LAYOUTS[LK] };
  const FK = FOLIOS[q.get('folio')] ? q.get('folio') : 'centre';
- const XK = MARKS[q.get('marks')] ? q.get('marks') : 'plain';
- const WK = FILLS[q.get('fill')] ? q.get('fill') : 'pairs';
+ // chosen 2026-12-18: the words run as a dictionary flow with a blank line between entries; marks still between square and runin
+ const XK = MARKS[q.get('marks')] ? q.get('marks') : 'runin';
+ const WK = FILLS[q.get('fill')] ? q.get('fill') : 'flow';
  const SK = SEPS[q.get('sep')] ? q.get('sep') : 'line';
  document.body.classList.add('L-' + LK, 'F-' + FK, 'X-' + XK, 'W-' + WK, 'S-' + SK);
  const showGrid = q.has('grid');
