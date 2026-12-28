@@ -380,13 +380,15 @@ window.CFG = { staff, scaleStaff, voiceLine, tab, band, pretty, solfegeOf, trans
 (function () {
 'use strict';
 const C = window.CFG, { esc, md, list, $ } = C;
-const FIELDS = [['recognise', 'Recognise'], ['why', 'Why it works'], ['yes', 'Use when'], ['no', 'Avoid when'], ['drums', 'Over the drums'], ['scales', 'Scales'], ['bass', 'Bass'], ['lead', 'Guitar or lead'], ['voice', 'Voice'], ['try', 'Try'], ['alike', 'Look-alikes'], ['habitat', 'Habitat'], ['mine', 'In my work']];
+const FIELDS = [['recognise', 'Recognise'], ['why', 'Why it works'], ['yes', 'Use when'], ['no', 'Avoid when'], ['drums', 'Over the drums'], ['scales', 'Scales'], ['bass', 'Bass'], ['lead', 'Guitar or lead'], ['voice', 'Voice'], ['try', 'Try'], ['goes', 'Goes with'], ['alike', 'Look-alikes'], ['habitat', 'Habitat'], ['mine', 'In my work']];
 // the fields that come with music: scales on the staff, bass and guitar as tablature, the voice as a sung line
 const FIGS = {
  scales: { get: (s, o) => (s.scaleStaff || []).flatMap((x) => C.scaleStaff(x, o)), cap: 'Degrees under the notes. The colour note is boxed.' },
  bass: { get: (s, o) => s.bassTab ? C.tab(s.bassTab, 'bass', o) : [], cap: 'Bass tab, G string on top. Numbers are frets, four beats a bar.' },
  lead: { get: (s, o) => s.leadTab ? C.tab(s.leadTab, 'guitar', o) : [], cap: 'Guitar tab, high e on top. Numbers are frets, four beats a bar.' },
- voice: { get: (s, o) => s.voiceLine ? C.voiceLine(s.voiceLine, o) : [], cap: 'Pitches to sing, with their solfège. The rhythm is yours.' }
+ voice: { get: (s, o) => s.voiceLine ? C.voiceLine(s.voiceLine, o) : [], cap: 'Pitches to sing, with their solfège. The rhythm is yours.' },
+ // the partner progression, in the key of the card: goesWith: { to: species id, as: 'Chorus' | 'Verse' | 'Bridge', bars }
+ goes: { get: (s, o) => s.goesWith ? [C.staff(s.goesWith.bars, { perLine: 4, ...o })] : [] }
 };
 const figure = (s, k) => { const f = FIGS[k], svgs = f ? f.get(s, {}) : []; return svgs.length ? `<figure class="staff fig">${svgs.join('')}<div class="fig-cap">${f.cap}</div></figure>` : ''; };
 const QUESTIONS = [
@@ -398,12 +400,13 @@ const QUESTIONS = [
 C.volume = function (D) {
  const all = D.CHAPTERS.flatMap((ch) => ch.species.map((s) => Object.assign(s, { chapter: ch })));
  const byId = Object.fromEntries(all.map((s) => [s.id, s]));
+ const partner = (s) => `${s.goesWith.as}: ${byId[s.goesWith.to].name}`;
  const last = +D.CHAPTERS[D.CHAPTERS.length - 1].n;
  const tail = ['listen', 'landmarks', 'reference', 'print-it', 'sources'];
  tail.forEach((t, i) => { const el = document.getElementById(t + '-n'); if (el) el.textContent = String(last + 1 + i).padStart(2, '0'); });
  const asWritten = (s) => [...new Set(s.bars.map((b) => C.pretty(b.sym)))].join(' – ');
 
- if (new URLSearchParams(location.search).has('booklet')) { document.body.classList.add('booklet'); return document.fonts.ready.then(() => booklet(D, all, byId, asWritten)); }
+ if (new URLSearchParams(location.search).has('booklet')) { document.body.classList.add('booklet'); return document.fonts.ready.then(() => booklet(D, all, byId, asWritten, partner)); }
  document.body.classList.add('screen');
  if (D.EXPORT) exportPanel(D);
 
@@ -415,6 +418,9 @@ C.volume = function (D) {
 
  // chapters and species cards (two bars a line on a phone)
  const narrow = window.matchMedia('(max-width: 600px)').matches;
+ const staffOpt = narrow ? { width: 340, perLine: 2 } : { width: 560, perLine: 4 };
+ // the partner: its name, a button that plays both, its staff
+ const goesFig = (s) => s.goesWith ? `<div class="formula"><span>${esc(s.goesWith.as)}: <a href="#${s.goesWith.to}">${esc(byId[s.goesWith.to].name)}</a></span><button class="btn play" data-id="${s.id}+" aria-pressed="false">▶ Play both</button></div><figure class="staff goes">${FIGS.goes.get(s, staffOpt).join('')}<div class="fig-cap">In the key of this card. The numerals count from its home chord.</div></figure>` : '';
  $('#chapters').innerHTML = D.CHAPTERS.map((ch) => `
 <section class="chapter" id="ch-${ch.n}">
   <span class="n">${ch.n}</span><span class="h">${esc(ch.name)}<i>${esc(ch.sub)}</i></span>
@@ -425,10 +431,16 @@ ${ch.species.map((s) => `
   <span class="n">${s.n}</span><span class="h">${esc(s.name)}<i>${esc(s.latin)}</i></span>
   <div class="body">
     <div class="formula"><span class="f">${esc(s.formula)}</span><span class="meta">${esc(s.key)}</span><button class="btn play" data-id="${s.id}" aria-pressed="false">▶ Play</button></div>
-    <figure class="staff">${C.staff(s.bars, narrow ? { width: 340, perLine: 2 } : { width: 560, perLine: 4 })}<div class="fig-cap">Voicing for piano or guitar. Letters, Roman numerals and solfège under each bar.</div></figure>
-    <div class="rows">${FIELDS.map(([k, l]) => `<span class="k">${l}</span><span>${figure(s, k)}${list(s[k])}</span>`).join('')}</div>
+    <figure class="staff">${C.staff(s.bars, staffOpt)}<div class="fig-cap">Voicing for piano or guitar. Letters, Roman numerals and solfège under each bar.</div></figure>
+    <div class="rows">${FIELDS.map(([k, l]) => `<span class="k">${l}</span><span>${k === 'goes' ? goesFig(s) : figure(s, k)}${list(s[k])}</span>`).join('')}</div>
   </div>
 </section>`).join('')}`).join('');
+
+ // verse to chorus
+ if (D.COMBINE) {
+  $('#combine-intro').textContent = D.COMBINE.intro;
+  $('#combine-rows').innerHTML = D.COMBINE.moves.map(([k, v]) => `<span class="k">${esc(k)}</span><span>${md(v)}</span>`).join('');
+ }
 
  // identification key
  const ans = {};
@@ -452,10 +464,23 @@ ${ch.species.map((s) => `
 
  // the band
  const band = C.band;
+ // what a Play button plays: a species, or (id+) a species and its partner in song order, four bars each twice.
+ // cue: for every bar, the staff and the bar on it to light up
+ const playable = { ...byId };
+ all.forEach((s) => {
+  const own = s.bars.map((_, i) => ({ fig: '.staff', bar: i }));
+  s.cue = own;
+  if (!s.goesWith) return;
+  const twice = (a) => a.length > 4 ? a : [...a, ...a], g = s.goesWith;
+  const A = [twice(s.bars), twice(own)], B = [twice(g.bars), twice(g.bars.map((_, i) => ({ fig: '.staff.goes', bar: i })))];
+  const [x, y] = g.as === 'Verse' ? [B, A] : [A, B];
+  playable[s.id + '+'] = { id: s.id + '+', home: s.id, key: s.key, bars: [...x[0], ...y[0]], cue: [...x[1], ...y[1]] };
+ });
+ const idle = (b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = b.dataset.id.endsWith('+') ? '▶ Play both' : '▶ Play'; };
  const keyOut = () => {
   const t = band.transpose;
   $('#b-key-out').textContent = t === 0 ? 'As written' : `${t > 0 ? '+' : ''}${t} semitones. Am → ${C.pretty(C.transposeSymbol('Am', t, C.FLAT_KEYS.has((0 + t + 12) % 12)))}, C → ${C.pretty(C.transposeSymbol('C', t, C.FLAT_KEYS.has((0 + t + 12) % 12)))}.`;
-  document.querySelectorAll('.play[aria-pressed="true"]').forEach((b) => b.querySelector && (b.textContent = '■ ' + playingLabel(byId[b.dataset.id])));
+  document.querySelectorAll('.play[aria-pressed="true"]').forEach((b) => b.querySelector && (b.textContent = '■ ' + playingLabel(playable[b.dataset.id])));
  };
  const playingLabel = (s) => {
   const t = band.transpose; if (!t) return 'Stop';
@@ -467,19 +492,19 @@ ${ch.species.map((s) => `
   return C.pretty(C.transposeSymbol(root, t, flats)) + ' ' + rest.join(' ').replace(/,.*$/, '');
  };
  $('#b-tempo').addEventListener('input', (e) => { band.tempo = +e.target.value; $('#b-tempo-out').textContent = band.tempo + ' BPM'; });
- $('#b-key').addEventListener('input', (e) => { band.transpose = +e.target.value; keyOut(); if (band.playing) start(byId[band.playing]); });
+ $('#b-key').addEventListener('input', (e) => { band.transpose = +e.target.value; keyOut(); if (band.playing) start(playable[band.playing]); });
  $('#b-drums').addEventListener('click', (e) => { band.drums = !band.drums; e.target.setAttribute('aria-pressed', String(band.drums)); e.target.textContent = band.drums ? 'On' : 'Off'; });
  const clearHl = () => document.querySelectorAll('.bar-hl.on').forEach((r) => r.classList.remove('on'));
  const start = (s) => {
-  document.querySelectorAll('.play').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ Play'; });
+  document.querySelectorAll('.play').forEach(idle);
   const btn = document.querySelector(`.play[data-id="${s.id}"]`);
   btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ ' + playingLabel(s);
-  band.play(s, (bi) => { clearHl(); const r = document.querySelector(`#${s.id} .bar-hl[data-bar="${bi}"]`); if (r) r.classList.add('on'); });
+  band.play(s, (bi) => { clearHl(); const r = document.querySelector(`#${s.home || s.id} ${s.cue[bi].fig} .bar-hl[data-bar="${s.cue[bi].bar}"]`); if (r) r.classList.add('on'); });
  };
  document.addEventListener('click', (e) => {
   const b = e.target.closest('.play'); if (!b) return;
-  if (band.playing === b.dataset.id) { band.stop(); clearHl(); b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ Play'; return; }
-  start(byId[b.dataset.id]);
+  if (band.playing === b.dataset.id) { band.stop(); clearHl(); idle(b); return; }
+  start(playable[b.dataset.id]);
  });
 
  // tail sections
@@ -777,6 +802,7 @@ const PICTO = {
  try: '<path d="M1 6H10M7 3L10 6L7 9"/>',
  alike: '<circle cx="4.3" cy="6" r="3.2"/><circle cx="7.7" cy="6" r="3.2"/>',
  habitat: '<circle cx="6" cy="6" r="4.8"/><circle cx="6" cy="6" r="1.2" class="f"/>',
+ goes: '<path d="M1.5 1.5H5.5V5.5H1.5ZM6.5 6.5H10.5V10.5H6.5Z"/>',
  mine: '<path d="M1.8 10.2L2.4 7.6L8.4 1.6L10.4 3.6L4.4 9.6Z"/>'
 };
 const picto = (k, label) => PICTO[k] ? `<svg class="pic" viewBox="0 0 12 12" width="8" height="8" role="img" aria-label="${label}"><g fill="none" stroke="#111" stroke-width="1" stroke-linecap="square">${PICTO[k]}</g></svg>` : '';
@@ -809,7 +835,7 @@ const FOLIOS = {
  book: { name: 'Book', note: 'As in a book: the volume on the left page, the chapter on the right, both at the top outer corner; the page number alone at the foot.' }
 };
 C.LAYOUTS = LAYOUTS;
-function booklet(D, all, byId, asWritten) {
+function booklet(D, all, byId, asWritten, partner) {
  document.body.classList.add('booklet');
  const q = new URLSearchParams(location.search);
  const sizeKey = SIZES[q.get('booklet')] ? q.get('booklet') : 'b7';
@@ -864,6 +890,7 @@ function booklet(D, all, byId, asWritten) {
  B(row('<span class="m">TAB</span>', 'Tablature for bass and guitar. A line is a string, lowest at the bottom; a number is a fret, 0 the open string. Four beats a bar. Stacked: together. Slash: slide. <span class="m">full</span>: bend a whole step.') + row('<span class="m">6</span>', 'Under a scale, the degree of each note. The boxed one is the colour note.'));
  if (['icon', 'iconly', 'dict', 'margin'].includes(XK)) B(bh('', 'Signs') + FIELDS.map(([k, l]) => row(picto(k, l), l)).join(''));
  B(bh('', 'The drums') + `<p>Tony Allen was the drummer and musical director of Fela Kuti's Africa '70 (1968–1979) and one of the founders of Afrobeat. His patterns are busy and loose at once, so the chords above them should be few and patient.</p>`);
+ if (D.COMBINE) B(bh('', 'Verse to chorus') + `<p>${md(D.COMBINE.intro)}</p>`, true), D.COMBINE.moves.forEach(([k, v]) => B(`<p><b>${esc(k)}.</b> ${md(v)}</p>`));
 
  // a field: its label and its words, set the way the layout sets them
  const LABEL = Object.fromEntries(FIELDS);
@@ -878,7 +905,7 @@ function booklet(D, all, byId, asWritten) {
   const svgs = FIGS[k] ? FIGS[k].get(s, NO) : [];
   if (!svgs.length) return false;
   const pic = ['icon', 'iconly', 'dict', 'margin'].includes(XK) ? picto(k, l) : '';
-  out.push(blk((LK === 'cols' ? `<p class="hk">${pic}${l}</p>` : label(k)) + svgs[0], false, 'mus'));
+  out.push(blk((LK === 'cols' ? `<p class="hk">${pic}${l}${k === 'goes' ? `<span class="pt">${esc(partner(s))}</span>` : ''}</p>` : label(k)) + svgs[0], false, 'mus'));
   svgs.slice(1).forEach((x) => out.push(blk(x, false, 'mus')));
   out.push(blk(XK === 'dict' || XK === 'runin' || XK === 'margin' ? row('', `<p class="dict">${inline(s[k])}</p>`) : XK === 'iconly' ? `<div class="icr"><span></span><div>${list(s[k])}</div></div>` : row('', list(s[k]))));
   return true;
@@ -916,7 +943,7 @@ function booklet(D, all, byId, asWritten) {
      });
      if (held !== null) B(`<div class="pair">${held}<div></div></div>`);
     } else items.push({ ents, cls: '' });
-    ['scales', 'bass', 'lead', 'voice'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(k, s[k]))); out.forEach((b) => items.push(b)); } });
+    ['scales', 'bass', 'lead', 'voice', 'goes'].forEach((k) => { if (has(s, k)) { const out = []; if (!musicField(s, k, LABEL[k], out)) out.push(blk(field(k, s[k]))); out.forEach((b) => items.push(b)); } });
     return;
    }
    // music first, then the words; each line of music is its own block, so pages break between lines
