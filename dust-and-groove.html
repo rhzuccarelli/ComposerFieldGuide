@@ -6,12 +6,12 @@
 <title>Dust &amp; Groove — Composer Field Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/cfg.css?v=b66fc50b">
+<link rel="stylesheet" href="assets/cfg.css?v=8392745b">
 </head>
 <body>
 <div class="sheet" id="screen">
 
-<div class="head"><span>00.0</span><span>Volume I</span><span>CFG-01 · Dust &amp; Groove · Rev. D</span><span><a href="index.html">Contents</a></span></div>
+<div class="head"><span>00.0</span><span>Volume I</span><span>CFG-01 · Dust &amp; Groove · Rev. F</span><span><a href="index.html">Contents</a></span></div>
 
 <div class="title">
   <span class="m meta">I</span>
@@ -30,6 +30,7 @@
       <span class="k">Scales</span><span>On the staff, from the root, with the degree under each note. The boxed degree is the colour note: the one that makes the mode sound like itself.</span>
       <span class="k">Tab</span><span>Bass and guitar parts are tablature. Each line is a string, the lowest at the bottom; each number is a fret, <span class="m">0</span> is the open string. A bar has four beats, spread evenly; a gap is a rest. Stacked numbers sound together, a slash slides into the next note, an arrow marked <span class="m">full</span> bends a whole step.</span>
       <span class="k">Voice</span><span>Pitches to sing, on the staff with their solfège. The rhythm is yours.</span>
+      <span class="k">Goes with</span><span>A partner from this volume, on the staff and in the same key, so a verse has a chorus to go to. The numerals count from the home of the card you are reading. <span class="m">Play both</span> runs one into the other. The general advice is in <a href="#combine">Verse to chorus</a>.</span>
       <span class="k">Habitat</span><span>Only songs where a source documents the device. Sources are listed at the end. The artists of the mood are in <a href="#listen">Same dust</a>, for listening, not as chord claims.</span>
     </div>
   </div>
@@ -53,6 +54,11 @@
       <div class="lab"><h3>Drums</h3><button class="btn" id="b-drums" aria-pressed="true">On</button><p class="meta" style="margin-top:8px">An Afrobeat-style pattern written for this guide, after the Tony Allen school. Not a transcription.</p></div>
     </div>
   </div>
+</section>
+
+<section id="combine">
+  <span class="n"></span><span class="h">Verse to chorus<i>How to put two together</i></span>
+  <div class="body"><p id="combine-intro"></p><div class="rows" id="combine-rows"></div></div>
 </section>
 
 <div id="chapters"></div>
@@ -95,15 +101,15 @@
 </div>
 </section>
 
-<div class="foot meta"><span>Composer Field Guide · Volume I · Dust &amp; Groove · Rev. D</span><span>zuccarelli · barcelona</span></div>
+<div class="foot meta"><span>Composer Field Guide · Volume I · Dust &amp; Groove · Rev. F</span><span>zuccarelli · barcelona</span></div>
 </div>
 
 <div class="print" id="print" hidden></div>
 
-<script src="assets/cfg.js?v=b66fc50b"></script>
+<script src="assets/cfg.js?v=8392745b"></script>
 <script>
 const VOLUME = {
- number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'E',
+ number: 'I', code: 'CFG-01', title: 'Dust & Groove', rev: 'F',
  sub: 'Chord progressions for desert funk.',
  mood: 'Tommy Guerrero, Khruangbin, Hermanos Gutiérrez.',
  // the bands around the three, for listening (see Same dust)
@@ -111,7 +117,7 @@ const VOLUME = {
 };
 
 // page counts are written by npm run booklet
-const EXPORT = { slug: 'dust-and-groove', v: '94cf09b5', b7: { pages: 72 }, a6: { pages: 68 } };
+const EXPORT = { slug: 'dust-and-groove', v: '463d8dd0', b7: { pages: 88 }, a6: { pages: 84 } };
 
 const CHAPTERS = [
  {
@@ -142,6 +148,13 @@ const CHAPTERS = [
     leadTab: 'Am7: 1:5 . 2:8 2:5 | Am7: 3:7 . . . | Am6: 2:5 2:7 . . | Am7: . . 1:5 .',
     voiceLine: 'Am7: A4 C5 E5 . | Am7: A4 C5 . . | Am6: F#5 . . . | Am7: E5 C5 A4 .',
     try: ['Alternate Am7 and Am6 every two bars: the F♯ is the whole event.', 'Add a bass riff that uses the F♯.', 'Move the same shape up a half step for a second section, as *So What* does.'],
+    goes: ['The verse stands still, so the chorus walks. After sixteen bars of one chord, G is already an event.', 'The F♯ of the vamp falls to F: the colour darkens as the bass goes down.', 'Em leans back to Am without pushing. For a harder return, make it E.'],
+    goesWith: { to: 'lament', as: 'Chorus', bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'Em', rom: 'v', notes: ['B3', 'E4', 'G4'] }
+    ] },
     alike: 'Dorian shuttle (two chords instead of one, same colour).',
     habitat: ['*So What*, Miles Davis (1959): D Dorian for the A sections, E♭ Dorian for the bridge.', '*Maiden Voyage*, Herbie Hancock (1965): modal, in long sections.', '*Billie Jean*, Michael Jackson (1982): verse in F♯ Dorian.'],
     src: ['dorian'], mine: '—'
@@ -170,7 +183,14 @@ const CHAPTERS = [
     leadTab: 'Am7: 2:5 3:7 3:5 . | D7: 2:7 . . . | Am7: 1:5 2:8 2:5 3:5 | D7: 3:7 2:7 . .',
     voiceLine: 'Am7: A4 C5 E5 . | D7: E5 . F#5 . | Am7: E5 C5 A4 . | D7: F#5 . . .',
     try: ['D9 instead of D7 (add Mi on top).', 'Play only the two moving notes, G–F♯, as a guitar figure.', 'Same vamp in E: Em7 – A7.'],
-    alike: 'Aeolian shuttle (i – ♭VII, no raised sixth). Mixolydian shuttle (major home chord).',
+    goes: ['Home moves up to C, the relative major, and the light comes on.', 'F♯ in the verse, F in the chorus: save the F for the last bar.', 'F falls back to Am. Two notes stay, A and C.'],
+    goesWith: { to: 'major-cliche', as: 'Chorus', bars: [
+     { sym: 'C', rom: '♭III', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'Cmaj7', rom: '♭IIImaj7', notes: ['E4', 'G4', 'B4'] },
+     { sym: 'C7', rom: '♭III7', notes: ['E4', 'G4', 'Bb4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] }
+    ] },
+    alike: 'Minor shuttle (i7 – ii7, the same colour, softer). Aeolian shuttle (i – ♭VII, no raised sixth). Mixolydian shuttle (major home chord).',
     habitat: ['*Oye Como Va*, Tito Puente (1962); Santana, *Abraxas* (1970). A Dorian example.', '*Breathe*, Pink Floyd (1973): E Dorian.', '*Dance, Dance, Dance*, CHIC (1977): the i – IV shuttle.', '*Get Lucky*, Daft Punk (2013): "even more ambiguously Dorian".'],
     src: ['dorian', 'omt'], mine: '—'
    },
@@ -198,6 +218,13 @@ const CHAPTERS = [
     leadTab: 'Am: 1:5 1:8 2:8 3:5 | G: 3:7 3:5 3:4 . | F: 3:5 . 3:2 . | G: 3:7 . 3:4 .',
     voiceLine: 'Am: C5 . . . | G: B4 . . . | F: A4 . . . | G: B4 . . .',
     try: ['Just Am – G for the verse, then the full shuttle for the chorus.', 'Fmaj7 instead of F.', 'Same in E minor: Em – D – C – D.'],
+    goes: ['Same three chords, but the verse turns back at F and the chorus goes through to E.', 'Keep G♯ out of the verse melody. It is the only new note, and the chorus needs it.', 'Lighter: Am – G alone in the verse, the full shuttle in the chorus, as *Somebody That I Used to Know* does.'],
+    goesWith: { to: 'andalusian', as: 'Chorus', bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'E', rom: 'V', notes: ['B3', 'E4', 'G#4'] }
+    ] },
     alike: 'Andalusian cadence (keeps walking down to a major V). Lament (ends on a minor v).',
     habitat: ['*Somebody That I Used to Know*, Gotye (2011): i – ♭VII in the intro and verses, i – ♭VII – ♭VI – ♭VII in the chorus.', 'Songs in the Aeolian mode: *All Along the Watchtower* (Bob Dylan), *Losing My Religion* (R.E.M.).'],
     src: ['omt', 'aeolian'], mine: '—'
@@ -226,9 +253,51 @@ const CHAPTERS = [
     leadTab: 'E: 6:0 2:0+1:0 . 2:0+1:0 | D: 4:0 2:0+1:0 . 2:0+1:0 | E: 6:12 6:12 6:10 6:12 | D: 6:10 . 6:10 6:12',
     voiceLine: 'E: B4 . D5 . | D: F#4 . . . | E: E5 D5 B4 . | D: A4 . . .',
     try: ['Add IV after ♭VII: E – D – A – E (the double plagal backwards).', 'Play it on the open strings: E and D shapes.', 'Same in A: A – G.'],
+    goes: ['The major version of the climb. The verse steps down from E; the chorus comes up from below it.', 'C is the news: its G natural darkens the key for one bar, then E lands brighter.', 'The verse ends on D, a step from C, so the door is already open.'],
+    goesWith: { to: 'aeolian-cadence', as: 'Chorus', bars: [
+     { sym: 'C', rom: '♭VI', notes: ['G4', 'C5', 'E5'] },
+     { sym: 'D', rom: '♭VII', notes: ['F#4', 'A4', 'D5'] },
+     { sym: 'E', rom: 'I', notes: ['G#4', 'B4', 'E5'] },
+     { sym: 'E', rom: 'I', notes: ['G#4', 'B4', 'E5'] }
+    ] },
     alike: 'Aeolian shuttle (same motion, minor home chord). Double plagal cadence.',
     habitat: ['*Tired of Waiting for You*, The Kinks (1965): intro and first verse.', 'Songs in the Mixolydian mode: *You Really Got Me* (The Kinks), *I Feel Fine* (The Beatles).'],
     src: ['omt', 'mixolydian'], mine: '—'
+   },
+   {
+    id: 'minor-shuttle', n: '01.5', name: 'Minor shuttle', latin: 'Pendulum minor',
+    formula: 'i7 – ii7', key: 'B Dorian', says: 'Two shadows of the same shape.',
+    tags: { chords: '2', tonic: 'minor', walks: 'no' },
+    bars: [
+     { sym: 'Bm7', rom: 'i7', notes: ['F#4', 'A4', 'B4', 'D5'] },
+     { sym: 'C#m7', rom: 'ii7', notes: ['G#4', 'B4', 'C#5', 'E5'] },
+     { sym: 'Bm7', rom: 'i7', notes: ['F#4', 'A4', 'B4', 'D5'] },
+     { sym: 'C#m7', rom: 'ii7', notes: ['G#4', 'B4', 'C#5', 'E5'] }
+    ],
+    recognise: 'Two minor chords a whole step apart, back and forth. Its plain name is a Dorian i – ii vamp. On guitar, one shape slides up two frets and back.',
+    why: 'In plain B minor the second chord is diminished. Dorian raises the sixth degree, G to G♯, and it turns minor. Every note moves in parallel, so neither chord pulls: they lean. C♯m7 has the same notes as E6, which makes this a softer cousin of the Dorian shuttle.',
+    yes: ['Verses that should float and leave room for the drums.', 'A riff made of one shape.'],
+    no: ['When the change should be an event: two minor chords are too alike.'],
+    drums: 'One bar each. The chords slide, so let the drums stay put: no crash on the change.',
+    scales: ['B Dorian over both chords: B C♯ D E F♯ G♯ A.', 'B minor pentatonic (B D E F♯ A), adding G♯ over the C♯m7, where it is the fifth.'],
+    bass: 'Slide with the chords, B to C♯, two frets. Or stay on B under both, and the vamp floats.',
+    lead: 'Fourths on the top two strings, D over A, then the same shape two frets up. Finish on G♯.',
+    voice: 'F♯ and A over Bm7, G♯ over C♯m7: the tune climbs one step with the chords.',
+    scaleStaff: ['B Dorian|B3 C#4 D4 E4 F#4 G#4* A4 B4', 'B minor pentatonic|B3 D4 E4 F#4 A4 B4'],
+    bassTab: 'Bm7: A2 . A2 A2/ | C#m7: A4 . E4 . | Bm7: A2 . D4 A2/ | C#m7: A4 . E4 .',
+    leadTab: 'Bm7: 2:10+1:10 . 1:7 . | C#m7: 2:12+1:12 . 1:9 . | Bm7: 2:10+1:10 . 1:7 2:7 | C#m7: 2:9 . . .',
+    voiceLine: 'Bm7: F#4 . A4 . | C#m7: G#4 . . . | Bm7: F#4 E4 D4 . | C#m7: E4 . . .',
+    try: ['7x777x, then 9x999x, with the bass on B under both.', 'Rest on C♯m7 instead of Bm7. Home moves, the notes stay, and it turns into C♯ Phrygian: darker.', 'Same in A: Am7 – Bm7.'],
+    goes: ['The verse rocks, the chorus climbs. G♯ falls to G, and the float turns into a direction.', 'Brighter: open the chorus on the relative major, D – A – Bm7.', 'Darker: open it on the iv, Em7 – Bm7, as *Moondance* does in its own key.', 'Before the chorus, stay on C♯m7 for two bars. The wait does the work.'],
+    goesWith: { to: 'aeolian-cadence', as: 'Chorus', bars: [
+     { sym: 'Gmaj7', rom: '♭VImaj7', notes: ['D4', 'F#4', 'B4'] },
+     { sym: 'A', rom: '♭VII', notes: ['E4', 'A4', 'C#5'] },
+     { sym: 'Bm7', rom: 'i7', notes: ['F#4', 'A4', 'B4', 'D5'] },
+     { sym: 'Bm7', rom: 'i7', notes: ['F#4', 'A4', 'B4', 'D5'] }
+    ] },
+    alike: 'Dorian shuttle (the second chord is major, and brighter). One-chord vamp, when the bass never leaves B.',
+    habitat: ['*Moondance*, Van Morrison (1970): Am – Bm in the verse; the chorus opens on Dm, the iv.'],
+    src: ['moondance', 'moonchords'], mine: '—'
    }
   ]
  },
@@ -260,6 +329,13 @@ const CHAPTERS = [
     leadTab: 'E: 1:0 1:1 1:0 1:1 | F: 1:1 . 1:0 . | F: 1:0 1:1 1:4 1:5 | E: 1:4 1:1 1:0 .',
     voiceLine: 'E: E4 F4 E4 . | F: F4 . E4 F4 | F: G#4 A4 . . | E: F4 E4 . .',
     try: ['Add Am (iv) before home: E – F – Am – E.', 'Play it all on one string: 0 – 1 – 0 on the low E.', 'Same in A: A – B♭.'],
+    goes: ['The verse only knows E and F. The chorus shows where they come from: the end of a longer walk.', 'For three bars Am sounds like home. The last E takes it back.', 'Verse on one string, chorus in full chords.'],
+    goesWith: { to: 'andalusian', as: 'Chorus', bars: [
+     { sym: 'Am', rom: 'iv', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭III', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭II', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'E', rom: 'I', notes: ['B3', 'E4', 'G#4'] }
+    ] },
     alike: 'Andalusian cadence (arrives at the same half step from above, after a walk).',
     habitat: ['*Misirlou*, Dick Dale & His Del-Tones (1962): melody on the E double harmonic scale, E–F–G♯–A–B–C–D♯.', '*Nardis*, Miles Davis (1958): composed in Phrygian dominant.', '*Hava Nagila*, traditional: some versions.'],
     src: ['phrygdom', 'misirlou'], mine: '—'
@@ -288,6 +364,13 @@ const CHAPTERS = [
     leadTab: 'Am: . . 3:5 2:5 | G: . . 3:7 2:8 | F: . . 3:5 2:6 | E: . 2:5 1:4 .',
     voiceLine: 'Am: C5 . . . | G: B4 . . . | F: A4 . . . | E: G#4 . . .',
     try: ['Stay on Am for two bars, then G – F – E.', 'The voicing above falls in parallel: one shape sliding down.', 'Same in D minor: Dm – C – B♭ – A.'],
+    goes: ['E promises Am. Give it F instead: a half step up, and the floor disappears.', 'The walk stops and hovers: the Lydian shuttle, on F.', 'G steps up to Am, and the verse starts again.'],
+    goesWith: { to: 'lydian', as: 'Chorus', bars: [
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] }
+    ] },
     alike: 'Lament (minor v instead of major V). Aeolian shuttle (turns back before the V).',
     habitat: ['*Hit the Road Jack*, Ray Charles (1961): the whole song.', '*Walk, Don\'t Run*, The Ventures (1960): the surf version; the first chord is A major.', '*Runaway*, Del Shannon (1961).', '*Sultans of Swing*, Dire Straits (1978): Dm – C – B♭ – A.', '*Entre dos aguas*, Paco de Lucía (1973): flamenco, in E minor.'],
     src: ['andalusian'], mine: '—'
@@ -316,6 +399,13 @@ const CHAPTERS = [
     leadTab: 'Am: 1:5 . . 1:5/ | G: 1:3 . . . | F: 1:1 . . . | Em: 2:5 . 1:3 .',
     voiceLine: 'Am: C5 . . . | G: B4 . . . | F: A4 . . . | Em: G4 . . .',
     try: ['Swap the last bar: Em for two loops, E for the third.', 'Bass walks down by step and keeps going: A G F E D C B.', 'Same in E minor: Em – D – C – Bm.'],
+    goes: ['What walked down now climbs, with the same chords. No new notes, only a new direction.', 'Em to F is a half step up: push into it.', 'Hold Am for two bars, or the stairs never end.'],
+    goesWith: { to: 'aeolian-cadence', as: 'Chorus', bars: [
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] }
+    ] },
     alike: 'Andalusian cadence (major V).',
     habitat: ['*I Don\'t Like You*, Eva Simons (2012).'],
     src: ['omt'], mine: '—'
@@ -350,6 +440,13 @@ const CHAPTERS = [
     leadTab: 'Am: 1:5 . . 1:5/ | Am(maj7): 1:4 . . 1:4/ | Am7: 1:3 . . 1:3/ | Am6: 1:2 . . .',
     voiceLine: 'Am: E5 . C5 . | Am(maj7): E5 . . . | Am7: C5 . E5 . | Am6: E5 . . .',
     try: ['Put the line in the bass.', 'Continue to Fmaj7 and E: the Stairway progression.', 'Go back up: F♯ – G – G♯ – A.'],
+    goes: ['The line stops on F♯, and F♯ is the third of D7. Start the shuttle there.', 'A slow verse with one moving note, then a groove: let the drums in on the D7.', 'End on Am7 and the line can start down again.'],
+    goesWith: { to: 'dorian', as: 'Chorus', bars: [
+     { sym: 'D7', rom: 'IV7', notes: ['D4', 'F#4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'D7', rom: 'IV7', notes: ['D4', 'F#4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] }
+    ] },
     alike: 'Major line cliché (same idea on a major chord).',
     habitat: ['*My Funny Valentine*, Rodgers and Hart (1937).', '*Michelle*, The Beatles (1965): a two-bar descending minor line, then IVm and V.', '*Chim Chim Cher-ee*, from *Mary Poppins* (1964).', '*In Walked Bud*, Thelonious Monk (first recorded 1947).', '*Stairway to Heaven*, Led Zeppelin (1971): a chromatic descent from Am to F.'],
     src: ['stairway', 'jazzpiano'], mine: '—'
@@ -378,6 +475,13 @@ const CHAPTERS = [
     leadTab: 'C: 3:5+2:5+1:8 . . . | Cmaj7: 3:5+2:5+1:7 . . . | C7: 3:5+2:5+1:6 . . . | F: 3:5+2:6+1:5 . . .',
     voiceLine: 'C: E4 . G4 . | Cmaj7: G4 . E4 . | C7: E4 . G4 . | F: F4 . A4 .',
     try: ['Continue the line: C – B – B♭ – A (C6) – A♭.', 'Use it in the bass: C – C/B – C/B♭ – F/A.', 'Same in G: G – Gmaj7 – G7 – C.'],
+    goes: ['The B♭ hidden in C7 comes back as a chord of its own.', 'The verse leans on F; the chorus swings through it and lands on C.', 'F to B♭ is a fourth up, an easy door.'],
+    goesWith: { to: 'double-plagal', as: 'Chorus', bars: [
+     { sym: 'Bb', rom: '♭VII', notes: ['F4', 'Bb4', 'D5'] },
+     { sym: 'F', rom: 'IV', notes: ['F4', 'A4', 'C5'] },
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] }
+    ] },
     alike: 'Minor line cliché.',
     habitat: ['*Something*, The Beatles (1969): the verse opens C – Cmaj7 – C7.'],
     src: ['stairway', 'jazzpiano'], mine: '—'
@@ -406,6 +510,13 @@ const CHAPTERS = [
     leadTab: 'F: 1:5 . 1:5 . | G: 1:7 . 1:7 1:8 | Am: . . 1:8 . | Am: 1:8 . . .',
     voiceLine: 'F: A4 . . . | G: B4 . . . | Am: C5 . . . | Am: C5 . . .',
     try: ['End on A major: the Picardy version.', 'Fmaj7 – G6 – Am9 for a softer climb.', 'Same in E minor: C – D – Em.'],
+    goes: ['This one is a chorus already. Give it a verse that does not climb.', 'D7 to F: F♯ drops to F, and the chorus opens darker and wider.', 'Do not play F or G in the verse, not even in the bass.'],
+    goesWith: { to: 'dorian', as: 'Verse', bars: [
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'D7', rom: 'IV7', notes: ['D4', 'F#4', 'A4', 'C5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'D7', rom: 'IV7', notes: ['D4', 'F#4', 'A4', 'C5'] }
+    ] },
     alike: 'Aeolian shuttle (same chords, rocking instead of climbing).',
     habitat: ['The Fellowship theme from *The Lord of the Rings*, Howard Shore (2001).', 'The level-end fanfare of *Super Mario Bros.*: the major version, ♭VI – ♭VII – I.'],
     src: ['omt'], mine: '—'
@@ -440,6 +551,13 @@ const CHAPTERS = [
     leadTab: 'Bb: 3:3+2:3 . 3:3+2:3 . | G7: 3:4+2:3 . 3:4+2:6 3:3b | C: 3:5+2:5 . . . | C: 4:5+2:5 . 3:5+2:5 .',
     voiceLine: 'Bb: Bb4 . . . | G7: B4 . . . | C: C5 . . . | C: C5 . . .',
     try: ['Skip the V7: B♭ – C (the Mixolydian ending).', 'Use E♭ instead: ♭III – V7 – I.', 'Same in G: F – D7 – G.'],
+    goes: ['A cadence needs something to end. The line cliché leaves it on F, a fourth below B♭.', 'The B♭ is already in C7, so the stranger has been seen in town.', 'Use it once, at the end of the chorus. Twice is a parade.'],
+    goesWith: { to: 'major-cliche', as: 'Verse', bars: [
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] },
+     { sym: 'Cmaj7', rom: 'Imaj7', notes: ['E4', 'G4', 'B4'] },
+     { sym: 'C7', rom: 'I7', notes: ['E4', 'G4', 'Bb4'] },
+     { sym: 'F', rom: 'IV', notes: ['F4', 'A4', 'C5'] }
+    ] },
     alike: 'Mixolydian shuttle (♭VII without the V).',
     habitat: ['*Rumble*, Link Wray (1958).', '*The Magnificent Seven*, Al Caiola (1961).', 'The *Bonanza* theme.', '*(Sittin\' On) The Dock of the Bay*, Otis Redding (1968).'],
     src: ['bvii'], mine: '—'
@@ -468,6 +586,13 @@ const CHAPTERS = [
     leadTab: 'C: 5:3+4:2+3:0+2:1+1:0 . 2:1+1:0 . | G: 6:3+5:2+4:0+3:0+2:0+1:3 . 2:0+1:3 . | D: 4:0+3:2+2:3+1:2 . 2:3+1:2 . | D: 4:0+3:2+2:3+1:2 . . .',
     voiceLine: 'C: G4 . . . | G: G4 . . . | D: F#4 . . . | D: F#4 . A4 .',
     try: ['Loop it for a whole outro.', 'Back up one more fourth: ♭III – ♭VII – IV – I.', 'Same in A: G – D – A.'],
+    goes: ['The same first two chords. The chorus adds G, and G is what makes people sing.', 'End the verse on D, so the C belongs to the chorus.', 'Verse in single notes, chorus in open strings.'],
+    goesWith: { to: 'mixolydian', as: 'Verse', bars: [
+     { sym: 'D', rom: 'I', notes: ['D4', 'F#4', 'A4'] },
+     { sym: 'C', rom: '♭VII', notes: ['C4', 'E4', 'G4'] },
+     { sym: 'D', rom: 'I', notes: ['D4', 'F#4', 'A4'] },
+     { sym: 'D', rom: 'I', notes: ['D4', 'F#4', 'A4'] }
+    ] },
     alike: 'Mixolydian shuttle (I – ♭VII, the first half of it).',
     habitat: ['*Hey Jude*, The Beatles (1968): ♭VII – IV – I in the coda.', '*Desire*, U2 (1988).'],
     src: ['omt', 'pugetsound'], mine: '—'
@@ -496,6 +621,13 @@ const CHAPTERS = [
     leadTab: 'C: 1:2 . . . | D: 1:5 . . . | C: 1:2 . 1:7 . | D: 1:5 . 1:2 .',
     voiceLine: 'C: F#4 . G4 . | D: A4 . . . | C: B4 . A4 . | D: A4 . . .',
     try: ['Hold a C in the bass under both chords: C – D/C.', 'Cmaj7 – D/C.', 'Same in F: F – G.'],
+    goes: ['C and D were IV and V of G all along. Let D fall to G, and the dream lands.', 'The chorus keeps the F♯ in Gmaj7, then lowers it to F in G7.', 'G7 leads back to C, and the floating starts again.'],
+    goesWith: { to: 'major-cliche', as: 'Chorus', bars: [
+     { sym: 'G', rom: 'V', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'Gmaj7', rom: 'Vmaj7', notes: ['D4', 'F#4', 'B4'] },
+     { sym: 'G7', rom: 'V7', notes: ['D4', 'F4', 'B4'] },
+     { sym: 'C', rom: 'I', notes: ['E4', 'G4', 'C5'] }
+    ] },
     alike: 'Mixolydian shuttle (a whole step down instead of up).',
     habitat: ['*Sara*, Fleetwood Mac (1979): the opening, with alterations.'],
     src: ['omt'], mine: '—'
@@ -529,6 +661,13 @@ const CHAPTERS = [
     leadTab: 'F: 1:8 1:5 2:8 2:6 | E7: 3:7 2:5 . 1:4 | Am: 1:5 . . 2:5 | E7: 2:5 . 1:4 .',
     voiceLine: 'Am: A4 C5 D5 Eb5 | Am: E5 . . . | Am: . . . . | Am: . . . .',
     try: ['Am7, Dm7, F7 instead of triads.', 'Bar 9 as Bm7♭5 – E7: the minor ii – V.', 'Same in E minor: Em, Am, C – B7.'],
+    goes: ['The twelve bars are verse and chorus in one. What they lack is a bridge.', 'G is a chord the form never uses. Eight bars, and no E7 until the very end.', 'Then close the bridge on E7, and the blues comes back with weight.'],
+    goesWith: { to: 'aeolian', as: 'Bridge', bars: [
+     { sym: 'Am', rom: 'i', notes: ['E4', 'A4', 'C5'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] },
+     { sym: 'F', rom: '♭VI', notes: ['C4', 'F4', 'A4'] },
+     { sym: 'G', rom: '♭VII', notes: ['D4', 'G4', 'B4'] }
+    ] },
     alike: 'Minor ii – V – i (the jazz turnaround).',
     habitat: ['*The Thrill Is Gone*, B.B. King (1969): a slow minor-key 12-bar blues in B minor. Written by Roy Hawkins and Rick Darnell (1951).'],
     src: ['thrill'], mine: '—'
@@ -557,6 +696,13 @@ const CHAPTERS = [
     leadTab: 'Bm7b5: 3:7 2:6 1:5 . | E7: 2:5 1:4 . . | Am7: 1:3 . . . | Am7: 2:5 3:5 . .',
     voiceLine: 'Bm7b5: D5 . . . | E7: D5 . . . | Am7: C5 . . . | Am7: C5 . . .',
     try: ['E7♭9 for more tension.', 'Loop iiø7 – V7 forever before resolving.', 'Same in E minor: F♯m7♭5 – B7 – Em7.'],
+    goes: ['Bm7 becomes Bm7♭5 when one note, F♯, drops to F. The verse opens the door by itself.', 'Modal verse, tonal chorus: first nothing resolves, then everything does.', 'Do not play E7 in the verse. It is the surprise.'],
+    goesWith: { to: 'minor-shuttle', as: 'Verse', bars: [
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'Bm7', rom: 'ii7', notes: ['F#4', 'A4', 'B4', 'D5'] },
+     { sym: 'Am7', rom: 'i7', notes: ['E4', 'G4', 'A4', 'C5'] },
+     { sym: 'Bm7', rom: 'ii7', notes: ['F#4', 'A4', 'B4', 'D5'] }
+    ] },
     alike: 'Minor blues turnaround.',
     habitat: ['*My Funny Valentine*, Rodgers and Hart (1937): a IIm7♭5 – V7♭9 turnaround back to the tonic.'],
     src: ['stairway'], mine: '—'
@@ -564,6 +710,19 @@ const CHAPTERS = [
   ]
  }
 ];
+
+// how to put two progressions together: general advice, before the chapters
+const COMBINE = {
+ intro: 'One progression is a place. A song usually needs two, and a reason to move between them. Every card names a partner under Goes with; these are the moves behind the choices.',
+ moves: [
+  ['Save a chord', 'Keep one chord out of the verse. When the chorus brings it, it sounds like news.'],
+  ['Move the home', 'Verse on the minor chord, chorus on its relative major, three frets up: Am to C, Bm to D. Almost the same notes, another light.'],
+  ['Change one note', 'Raised sixth in the verse, plain sixth in the chorus: F♯ becomes F over A minor. The ear notices before the mind does.'],
+  ['Change the pace', 'A verse that rocks between two chords wants a chorus that walks or climbs. If the verse is busy, let the chorus hold still.'],
+  ['Mind the door', 'Go in by a step or a fifth: the last chord of the verse next to the first of the chorus. If both are the same chord, drop one.'],
+  ['Leave a way back', 'The last chord of the chorus should want the first chord of the verse. If it does not, add a bar of V, or a bar of drums.']
+ ]
+};
 
 const LISTEN = [
  { y: 'Band', what: 'Khruangbin', why: '"White Gloves" (2015), "Maria También" (2017), *Con Todo el Mundo* (2018). Thai funk, surf and dub. Listen for the vamps and the half steps.' },
@@ -598,6 +757,8 @@ const SOURCES = {
  andalusian: ['Andalusian cadence', 'https://en.wikipedia.org/wiki/Andalusian_cadence', 'Wikipedia'],
  stairway: ['The Stairway progression', 'https://www.premierguitar.com/the-stairway-progression', 'Premier Guitar'],
  jazzpiano: ['Line clichés', 'https://www.thejazzpianosite.com/jazz-piano-lessons/jazz-chord-progressions/line-cliches/', 'The Jazz Piano Site'],
+ moondance: ['Moondance', 'https://guitarnoise.com/lessons/moondance/', 'Guitar Noise'],
+ moonchords: ['Moondance chords', 'https://www.jonmaclennan.com/blog/moondance-chords', 'Jon MacLennan'],
  bvii: ['♭VII–V7 cadence', 'https://en.wikipedia.org/wiki/%E2%99%ADVII%E2%80%93V7_cadence', 'Wikipedia'],
  pugetsound: ['Subtonic ♭VII in pop music', 'https://musictheory.pugetsound.edu/mt21c/SubtonicVIIinPopMusic.html', 'Music Theory for the 21st-Century Classroom'],
  thrill: ['The Thrill Is Gone', 'https://en.wikipedia.org/wiki/The_Thrill_Is_Gone', 'Wikipedia'],
@@ -605,7 +766,7 @@ const SOURCES = {
  khruangbin: ['Khruangbin', 'https://en.wikipedia.org/wiki/Khruangbin', 'Wikipedia']
 };
 
-CFG.volume({ VOLUME, EXPORT, CHAPTERS, LISTEN, LM, SOURCES });
+CFG.volume({ VOLUME, EXPORT, CHAPTERS, COMBINE, LISTEN, LM, SOURCES });
 </script>
 </body>
 </html>

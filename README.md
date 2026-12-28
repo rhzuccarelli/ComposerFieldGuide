@@ -10,7 +10,7 @@ A companion to the [Sound Field Guide](https://github.com/rhzuccarelli/SoundFiel
 
 | | Volume | File | Status |
 |---|---|---|---|
-| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. E |
+| I | Dust & Groove | `dust-and-groove.html`, `pdf/dust-and-groove-*.pdf` | Rev. F |
 | II | Radiohead mood | — | in preparation |
 | III | Parcels mood | — | in preparation |
 
@@ -20,8 +20,8 @@ Tommy Guerrero, Khruangbin and Hermanos Gutiérrez, over Tony Allen-style Afrobe
 
 1. **How to read this volume.** The card, the notation, Roman numerals and solfège.
 2. **Three questions.** An identification key that names the species.
-3. **The band.** Tempo, key and drums for every Play button (Web Audio, no samples).
-4. **Vamps:** one-chord vamp, Dorian shuttle, Aeolian shuttle, Mixolydian shuttle.
+3. **The band.** Tempo, key and drums for every Play button (Web Audio, no samples). Then **Verse to chorus**: how to put two progressions together.
+4. **Vamps:** one-chord vamp, Dorian shuttle, Aeolian shuttle, Mixolydian shuttle, Minor shuttle.
 5. **Half steps:** Phrygian half step, Andalusian cadence, lament.
 6. **Lines that move:** minor line cliché, major line cliché, Aeolian cadence.
 7. **Borrowed light:** western cadence (♭VII – V7 – I), double plagal, Lydian shuttle.
@@ -30,9 +30,11 @@ Tommy Guerrero, Khruangbin and Hermanos Gutiérrez, over Tony Allen-style Afrobe
 
 ## The species card
 
-Every progression has the same fields: formula, key, notation, **Recognise**, **Why it works**, **Use when / Avoid when**, **Over the drums**, **Scales**, **Bass**, **Guitar or lead**, **Voice**, **Try**, **Look-alikes**, **Habitat** (songs where a cited source documents the device) and **In my work**.
+Every progression has the same fields: formula, key, notation, **Recognise**, **Why it works**, **Use when / Avoid when**, **Over the drums**, **Scales**, **Bass**, **Guitar or lead**, **Voice**, **Try**, **Goes with**, **Look-alikes**, **Habitat** (songs where a cited source documents the device) and **In my work**.
 
 The four playing fields come with music, not only words. **Scales** are on the staff, from the root, with the degree under each note and the colour note boxed (`scaleStaff: ['A Dorian|A4 B4 C5 D5 E5 F#5* G5 A5']`, `*` marks the colour note). **Bass** and **Guitar or lead** are tablature, one bar per chord, four beats a bar (`bassTab: 'Am7: A0 A3 D0 D2 | …'`: string letter and fret; `leadTab: 'Am7: 1:5 . 2:8 2:5 | …'`: string number, 1 = high e, and fret; `.` is a rest, `+` stacks notes, a trailing `/` slides into the next note, a trailing `b` bends a whole step). **Voice** is a line of pitches on the staff with their solfège (`voiceLine: 'Am7: A4 C5 E5 . | …'`). The engine draws them in `assets/cfg.js` (`CFG.scaleStaff`, `CFG.tab`, `CFG.voiceLine`) on the same 12 px grid as the booklet.
+
+**Goes with** names a partner from the same volume, so a verse has a chorus to go to: `goesWith: { to: 'aeolian-cadence', as: 'Chorus', bars: [...] }` is the partner on the staff, in the key of the card, with numerals counted from the card's home chord; `goes: [...]` is how to get there and back. `as` is `Chorus`, `Verse` or `Bridge`; with `Verse` the partner comes first. On screen, **Play both** runs one into the other. The general advice is the volume's `COMBINE` list, the section **Verse to chorus**.
 
 Mood artists are listed for listening, not as chord claims. No transcriptions of copyrighted songs.
 
